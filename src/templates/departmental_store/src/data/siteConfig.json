@@ -1,0 +1,19 @@
+{
+  "businessType": "departmental_store",
+  "businessName": "SuperMart",
+  "ownerName": "Gurpreet Kaur",
+  "phone": "+91 98765 43210",
+  "address": "Market Road",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Daily", "open": "8:00 AM", "close": "10:00 PM" }],
+  "about": "Groceries and household under one roof.",
+  "services": [{ "title": "Groceries" }],
+  "social": {},
+  "primaryColor": "#c62828",
+  "secondaryColor": "#f9a825",
+  "showPrabhjotCredit": true,
+  "templateMeta": {
+    "categories": ["Groceries", "Dairy", "Snacks"],
+    "offersText": "10% off above ₹2000"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "businessType": "laboratory",
+  "businessName": "AccuTest Diagnostics",
+  "ownerName": "Suresh Patel",
+  "phone": "+91 98765 43210",
+  "address": "78 Health Street",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Daily", "open": "7:00 AM", "close": "8:00 PM" }],
+  "about": "Accurate lab reports with home collection.",
+  "services": [{ "title": "Blood Tests" }],
+  "social": {},
+  "primaryColor": "#4527a0",
+  "secondaryColor": "#7e57c2",
+  "showPrabhjotCredit": true,
+  "templateMeta": {
+    "homeCollection": true,
+    "testPackages": [
+      { "name": "Basic Health", "price": "₹999", "fastingRequired": true }
+    ]
+  }
+}

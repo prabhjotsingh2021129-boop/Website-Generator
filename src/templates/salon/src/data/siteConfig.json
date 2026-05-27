@@ -1,0 +1,17 @@
+{
+  "businessType": "salon",
+  "businessName": "StyleHub Unisex Salon",
+  "ownerName": "Aman Singh",
+  "tagline": "Look sharp. Feel confident.",
+  "phone": "+91 98765 43210",
+  "whatsapp": "+91 98765 43210",
+  "address": "123 Mall Road",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Expert stylists for cuts, colour, and grooming.",
+  "services": [{ "title": "Haircut", "price": "₹299" }],
+  "social": {},
+  "primaryColor": "#6a1b9a",
+  "secondaryColor": "#ec407a",
+  "showPrabhjotCredit": true
+}

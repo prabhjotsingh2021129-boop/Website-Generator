@@ -1,0 +1,301 @@
+import { useEffect, useState } from 'react';
+import {
+  Box,
+  Button,
+  Checkbox,
+  Divider,
+  FormControlLabel,
+  Stack,
+  Step,
+  StepLabel,
+  Stepper,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useForm, Controller, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { siteFormSchema, type SiteFormValues } from '@/schemas/siteFormSchema';
+import { useSiteStore } from '@/state/useSiteStore';
+import type { SiteConfig } from '@/types/siteConfig';
+import { TypeSpecificFields } from './TypeSpecificFields';
+import { MediaFields } from './MediaFields';
+import { ServicesEditor } from './ServicesEditor';
+import { TimingsEditor } from './TimingsEditor';
+
+const STEPS = ['Basic info', 'Contact & location', 'Services', 'Media', 'Theme'];
+
+function configToForm(config: SiteConfig): SiteFormValues {
+  return {
+    ...config,
+    email: config.email ?? '',
+    googleMapsLink: config.googleMapsLink ?? '',
+    social: {
+      facebook: config.social?.facebook ?? '',
+      instagram: config.social?.instagram ?? '',
+      youtube: config.social?.youtube ?? '',
+    },
+    showPrabhjotCredit: config.showPrabhjotCredit ?? true,
+    templateMeta: config.templateMeta ?? {},
+  };
+}
+
+function formToConfig(values: SiteFormValues, businessType: SiteConfig['businessType'], assets: ReturnType<typeof useSiteStore.getState>['assets']): SiteConfig {
+  return {
+    ...(values as SiteFormValues),
+    businessType,
+    logoUrl: assets.find((a) => a.configField === 'logoUrl')?.previewUrl ?? values.logoUrl,
+    heroImageUrl:
+      assets.find((a) => a.configField === 'heroImageUrl')?.previewUrl ?? values.heroImageUrl,
+    galleryImages: values.galleryImages?.filter(Boolean) ?? [],
+    social: {
+      facebook: values.social?.facebook || undefined,
+      instagram: values.social?.instagram || undefined,
+      youtube: values.social?.youtube || undefined,
+    },
+  };
+}
+
+export function SiteForm({
+  onNotify,
+}: {
+  onNotify: (message: string, severity: 'success' | 'error') => void;
+}) {
+  const { config, setConfig, loadSampleData, businessType, assets, addAsset } = useSiteStore();
+  const [activeStep, setActiveStep] = useState(0);
+
+  const methods = useForm<SiteFormValues>({
+    resolver: zodResolver(siteFormSchema),
+    defaultValues: config ? configToForm(config) : undefined,
+    values: config ? configToForm(config) : undefined,
+    mode: 'onBlur',
+  });
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = methods;
+
+  // Debounced live preview — avoids reset/setConfig infinite loop
+  useEffect(() => {
+    if (!businessType) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const sub = watch((values) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setConfig(formToConfig(values as SiteFormValues, businessType, assets));
+      }, 350);
+    });
+    return () => {
+      sub.unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [watch, businessType, assets, setConfig]);
+
+  const onValid = (data: SiteFormValues) => {
+    if (!businessType) return;
+    setConfig(formToConfig(data, businessType, assets));
+    onNotify('Details saved to preview', 'success');
+  };
+
+  if (!config || !businessType) return null;
+
+  return (
+    <FormProvider {...methods}>
+      <Box
+        component="form"
+        onSubmit={handleSubmit(onValid)}
+        sx={{
+          bgcolor: 'background.paper',
+          p: 2,
+          borderRadius: 2,
+          border: 1,
+          borderColor: 'divider',
+        }}
+      >
+        <Typography variant="h6" fontWeight={700} gutterBottom>
+          Customer / business details
+        </Typography>
+        <Typography variant="body2" color="text.secondary" paragraph>
+          Fill in the business owner&apos;s name, shop name, phone, address, services, and other
+          text shown on their website.
+        </Typography>
+        <Divider sx={{ mb: 2 }} />
+
+        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="subtitle2" color="text.secondary">
+            Step {activeStep + 1} of {STEPS.length}
+          </Typography>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => {
+              loadSampleData();
+              onNotify('Sample data loaded — edit any field', 'success');
+            }}
+          >
+            Load sample data
+          </Button>
+        </Stack>
+
+        <Stepper
+          activeStep={activeStep}
+          alternativeLabel
+          sx={{ mb: 2, display: { xs: 'none', sm: 'flex' } }}
+        >
+          {STEPS.map((label) => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          ))}
+        </Stepper>
+
+        <Tabs
+          value={activeStep}
+          onChange={(_, v) => setActiveStep(v)}
+          variant="scrollable"
+          sx={{ mb: 2 }}
+        >
+          {STEPS.map((label, i) => (
+            <Tab key={label} label={label} value={i} />
+          ))}
+        </Tabs>
+
+        {activeStep === 0 && (
+          <Stack spacing={2}>
+            <TextField
+              label="Business / shop name *"
+              {...register('businessName')}
+              error={!!errors.businessName}
+              helperText={errors.businessName?.message}
+              fullWidth
+            />
+            <TextField
+              label="Owner name *"
+              {...register('ownerName')}
+              error={!!errors.ownerName}
+              helperText={errors.ownerName?.message}
+              fullWidth
+            />
+            <TextField label="Tagline / slogan" {...register('tagline')} fullWidth />
+            <TextField
+              label="About the business *"
+              {...register('about')}
+              multiline
+              rows={4}
+              error={!!errors.about}
+              helperText={errors.about?.message}
+              fullWidth
+            />
+            <TypeSpecificFields control={control} businessType={businessType} />
+          </Stack>
+        )}
+
+        {activeStep === 1 && (
+          <Stack spacing={2}>
+            <TextField
+              label="Phone *"
+              {...register('phone')}
+              error={!!errors.phone}
+              helperText={errors.phone?.message}
+              fullWidth
+            />
+            <TextField label="WhatsApp number" {...register('whatsapp')} fullWidth />
+            <TextField
+              label="Email"
+              {...register('email')}
+              error={!!errors.email}
+              helperText={errors.email?.message}
+              fullWidth
+            />
+            <TextField
+              label="Street address *"
+              {...register('address')}
+              error={!!errors.address}
+              helperText={errors.address?.message}
+              fullWidth
+            />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+              <TextField
+                label="City *"
+                {...register('city')}
+                error={!!errors.city}
+                helperText={errors.city?.message}
+                fullWidth
+              />
+              <TextField label="State" {...register('state')} fullWidth />
+              <TextField label="Pincode" {...register('pincode')} fullWidth />
+            </Stack>
+            <TextField label="Google Maps link" {...register('googleMapsLink')} fullWidth />
+            <TextField
+              label="Map embed URL (iframe src)"
+              {...register('mapEmbedUrl')}
+              fullWidth
+            />
+            <TimingsEditor />
+          </Stack>
+        )}
+
+        {activeStep === 2 && <ServicesEditor />}
+        {activeStep === 3 && (
+          <MediaFields addAsset={addAsset} assets={assets} register={register} control={control} />
+        )}
+        {activeStep === 4 && (
+          <Stack spacing={2}>
+            <TextField
+              label="Primary color"
+              type="color"
+              {...register('primaryColor')}
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+            />
+            <TextField
+              label="Secondary color"
+              type="color"
+              {...register('secondaryColor')}
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+            />
+            <TextField label="Facebook URL" {...register('social.facebook')} fullWidth />
+            <TextField label="Instagram URL" {...register('social.instagram')} fullWidth />
+            <TextField label="YouTube URL" {...register('social.youtube')} fullWidth />
+            <Controller
+              name="showPrabhjotCredit"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={field.value ?? true}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                    />
+                  }
+                  label="Show 'Website by Prabhjot' in footer"
+                />
+              )}
+            />
+          </Stack>
+        )}
+
+        <Stack direction="row" justifyContent="space-between" sx={{ mt: 3 }}>
+          <Button disabled={activeStep === 0} onClick={() => setActiveStep((s) => s - 1)}>
+            Back
+          </Button>
+          {activeStep < STEPS.length - 1 ? (
+            <Button variant="contained" onClick={() => setActiveStep((s) => s + 1)}>
+              Next
+            </Button>
+          ) : (
+            <Button type="submit" variant="contained">
+              Save & update preview
+            </Button>
+          )}
+        </Stack>
+      </Box>
+    </FormProvider>
+  );
+}

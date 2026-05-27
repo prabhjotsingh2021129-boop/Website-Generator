@@ -1,0 +1,144 @@
+import { useLayoutEffect, useState } from 'react';
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  Container,
+  Snackbar,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
+import { useParams } from 'react-router-dom';
+import { getBusinessType } from '@/config/businessTypes';
+import type { BusinessTypeId } from '@/types/siteConfig';
+import { useSiteStore } from '@/state/useSiteStore';
+import { SiteForm } from '@/components/form/SiteForm';
+import { PreviewPanel } from '@/components/preview/PreviewPanel';
+import { DownloadPanel } from '@/components/download/DownloadPanel';
+import { BUSINESS_TYPE_IDS } from '@/config/businessTypes';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+
+export function BuilderPage() {
+  const { businessType: paramType } = useParams<{ businessType: string }>();
+  const { businessType, config, setBusinessType } = useSiteStore();
+  const [ready, setReady] = useState(false);
+  const [mobileView, setMobileView] = useState<'form' | 'preview'>('form');
+  const [snack, setSnack] = useState<{
+    open: boolean;
+    message: string;
+    severity: 'success' | 'error';
+  }>({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
+
+  const isValidType =
+    paramType && BUSINESS_TYPE_IDS.includes(paramType as BusinessTypeId);
+
+  useLayoutEffect(() => {
+    if (!isValidType || !paramType) {
+      setReady(false);
+      return;
+    }
+    if (businessType !== paramType || !config) {
+      setBusinessType(paramType as BusinessTypeId);
+    }
+    setReady(true);
+  }, [paramType, isValidType, businessType, config, setBusinessType]);
+
+  const meta = paramType ? getBusinessType(paramType) : undefined;
+
+  if (!paramType || !isValidType) {
+    return (
+      <Container sx={{ py: 4 }}>
+        <Alert severity="error">Invalid business type. Please select from the home page.</Alert>
+      </Container>
+    );
+  }
+
+  if (!ready || !config || businessType !== paramType) {
+    return (
+      <Container sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Container>
+    );
+  }
+
+  return (
+    <Container maxWidth={false} sx={{ py: 2, px: { xs: 2, md: 3 } }}>
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap={2}
+        mb={2}
+      >
+        <Box>
+          <Typography variant="h5" fontWeight={700}>
+            {meta?.label ?? businessType}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Enter your customer&apos;s business details below, preview the site, then download
+            the ZIP
+          </Typography>
+        </Box>
+        <ToggleButtonGroup
+          exclusive
+          value={mobileView}
+          onChange={(_, v) => v && setMobileView(v)}
+          size="small"
+          sx={{ display: { md: 'none' } }}
+        >
+          <ToggleButton value="form">Details form</ToggleButton>
+          <ToggleButton value="preview">Preview</ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
+        <Box sx={{ display: { xs: mobileView === 'form' ? 'block' : 'none', md: 'block' } }}>
+          <SiteForm
+            key={businessType}
+            onNotify={(message, severity) => setSnack({ open: true, message, severity })}
+          />
+          <Box sx={{ mt: 2 }}>
+            <DownloadPanel
+              onSuccess={() =>
+                setSnack({ open: true, message: 'ZIP downloaded successfully!', severity: 'success' })
+              }
+              onError={(msg) => setSnack({ open: true, message: msg, severity: 'error' })}
+            />
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            display: { xs: mobileView === 'preview' ? 'block' : 'none', md: 'block' },
+            position: { md: 'sticky' },
+            top: 16,
+          }}
+        >
+          <ErrorBoundary title="Preview failed to load">
+            <PreviewPanel />
+          </ErrorBoundary>
+        </Box>
+      </Box>
+
+      <Snackbar
+        open={snack.open}
+        autoHideDuration={5000}
+        onClose={() => setSnack((s) => ({ ...s, open: false }))}
+        message={snack.message}
+      />
+    </Container>
+  );
+}

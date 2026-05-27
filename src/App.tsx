@@ -1,0 +1,19 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { AppLayout } from './components/layout/AppLayout';
+import { HomePage } from './pages/HomePage';
+import { BuilderPage } from './pages/BuilderPage';
+import { PreviewPage } from './pages/PreviewPage';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/build" element={<BuilderPage />} />
+        <Route path="/build/:businessType" element={<BuilderPage />} />
+        <Route path="/preview/:businessType" element={<PreviewPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

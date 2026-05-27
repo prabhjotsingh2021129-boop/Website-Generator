@@ -1,0 +1,16 @@
+{
+  "businessType": "shoes_store",
+  "businessName": "WalkWell Footwear",
+  "ownerName": "Rohit Jain",
+  "phone": "+91 98765 43210",
+  "address": "Fashion Street",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Daily", "open": "10:00 AM", "close": "9:00 PM" }],
+  "about": "Premium footwear for the whole family.",
+  "services": [{ "title": "Sports" }, { "title": "Formal" }],
+  "social": {},
+  "primaryColor": "#37474f",
+  "secondaryColor": "#ff7043",
+  "showPrabhjotCredit": true,
+  "templateMeta": { "sizeGuideNote": "Measure foot in cm; add 0.5 cm for comfort." }
+}

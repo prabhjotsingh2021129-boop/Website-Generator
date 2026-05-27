@@ -1,0 +1,18 @@
+{
+  "businessType": "beauty_salon",
+  "businessName": "Glow Studio",
+  "ownerName": "Neha Arora",
+  "phone": "+91 98765 43210",
+  "address": "Beauty Lane",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Daily", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Bridal and beauty specialists.",
+  "services": [{ "title": "Bridal Makeup", "price": "₹15000+" }],
+  "social": {},
+  "primaryColor": "#ad1457",
+  "secondaryColor": "#f48fb1",
+  "showPrabhjotCredit": true,
+  "templateMeta": {
+    "packages": [{ "name": "Bridal Complete", "price": "₹35000", "includes": ["Makeup", "Hair"] }]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "businessType": "chemist",
+  "businessName": "City Care Chemist",
+  "ownerName": "Rajesh Kumar",
+  "tagline": "Your neighbourhood pharmacy — medicines & wellness",
+  "phone": "+91 98765 43210",
+  "whatsapp": "+91 98765 43210",
+  "email": "contact@citycare.in",
+  "address": "123 Main Market Road",
+  "city": "Ludhiana",
+  "state": "Punjab",
+  "pincode": "141001",
+  "timings": [
+    { "day": "Monday - Saturday", "open": "8:00 AM", "close": "10:00 PM" },
+    { "day": "Sunday", "open": "9:00 AM", "close": "6:00 PM" }
+  ],
+  "about": "City Care Chemist stocks genuine medicines, OTC products, and wellness essentials.",
+  "services": [
+    { "title": "Prescription Medicines", "description": "All branded & generic", "price": "MRP" },
+    { "title": "Home Delivery", "description": "Within 5 km", "price": "Free" }
+  ],
+  "features": ["Licensed store", "Genuine medicines", "Free delivery"],
+  "social": {},
+  "primaryColor": "#2e7d32",
+  "secondaryColor": "#00897b",
+  "showPrabhjotCredit": true,
+  "templateMeta": {
+    "deliveryAvailable": true,
+    "prescriptionRequired": true
+  }
+}

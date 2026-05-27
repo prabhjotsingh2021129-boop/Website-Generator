@@ -1,0 +1,16 @@
+{
+  "businessType": "dentist",
+  "businessName": "SmileCare Dental",
+  "ownerName": "Dr. Vikram Mehta",
+  "phone": "+91 98765 43210",
+  "address": "12 Dental Plaza",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "9:30 AM", "close": "8:00 PM" }],
+  "about": "Painless dental care with modern equipment.",
+  "services": [{ "title": "Cleaning", "price": "₹800" }],
+  "social": {},
+  "primaryColor": "#0277bd",
+  "secondaryColor": "#00acc1",
+  "showPrabhjotCredit": true,
+  "templateMeta": { "emergencyPhone": "+91 98765 43211" }
+}

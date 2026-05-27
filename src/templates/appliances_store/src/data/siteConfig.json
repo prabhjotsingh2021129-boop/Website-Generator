@@ -1,0 +1,20 @@
+{
+  "businessType": "appliances_store",
+  "businessName": "HomeTech Appliances",
+  "ownerName": "Anil Verma",
+  "phone": "+91 98765 43210",
+  "address": "Electronics Hub",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Daily", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Authorized dealer with installation support.",
+  "services": [{ "title": "LED TVs" }, { "title": "ACs" }],
+  "social": {},
+  "primaryColor": "#1565c0",
+  "secondaryColor": "#ffc107",
+  "showPrabhjotCredit": true,
+  "templateMeta": {
+    "brands": ["Samsung", "LG", "Whirlpool"],
+    "emiAvailable": true,
+    "serviceCenterPhone": "+91 98765 43212"
+  }
+}

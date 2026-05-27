@@ -1,0 +1,17 @@
+{
+  "businessType": "doctor",
+  "businessName": "Dr. Priya Sharma Clinic",
+  "ownerName": "Dr. Priya Sharma",
+  "tagline": "Compassionate care for your family",
+  "phone": "+91 98765 43210",
+  "address": "45 Civil Lines",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "7:00 PM" }],
+  "about": "General physician with 15+ years experience.",
+  "services": [{ "title": "Consultation", "price": "₹500" }],
+  "social": {},
+  "primaryColor": "#0d47a1",
+  "secondaryColor": "#26a69a",
+  "showPrabhjotCredit": true,
+  "templateMeta": { "qualifications": "MBBS, MD", "registrationNumber": "PUN-12345", "consultationFee": "₹500" }
+}
