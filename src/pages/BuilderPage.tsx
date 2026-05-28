@@ -69,34 +69,48 @@ export function BuilderPage() {
 
   return (
     <Container maxWidth={false} sx={{ py: 2, px: { xs: 2, md: 3 } }}>
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-        mb={2}
-      >
-        <Box>
-          <Typography variant="h5" fontWeight={700}>
-            {meta?.label ?? businessType}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Enter your customer&apos;s business details below, preview the site, then download
-            the ZIP
-          </Typography>
-        </Box>
-        <ToggleButtonGroup
-          exclusive
-          value={mobileView}
-          onChange={(_, v) => v && setMobileView(v)}
-          size="small"
-          sx={{ display: { md: 'none' } }}
+      <Box sx={{ 
+        mb: 3, 
+        p: 3, 
+        borderRadius: 4, 
+        bgcolor: 'background.paper',
+        border: '1px solid',
+        borderColor: 'divider',
+        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)'
+      }}>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          flexWrap="wrap"
+          gap={2}
         >
-          <ToggleButton value="form">Details form</ToggleButton>
-          <ToggleButton value="preview">Preview</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
+          <Box>
+            <Typography variant="h5" fontWeight={800} sx={{ 
+              background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              mb: 0.5
+            }}>
+              {meta?.label ?? businessType} Builder
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Enter your customer&apos;s business details below, preview the site, then download
+              the ZIP
+            </Typography>
+          </Box>
+          <ToggleButtonGroup
+            exclusive
+            value={mobileView}
+            onChange={(_, v) => v && setMobileView(v)}
+            size="small"
+            sx={{ display: { md: 'none' } }}
+          >
+            <ToggleButton value="form">Details form</ToggleButton>
+            <ToggleButton value="preview">Preview</ToggleButton>
+          </ToggleButtonGroup>
+        </Stack>
+      </Box>
 
       <Box
         sx={{
@@ -106,7 +120,7 @@ export function BuilderPage() {
           alignItems: 'start',
         }}
       >
-        <Box sx={{ display: { xs: mobileView === 'form' ? 'block' : 'none', md: 'block' } }}>
+        <Box sx={{ display: { xs: mobileView === 'form' ? 'block' : 'none', md: 'block' }, minWidth: 0 }}>
           <SiteForm
             key={businessType}
             onNotify={(message, severity) => setSnack({ open: true, message, severity })}
@@ -125,6 +139,7 @@ export function BuilderPage() {
             display: { xs: mobileView === 'preview' ? 'block' : 'none', md: 'block' },
             position: { md: 'sticky' },
             top: 16,
+            minWidth: 0,
           }}
         >
           <ErrorBoundary title="Preview failed to load">

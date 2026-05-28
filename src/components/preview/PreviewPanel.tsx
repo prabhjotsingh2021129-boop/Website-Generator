@@ -19,19 +19,27 @@ export function PreviewPanel() {
   }
 
   return (
-    <Paper sx={{ overflow: 'hidden', border: 1, borderColor: 'divider' }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 1.5, bgcolor: 'grey.100' }}>
-        <Typography variant="subtitle2" fontWeight={600}>
-          Live preview
-        </Typography>
+    <Paper sx={{ overflow: 'hidden', borderRadius: 4, border: '1px solid', borderColor: 'divider', boxShadow: '0 10px 30px -10px rgb(0 0 0 / 0.1)' }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 1.5, bgcolor: '#f8fafc', borderBottom: '1px solid', borderColor: 'divider', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Box sx={{ display: 'flex', gap: 0.75, mr: 2 }}>
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#eab308' }} />
+            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#22c55e' }} />
+          </Box>
+          <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+            Live Preview
+          </Typography>
+        </Stack>
         <Stack direction="row" spacing={1}>
-          <Button size="small" startIcon={<RefreshIcon />} onClick={refreshPreview}>
+          <Button size="small" startIcon={<RefreshIcon />} onClick={refreshPreview} sx={{ color: 'text.secondary' }}>
             Refresh
           </Button>
           <Button
             size="small"
             startIcon={<OpenInNewIcon />}
             onClick={() => window.open(`/preview/${paramType ?? config.businessType}`, '_blank')}
+            sx={{ color: 'text.secondary' }}
           >
             New tab
           </Button>

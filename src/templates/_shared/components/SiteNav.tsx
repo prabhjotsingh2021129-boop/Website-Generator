@@ -27,7 +27,17 @@ export function SiteNav({ links }: { links: NavLink[] }) {
   const wa = config.whatsapp || config.phone;
 
   return (
-    <AppBar position="sticky" elevation={1}>
+    <AppBar 
+      position="sticky" 
+      elevation={0}
+      sx={{ 
+        bgcolor: 'rgba(255, 255, 255, 0.9)', 
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+        color: 'text.primary',
+      }}
+    >
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ gap: 2 }}>
           {config.logoUrl && (

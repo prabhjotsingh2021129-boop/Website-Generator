@@ -4,6 +4,9 @@ import { StickyCTA } from '@shared/components/StickyCTA';
 import { SiteFooter } from '@shared/components/SiteFooter';
 import { GallerySection } from '@shared/components/GallerySection';
 import { ContactSection } from '@shared/components/ContactSection';
+import { TestimonialsSection } from '@shared/components/TestimonialsSection';
+import { FAQSection } from '@shared/components/FAQSection';
+import { ScrollReveal } from '@shared/components/ScrollReveal';
 import { BeautyHero } from './components/BeautyHero';
 import { BridalSection } from './components/BridalSection';
 import { PackagesSection } from './components/PackagesSection';
@@ -22,11 +25,13 @@ export default function App() {
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#fff5f8' }}>
       <SiteNav links={NAV} />
       <BeautyHero />
-      <BridalSection />
-      <PackagesSection />
-      <BeautyServices />
-      <GallerySection />
-      <ContactSection />
+      <ScrollReveal><BridalSection /></ScrollReveal>
+      <ScrollReveal><PackagesSection /></ScrollReveal>
+      <ScrollReveal><BeautyServices /></ScrollReveal>
+      <ScrollReveal><TestimonialsSection /></ScrollReveal>
+      <ScrollReveal><GallerySection /></ScrollReveal>
+      <ScrollReveal><FAQSection /></ScrollReveal>
+      <ScrollReveal><ContactSection /></ScrollReveal>
       <SiteFooter />
       <StickyCTA />
     </Box>

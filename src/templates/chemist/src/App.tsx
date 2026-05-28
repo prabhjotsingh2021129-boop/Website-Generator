@@ -4,7 +4,11 @@ import { StickyCTA } from '@shared/components/StickyCTA';
 import { SiteFooter } from '@shared/components/SiteFooter';
 import { GallerySection } from '@shared/components/GallerySection';
 import { ContactSection } from '@shared/components/ContactSection';
+import { TestimonialsSection } from '@shared/components/TestimonialsSection';
+import { FAQSection } from '@shared/components/FAQSection';
+import { ScrollReveal } from '@shared/components/ScrollReveal';
 import { ChemistHero } from './components/ChemistHero';
+import { TrustSection } from './components/TrustSection';
 import { ChemistAbout } from './components/ChemistAbout';
 import { ChemistServices } from './components/ChemistServices';
 import { DeliveryBanner } from './components/DeliveryBanner';
@@ -23,10 +27,13 @@ export default function App() {
       <SiteNav links={NAV} />
       <DeliveryBanner />
       <ChemistHero />
-      <ChemistAbout />
-      <ChemistServices />
-      <GallerySection />
-      <ContactSection />
+      <ScrollReveal><TrustSection /></ScrollReveal>
+      <ScrollReveal><ChemistAbout /></ScrollReveal>
+      <ScrollReveal><ChemistServices /></ScrollReveal>
+      <ScrollReveal><TestimonialsSection /></ScrollReveal>
+      <ScrollReveal><GallerySection /></ScrollReveal>
+      <ScrollReveal><FAQSection /></ScrollReveal>
+      <ScrollReveal><ContactSection /></ScrollReveal>
       <SiteFooter />
       <StickyCTA />
     </Box>
