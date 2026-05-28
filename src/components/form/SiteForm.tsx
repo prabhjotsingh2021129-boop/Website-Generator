@@ -111,10 +111,11 @@ export function SiteForm({
         onSubmit={handleSubmit(onValid)}
         sx={{
           bgcolor: 'background.paper',
-          p: 2,
-          borderRadius: 2,
-          border: 1,
+          p: { xs: 2, md: 4 },
+          borderRadius: 4,
+          border: '1px solid',
           borderColor: 'divider',
+          boxShadow: '0 10px 30px -10px rgb(0 0 0 / 0.1)',
         }}
       >
         <Typography variant="h6" fontWeight={700} gutterBottom>
