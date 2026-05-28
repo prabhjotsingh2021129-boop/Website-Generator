@@ -1,4 +1,4 @@
-import { Box, Button, Container, Grid, Link, Stack, Typography } from '@mui/material';
+import { Box, Button, Container, Grid, Link, Stack, Typography, Paper } from '@mui/material';
 import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -6,78 +6,93 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { fullAddress, telLink, whatsappLink } from '../utils/links';
 import { TimingsTable } from './TimingsTable';
+import { fadeInUp, scaleUp } from '../theme/animations';
 
 export function ContactSection() {
   const config = useSiteConfig();
   const wa = config.whatsapp || config.phone;
 
   return (
-    <Box component="section" id="contact" sx={{ py: 6 }}>
+    <Box component="section" id="contact" sx={{ py: { xs: 8, md: 12 }, bgcolor: 'background.paper' }}>
       <Container maxWidth="lg">
-        <Typography variant="h4" component="h2" gutterBottom fontWeight={700}>
+        <Typography variant="h3" component="h2" textAlign="center" gutterBottom fontWeight={800} sx={{ mb: 6 }}>
           Contact Us
         </Typography>
         <Grid container spacing={4}>
-          <Grid item xs={12} md={5}>
-            <Stack spacing={2}>
-              <Stack direction="row" spacing={1} alignItems="flex-start">
-                <LocationOnIcon color="primary" />
-                <Typography>{fullAddress(config)}</Typography>
-              </Stack>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <PhoneIcon color="primary" />
-                <Link href={telLink(config.phone)}>{config.phone}</Link>
-              </Stack>
-              {config.email && (
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <EmailIcon color="primary" />
-                  <Link href={`mailto:${config.email}`}>{config.email}</Link>
+          <Grid item xs={12} md={5} sx={{ animation: `${fadeInUp} 0.6s ease-out both` }}>
+            <Paper elevation={0} sx={{ p: { xs: 3, md: 4 }, height: '100%', borderRadius: 4, border: '1px solid', borderColor: 'divider', boxShadow: '0 10px 30px -10px rgb(0 0 0 / 0.05)' }}>
+              <Stack spacing={3}>
+                <Stack direction="row" spacing={2} alignItems="flex-start">
+                  <Box sx={{ color: 'primary.main', mt: 0.5 }}>
+                    <LocationOnIcon fontSize="medium" />
+                  </Box>
+                  <Typography variant="body1" sx={{ fontSize: '1.1rem' }}>{fullAddress(config)}</Typography>
                 </Stack>
-              )}
-              <Stack direction="row" spacing={2} flexWrap="wrap">
-                <Button variant="contained" href={telLink(config.phone)} startIcon={<PhoneIcon />}>
-                  Call Now
-                </Button>
-                <Button
-                  variant="contained"
-                  color="success"
-                  href={whatsappLink(wa)}
-                  target="_blank"
-                  rel="noreferrer"
-                  startIcon={<WhatsAppIcon />}
-                  sx={{ bgcolor: '#25D366', '&:hover': { bgcolor: '#1da851' } }}
-                >
-                  WhatsApp
-                </Button>
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <Box sx={{ color: 'primary.main' }}>
+                    <PhoneIcon fontSize="medium" />
+                  </Box>
+                  <Link href={telLink(config.phone)} underline="hover" sx={{ fontSize: '1.1rem', fontWeight: 500 }}>
+                    {config.phone}
+                  </Link>
+                </Stack>
+                {config.email && (
+                  <Stack direction="row" spacing={2} alignItems="center">
+                    <Box sx={{ color: 'primary.main' }}>
+                      <EmailIcon fontSize="medium" />
+                    </Box>
+                    <Link href={`mailto:${config.email}`} underline="hover" sx={{ fontSize: '1.1rem', fontWeight: 500 }}>
+                      {config.email}
+                    </Link>
+                  </Stack>
+                )}
+                <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ pt: 2 }}>
+                  <Button variant="contained" href={telLink(config.phone)} startIcon={<PhoneIcon />} sx={{ px: 3, py: 1 }}>
+                    Call Now
+                  </Button>
+                  <Button
+                    variant="contained"
+                    href={whatsappLink(wa)}
+                    target="_blank"
+                    rel="noreferrer"
+                    startIcon={<WhatsAppIcon />}
+                    sx={{ px: 3, py: 1, bgcolor: '#25D366', color: '#fff', '&:hover': { bgcolor: '#1da851' } }}
+                  >
+                    WhatsApp
+                  </Button>
+                </Stack>
+                {config.googleMapsLink && (
+                  <Button href={config.googleMapsLink} target="_blank" rel="noreferrer" sx={{ alignSelf: 'flex-start' }}>
+                    Open in Google Maps
+                  </Button>
+                )}
               </Stack>
-              {config.googleMapsLink && (
-                <Button href={config.googleMapsLink} target="_blank" rel="noreferrer">
-                  Open in Google Maps
-                </Button>
-              )}
-            </Stack>
-            <Box sx={{ mt: 3 }}>
-              <TimingsTable timings={config.timings} />
-            </Box>
+              <Box sx={{ mt: 4, pt: 4, borderTop: '1px solid', borderColor: 'divider' }}>
+                <TimingsTable timings={config.timings} />
+              </Box>
+            </Paper>
           </Grid>
-          <Grid item xs={12} md={7}>
+          <Grid item xs={12} md={7} sx={{ animation: `${scaleUp} 0.6s ease-out 0.2s both` }}>
             {config.mapEmbedUrl ? (
               <Box
                 component="iframe"
                 title="Map"
                 src={config.mapEmbedUrl}
-                sx={{ width: '100%', height: 320, border: 0, borderRadius: 2 }}
+                sx={{ width: '100%', height: '100%', minHeight: 400, border: 0, borderRadius: 4, boxShadow: '0 10px 30px -10px rgb(0 0 0 / 0.1)' }}
                 loading="lazy"
               />
             ) : (
               <Box
                 sx={{
-                  height: 320,
-                  bgcolor: 'grey.200',
-                  borderRadius: 2,
+                  height: '100%',
+                  minHeight: 400,
+                  bgcolor: 'grey.100',
+                  borderRadius: 4,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  border: '1px dashed',
+                  borderColor: 'divider'
                 }}
               >
                 <Typography color="text.secondary">Add a map embed URL in settings</Typography>
