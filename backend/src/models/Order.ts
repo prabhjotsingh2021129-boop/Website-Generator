@@ -19,5 +19,8 @@ const orderSchema = new Schema(
   { timestamps: true },
 );
 
+orderSchema.index({ userId: 1, projectId: 1 });
+orderSchema.index({ userId: 1, status: 1, createdAt: -1 });
+
 export const OrderModel = model('Order', orderSchema);
 

@@ -15,5 +15,8 @@ const paymentSchema = new Schema(
   { timestamps: true },
 );
 
+paymentSchema.index({ userId: 1, projectId: 1 });
+paymentSchema.index({ orderId: 1, verified: 1 });
+
 export const PaymentModel = model('Payment', paymentSchema);
 

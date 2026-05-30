@@ -19,7 +19,12 @@ const entitlementSchema = new Schema(
   { timestamps: true },
 );
 
+// Lookup latest entitlement for a user's project
 entitlementSchema.index({ userId: 1, projectId: 1, status: 1, validUntil: -1 });
+// Expiry sweeps / active entitlement queries
+entitlementSchema.index({ validUntil: 1, status: 1 });
+entitlementSchema.index({ projectId: 1, status: 1 });
+entitlementSchema.index({ userId: 1, status: 1, validUntil: -1 });
 
 export const EntitlementModel = model('Entitlement', entitlementSchema);
 

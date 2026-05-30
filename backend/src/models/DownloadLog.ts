@@ -12,5 +12,8 @@ const downloadLogSchema = new Schema(
   { timestamps: true },
 );
 
+downloadLogSchema.index({ userId: 1, projectId: 1, downloadedAt: -1 });
+downloadLogSchema.index({ projectId: 1, downloadedAt: -1 });
+
 export const DownloadLogModel = model('DownloadLog', downloadLogSchema);
 

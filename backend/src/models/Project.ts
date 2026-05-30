@@ -15,6 +15,7 @@ const projectSchema = new Schema(
 );
 
 projectSchema.index({ userId: 1, updatedAt: -1 });
+projectSchema.index({ userId: 1, businessType: 1 });
 
 export const ProjectModel = model('Project', projectSchema);
 

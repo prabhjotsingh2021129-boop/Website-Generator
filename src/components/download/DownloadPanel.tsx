@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
   List,
   ListItem,
   Paper,
-  Stack,
   Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -18,6 +16,8 @@ import { siteFormSchema } from '@/schemas/siteFormSchema';
 import { useAuth } from '@/features/auth/AuthContext';
 import { AuthModal } from '@/features/auth/AuthModal';
 import { PaymentDialog } from '@/features/payment/PaymentDialog';
+import { InlineErrorBox } from '@/components/common/ActionableErrorAlert';
+import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 import {
   createProjectFromConfig,
   generateZip,
@@ -48,11 +48,11 @@ export function DownloadPanel({
   const [authOpen, setAuthOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [projectIdForPayment, setProjectIdForPayment] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<FriendlyError | null>(null);
 
   if (!config) return null;
 
   const performClientDownload = async (projectId: string) => {
-    // Server call enforces entitlement and writes download logs.
     await getDownloadUrl(projectId);
     await buildAndDownloadZip({ config, assets });
   };
@@ -61,17 +61,21 @@ export function DownloadPanel({
   try {
     fileTree = getZipFileTree(config.businessType);
   } catch (e) {
-    return (
-      <Alert severity="error">
-        {(e as Error).message}
-      </Alert>
-    );
+    const err = getFriendlyError(e, 'download');
+    return <InlineErrorBox error={err} onRetry={() => window.location.reload()} />;
   }
 
-  const handleDownload = async () => {
+  const runDownloadFlow = async () => {
     const parsed = siteFormSchema.safeParse(config);
     if (!parsed.success) {
-      onError('Please fix form errors before downloading.');
+      const err: FriendlyError = {
+        category: 'download',
+        title: 'Form incomplete',
+        message: 'Fix required fields in the form (business name, phone, address, etc.) before downloading.',
+        canRetry: false,
+      };
+      setDownloadError(err);
+      onError(err.message);
       return;
     }
 
@@ -81,6 +85,7 @@ export function DownloadPanel({
     }
 
     setLoading(true);
+    setDownloadError(null);
     try {
       let projectId = serverProjectId;
       if (!projectId) {
@@ -98,11 +103,20 @@ export function DownloadPanel({
         return;
       }
 
-      await generateZip(projectId);
+      try {
+        await generateZip(projectId);
+      } catch (e) {
+        const err = getFriendlyError(e, 'generation');
+        setDownloadError(err);
+        onError(err.message);
+        return;
+      }
       await performClientDownload(projectId);
       onSuccess();
     } catch (e) {
-      onError((e as Error).message || 'ZIP build failed');
+      const err = getFriendlyError(e, 'download');
+      setDownloadError(err);
+      onError(err.message);
     } finally {
       setLoading(false);
     }
@@ -115,15 +129,20 @@ export function DownloadPanel({
           Download
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          Download requires login + one-time payment. Access remains active for 90 days with
-          unlimited re-download.
+          Login and one-time payment unlock 90 days of unlimited ZIP downloads for this project.
         </Typography>
+        {downloadError && (
+          <InlineErrorBox
+            error={downloadError}
+            onRetry={() => void runDownloadFlow()}
+          />
+        )}
         <Button
           variant="contained"
           size="large"
           fullWidth
           startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <DownloadIcon />}
-          onClick={() => void handleDownload()}
+          onClick={() => void runDownloadFlow()}
           disabled={loading}
         >
           Download source code (ZIP)
@@ -148,35 +167,15 @@ export function DownloadPanel({
                 </Typography>
               </ListItem>
             ))}
-            {fileTree.length > 30 && (
-              <ListItem>
-                <Typography variant="caption">…and {fileTree.length - 30} more files</Typography>
-              </ListItem>
-            )}
           </List>
         </Box>
-        <Stack
-          component="pre"
-          sx={{
-            mt: 2,
-            p: 1,
-            bgcolor: 'grey.900',
-            color: 'grey.100',
-            borderRadius: 1,
-            fontSize: 12,
-          }}
-        >
-          {INSTALL_INSTRUCTIONS}
-        </Stack>
       </Paper>
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
         onSuccess={() => {
           setAuthOpen(false);
-          setTimeout(() => {
-            void handleDownload();
-          }, 300);
+          setTimeout(() => void runDownloadFlow(), 300);
         }}
       />
       {projectIdForPayment && config && (
@@ -186,9 +185,24 @@ export function DownloadPanel({
           businessName={config.businessName}
           onClose={() => setPaymentOpen(false)}
           onPaid={async () => {
-            await generateZip(projectIdForPayment);
-            await performClientDownload(projectIdForPayment);
-            onSuccess();
+            try {
+              await generateZip(projectIdForPayment);
+            } catch (e) {
+              const err = getFriendlyError(e, 'generation');
+              setDownloadError(err);
+              onError(err.message);
+              throw e;
+            }
+            try {
+              await performClientDownload(projectIdForPayment);
+              setDownloadError(null);
+              onSuccess();
+            } catch (e) {
+              const err = getFriendlyError(e, 'download');
+              setDownloadError(err);
+              onError(err.message);
+              throw e;
+            }
           }}
         />
       )}
