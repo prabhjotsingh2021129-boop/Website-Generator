@@ -13,6 +13,7 @@ interface SiteStore {
   businessType: BusinessTypeId | null;
   config: SiteConfig | null;
   assets: AssetFile[];
+  serverProjectId: string | null;
   previewKey: number;
   setBusinessType: (type: BusinessTypeId) => void;
   setConfig: (config: SiteConfig) => void;
@@ -21,6 +22,7 @@ interface SiteStore {
   setAssets: (assets: AssetFile[]) => void;
   addAsset: (asset: AssetFile) => void;
   removeAsset: (configField: string) => void;
+  setServerProjectId: (projectId: string | null) => void;
   refreshPreview: () => void;
   reset: () => void;
 }
@@ -29,11 +31,18 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   businessType: null,
   config: null,
   assets: [],
+  serverProjectId: null,
   previewKey: 0,
 
   setBusinessType: (type) => {
     const sample = getSampleConfig(type);
-    set({ businessType: type, config: sample, assets: [], previewKey: Date.now() });
+    set({
+      businessType: type,
+      config: sample,
+      assets: [],
+      serverProjectId: null,
+      previewKey: Date.now(),
+    });
   },
 
   setConfig: (config) => set({ config, previewKey: Date.now() }),
@@ -64,7 +73,16 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
       previewKey: Date.now(),
     })),
 
+  setServerProjectId: (projectId) => set({ serverProjectId: projectId }),
+
   refreshPreview: () => set({ previewKey: Date.now() }),
 
-  reset: () => set({ businessType: null, config: null, assets: [], previewKey: 0 }),
+  reset: () =>
+    set({
+      businessType: null,
+      config: null,
+      assets: [],
+      serverProjectId: null,
+      previewKey: 0,
+    }),
 }));

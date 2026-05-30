@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validateBody, validateQuery } from '../middleware/validate.js';
+import {
+  createProject,
+  getProject,
+  listProjects,
+  updateProject,
+} from '../controllers/projectController.js';
+import {
+  createProjectSchema,
+  paginationSchema,
+  updateProjectSchema,
+} from '../validators/schemas.js';
+
+export const projectRoutes = Router();
+
+projectRoutes.post('/projects', requireAuth, validateBody(createProjectSchema), asyncHandler(createProject));
+projectRoutes.put('/projects/:id', requireAuth, validateBody(updateProjectSchema), asyncHandler(updateProject));
+projectRoutes.get('/projects/:id', requireAuth, asyncHandler(getProject));
+projectRoutes.get('/projects', requireAuth, validateQuery(paginationSchema), asyncHandler(listProjects));
+

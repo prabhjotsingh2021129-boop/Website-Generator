@@ -1,83 +1,117 @@
-# Prabhjot's Local Site Generator (LocalBiz)
+# Prabhjot's Local Site Generator
 
-A React + Vite web app that lets you pick a local business type, enter business details, preview a full sample website, and download a standalone React project as a ZIP.
+Full-stack LocalBiz site generator with:
+- public preview (no login required)
+- OTP auth (Firebase)
+- Razorpay checkout for project-scoped source access
+- 90-day entitlement per paid project
+- dashboard for re-download/regenerate/repurchase
 
-## Quick start
+## Monorepo layout
 
-```bash
-cd localbiz-site-generator   # or this repo root
-npm install
-npm run dev
-```
+- `src/` → frontend generator (React + Vite)
+- `backend/` → API (Node + Express + Mongo + Firebase Admin + Razorpay)
 
-Open http://localhost:5173
+## Environment setup
 
-## npm scripts
+### Frontend `.env`
+Copy `.env.example` to `.env` and fill Firebase client values.
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start the generator app |
-| `npm run build` | Production build of the generator |
-| `npm run preview` | Preview generator production build |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier format `src/**` |
-| `npm run validate-templates` | Check all 9 template folders have required files |
+### Backend `.env`
+Copy `backend/.env.example` to `backend/.env` and fill:
+- `MONGODB_URI`
+- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+- `FRONTEND_URL`
+- `PRICE_PROJECT_DOWNLOAD_INR`
 
-## Using the generator
-
-1. **Select business type** — 9 industry-specific templates (no generic fallback).
-2. **Fill the form** — Basic info, contact, services, media, theme. Use **Load sample data** for a quick demo.
-3. **Preview** — Live preview updates as you edit; use Refresh or open in a new tab.
-4. **Download ZIP** — Extract, then in the generated project:
+## Install and run
 
 ```bash
+# frontend deps
 npm install
+
+# backend deps
+npm --prefix backend install
+
+# terminal 1
 npm run dev
+
+# terminal 2
+npm run dev:backend
 ```
 
-The downloaded site runs offline with no dependency on this generator.
+Frontend: `http://localhost:5173`  
+Backend: `http://localhost:8080`
 
-## Business types
+## Payment + entitlement flow
 
-| ID | Template |
-|----|----------|
-| `salon` | Unisex salon |
-| `doctor` | General physician |
-| `dentist` | Dental clinic |
-| `chemist` | Medical store / chemist |
-| `laboratory` | Diagnostic lab |
-| `departmental_store` | Departmental store |
-| `shoes_store` | Footwear store |
-| `beauty_salon` | Female beauty / bridal salon |
-| `appliances_store` | Home appliances dealer |
+1. User previews freely without login.
+2. Download CTA checks auth:
+   - not logged in → OTP modal
+   - logged in → sync user + persist project
+3. If no active entitlement:
+   - create backend Razorpay order
+   - open checkout
+   - verify client callback for fast UX
+   - webhook is final source of truth
+4. Paid order creates 90-day entitlement scoped to that project.
+5. Dashboard (`/dashboard/my-websites`) shows status:
+   - Active: regenerate + download
+   - Expired: repurchase CTA
 
-## Adding a 10th business type
+## Backend API summary (`/api/v1`)
 
-1. Add entry in `src/config/businessTypes.ts` and `src/types/siteConfig.ts`.
-2. Add sample data in `src/data/sampleData.ts`.
-3. Create `src/templates/<new_id>/` as a full Vite project (copy `chemist/` as reference).
-4. Register lazy import in `src/templates/previewRegistry.tsx`.
-5. Add `import.meta.glob` in `src/services/templateAssets.ts`.
-6. Extend `TypeSpecificFields` and Zod schema if needed.
-7. Run `npm run validate-templates`.
+- `POST /auth/sync-user`
+- `GET /me`
+- `POST /projects`
+- `PUT /projects/:id`
+- `GET /projects/:id`
+- `GET /projects`
+- `POST /checkout/create-order`
+- `POST /payments/verify-client`
+- `POST /payments/webhook`
+- `GET /projects/:id/entitlement`
+- `POST /projects/:id/generate-zip`
+- `GET /projects/:id/download`
+- `GET /dashboard/my-websites`
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) and [docs/zip-generation.md](./docs/zip-generation.md).
+## Scripts
 
-## Shared UI in ZIPs
+### Frontend root
+- `npm run dev`
+- `npm run dev:backend`
+- `npm run dev:fullstack`
+- `npm run build`
+- `npm run validate-templates`
+- `npm run test:backend`
 
-`_shared` lives at `src/templates/_shared/`. On download, it is copied into each project as `src/shared/` (documented in zip-generation doc). Templates use the `@shared` alias.
+### Backend
+- `npm --prefix backend run dev`
+- `npm --prefix backend run build`
+- `npm --prefix backend run test`
 
-## Footer credit
+## Razorpay webhook (dev)
 
-Checkbox **"Show 'Website by Prabhjot' in footer"** (default on) maps to `showPrabhjotCredit` in `siteConfig.json`.
+Expose backend (for example with ngrok) and configure webhook URL:
 
-## Tech stack
+`https://<public-url>/api/v1/payments/webhook`
 
-- **Generator:** React 18, Vite, TypeScript, MUI v6, React Hook Form, Zod, Zustand, React Router, JSZip, file-saver
-- **Generated sites:** React 18, Vite, TypeScript, MUI, React Router
+Use the same secret in dashboard and `RAZORPAY_WEBHOOK_SECRET`.
 
-## Future (not in MVP)
+## Manual QA checklist
 
-- Export pre-built `dist/` ZIP
-- Deploy notes (Netlify/Vercel)
-- Hindi/Punjabi i18n
+- Preview works without login.
+- Download prompts OTP login when logged out.
+- Successful checkout creates paid order + entitlement.
+- Download succeeds with active entitlement.
+- Re-download works multiple times within 90 days.
+- Expired entitlement blocks download and shows repurchase path.
+
+## Tests
+
+Backend includes:
+- unit: entitlement status/window
+- unit: Razorpay signature verification
+- integration: create-order + webhook + entitlement + expired download block
+

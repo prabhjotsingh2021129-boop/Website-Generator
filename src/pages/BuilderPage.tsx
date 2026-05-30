@@ -10,7 +10,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { getBusinessType } from '@/config/businessTypes';
 import type { BusinessTypeId } from '@/types/siteConfig';
 import { useSiteStore } from '@/state/useSiteStore';
@@ -19,10 +19,20 @@ import { PreviewPanel } from '@/components/preview/PreviewPanel';
 import { DownloadPanel } from '@/components/download/DownloadPanel';
 import { BUSINESS_TYPE_IDS } from '@/config/businessTypes';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { useAuth } from '@/features/auth/AuthContext';
+import { getProjectById } from '@/services/api/billingApi';
 
 export function BuilderPage() {
   const { businessType: paramType } = useParams<{ businessType: string }>();
-  const { businessType, config, setBusinessType } = useSiteStore();
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const {
+    businessType,
+    config,
+    setBusinessType,
+    setConfig,
+    setServerProjectId,
+  } = useSiteStore();
   const [ready, setReady] = useState(false);
   const [mobileView, setMobileView] = useState<'form' | 'preview'>('form');
   const [snack, setSnack] = useState<{
@@ -48,6 +58,20 @@ export function BuilderPage() {
     }
     setReady(true);
   }, [paramType, isValidType, businessType, config, setBusinessType]);
+
+  useLayoutEffect(() => {
+    const projectId = searchParams.get('projectId');
+    if (!projectId || !user) return;
+    void (async () => {
+      try {
+        const project = await getProjectById(projectId);
+        setConfig(project.configData);
+        setServerProjectId(projectId);
+      } catch {
+        // no-op: fallback to current local store
+      }
+    })();
+  }, [searchParams, user, setConfig, setServerProjectId]);
 
   const meta = paramType ? getBusinessType(paramType) : undefined;
 

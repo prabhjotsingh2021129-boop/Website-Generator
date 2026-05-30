@@ -3,6 +3,8 @@ dist
 dist-ssr
 .vite
 *.tsbuildinfo
+.env
+backend/.env
 *.local
 .DS_Store
 *.log

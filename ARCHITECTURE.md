@@ -1,72 +1,93 @@
 # Architecture
 
-## Overview
+## System overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Generator App (Vite SPA)                                   │
-│  ┌──────────┐  ┌────────────┐  ┌─────────────────────────┐  │
-│  │ Zustand  │  │ RHF + Zod  │  │ TemplatePreview         │  │
-│  │ store    │──│ form       │──│ (lazy import template   │  │
-│  │          │  │            │  │  App + SiteConfigProvider)│
-│  └──────────┘  └────────────┘  └─────────────────────────┘  │
-│         │                              ▲                    │
-│         └──────── siteConfig ──────────┘                    │
-│         │                                                   │
-│         ▼                                                   │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │ zipBuilder: glob template + _shared → JSZip → save   │   │
-│  └──────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Downloaded ZIP (standalone Vite React project)             │
-│  src/data/siteConfig.json  +  src/shared/*  +  template src │
-└─────────────────────────────────────────────────────────────┘
+Frontend (React + Vite)
+  ├─ Public builder + live preview (no auth)
+  ├─ Download interception
+  │    ├─ Firebase OTP login
+  │    ├─ Razorpay checkout
+  │    └─ Poll entitlement/download readiness
+  └─ My Websites dashboard
+
+Backend (Express + MongoDB)
+  ├─ Firebase token verification middleware
+  ├─ Projects API
+  ├─ Checkout + payment APIs
+  ├─ Razorpay webhook (signature verified, idempotent)
+  ├─ Entitlement APIs (90-day project access)
+  └─ Download + log APIs
 ```
 
 ## Repository layout
 
 ```
+backend/
+  src/
+    config/
+    controllers/
+    middleware/
+    models/
+    routes/
+    services/
+    validators/
+    app.ts
+    server.ts
+
 src/
-  components/     # Generator UI (form, preview, download)
-  config/         # businessTypes.ts
-  schemas/        # Zod validation
-  state/          # Zustand
-  services/       # zipBuilder, templateAssets (glob)
+  components/
+  features/
+    auth/
+    payment/
+    dashboard/
+  services/api/
   templates/
-    _shared/      # Copied into each ZIP as src/shared/
-    chemist/      # Full Vite project per business type
-    salon/
-    ...
 ```
 
-## Preview pipeline
+## Auth + payment flow
 
-1. User edits form → Zustand `config` updates (debounced via `watch` subscription).
-2. `PreviewPanel` renders `TemplatePreview` with current `SiteConfig`.
-3. `TemplatePreview` wraps the template `App` in `SiteConfigProvider` + MUI `ThemeProvider` (`createSiteTheme`).
-4. Generator Vite aliases `@shared` → `templates/_shared` so templates resolve the same paths as in development.
-5. `/preview/:businessType` route opens full-page preview (uses store config or sample data).
-
-## ZIP pipeline
-
-See [docs/zip-generation.md](./docs/zip-generation.md).
-
-Summary:
-
-1. Normalize form → `SiteConfig`.
-2. `import.meta.glob` loads all files for selected template + `_shared` as raw strings.
-3. Inject `siteConfig.json`, HTML meta placeholders, `package.json` name slug.
-4. Copy uploaded images to `public/assets/`.
-5. Overwrite `vite.config.ts` alias to `./src/shared` for standalone use.
-6. Browser download via `file-saver`.
+1. Preview remains public.
+2. Download click:
+   - if unauthenticated: OTP modal
+   - if authenticated: sync user + project upsert
+3. If entitlement missing/expired:
+   - backend creates Razorpay order using server-side fixed amount
+   - frontend opens checkout
+   - client verify endpoint gives immediate UX feedback
+4. Webhook (`payment.captured`) is source of truth:
+   - verifies signature
+   - idempotently marks order paid
+   - stores payment event
+   - creates/refreshes entitlement (valid 90 days)
+5. Download endpoint checks owner + active entitlement, logs download, returns short-lived ticket metadata.
 
 ## Data model
 
-Single `SiteConfig` interface (`src/types/siteConfig.ts`). Type-specific fields use `templateMeta` (chemist delivery flags, lab test packages, etc.).
+Collections:
+- `User`
+- `Project`
+- `ProjectVersion`
+- `Order`
+- `Payment`
+- `Entitlement`
+- `DownloadLog`
 
-## No backend
+Entitlement is project-scoped and time-bound:
+- one payment unlocks exactly one project
+- unlimited downloads
+- validity = 90 days
 
-All state is client-side. No API keys or env secrets required for MVP.
+## Security controls
+
+- Firebase Admin token verification on protected endpoints.
+- Owner checks for every project/order/download action.
+- Razorpay signature verification for both callback helper and webhook.
+- Rate limiting + helmet + CORS + centralized error handling.
+- Frontend never sees Razorpay secret or Firebase admin credentials.
+
+## Notes on ZIP generation
+
+- Existing client-side zip builder remains available for preview tooling.
+- Paid flow now routes through backend entitlement checks before serving download metadata.
+- For production, replace local zip placeholders with object storage + signed URL issuance.
