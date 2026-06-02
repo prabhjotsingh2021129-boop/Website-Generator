@@ -5,11 +5,21 @@ dotenv.config();
 
 const nodeEnv = (process.env.NODE_ENV ?? 'development') as 'development' | 'test' | 'production';
 
+function parseOriginList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(8080),
   MONGODB_URI: z.string().min(1),
-  FRONTEND_URL: z.string().url(),
+  /** Primary frontend URL (first entry used if you need a single canonical URL). */
+  FRONTEND_URL: z.string().min(1),
+  /** Optional comma-separated list; overrides FRONTEND_URL for CORS when set. */
+  CORS_ORIGINS: z.string().optional(),
   PRICE_PROJECT_DOWNLOAD_INR: z.coerce.number().int().positive().default(499),
   FIREBASE_PROJECT_ID: z.string().min(1),
   FIREBASE_CLIENT_EMAIL: z.string().min(1),
@@ -27,6 +37,7 @@ const fallbackEnv = {
   PORT: process.env.PORT ?? '8080',
   MONGODB_URI: process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/localbiz',
   FRONTEND_URL: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+  CORS_ORIGINS: process.env.CORS_ORIGINS,
   PRICE_PROJECT_DOWNLOAD_INR: process.env.PRICE_PROJECT_DOWNLOAD_INR ?? '499',
   FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID ?? 'local-test',
   FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL ?? 'local@test.dev',
@@ -40,5 +51,26 @@ const fallbackEnv = {
   STORAGE_BUCKET: process.env.STORAGE_BUCKET,
 };
 
-export const env = envSchema.parse(fallbackEnv);
+const parsed = envSchema.parse(fallbackEnv);
+
+function buildCorsOrigins(): string[] {
+  const raw = parsed.CORS_ORIGINS ?? parsed.FRONTEND_URL;
+  const origins = parseOriginList(raw);
+  const usesLocalhost = origins.some(
+    (o) => /localhost|127\.0\.0\.1/i.test(o),
+  );
+  if (nodeEnv === 'development' || usesLocalhost) {
+    for (const devOrigin of ['http://localhost:5173', 'http://localhost:5174']) {
+      if (!origins.includes(devOrigin)) origins.push(devOrigin);
+    }
+  }
+  return origins;
+}
+
+export const env = {
+  ...parsed,
+  corsOrigins: buildCorsOrigins(),
+  /** First configured frontend origin. */
+  primaryFrontendUrl: parseOriginList(parsed.CORS_ORIGINS ?? parsed.FRONTEND_URL)[0],
+};
 

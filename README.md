@@ -115,6 +115,8 @@ The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Fir
 
 Set all variables from `backend/.env.example`. Use `NODE_ENV=production`. Do **not** set `PORT` (Render sets it).
 
+**CORS:** Set `FRONTEND_URL` or `CORS_ORIGINS` to every frontend origin that will call the API, comma-separated, e.g. `http://localhost:5173,https://your-app.vercel.app`. If the browser says the allowed origin is `5174` but you use `5173`, add both or fix `FRONTEND_URL` on Render.
+
 **Build failed with missing `@types/express`?** Render skips devDependencies when `NODE_ENV=production`. This repo fixes that by keeping `typescript` and Express types in `dependencies` and adding `backend/.npmrc` with `include=dev`. Push latest code and redeploy.
 
 Optional: set **Node version** to `20` in Render (Environment → `NODE_VERSION=20`) for LTS stability.
