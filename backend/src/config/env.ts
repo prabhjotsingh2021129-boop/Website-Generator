@@ -17,6 +17,8 @@ const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().min(1),
   RAZORPAY_KEY_SECRET: z.string().min(1),
   RAZORPAY_WEBHOOK_SECRET: z.string().min(1),
+  RESEND_API_KEY: z.string().min(1),
+  RESEND_FROM_EMAIL: z.string().min(1).default('LocalBiz Sites <onboarding@resend.dev>'),
   STORAGE_BUCKET: z.string().optional(),
 });
 
@@ -32,6 +34,9 @@ const fallbackEnv = {
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID ?? 'rzp_test_xxxxx',
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET ?? 'secret',
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET ?? 'webhook_secret',
+  RESEND_API_KEY: process.env.RESEND_API_KEY ?? 're_test_placeholder',
+  RESEND_FROM_EMAIL:
+    process.env.RESEND_FROM_EMAIL ?? 'LocalBiz Sites <onboarding@resend.dev>',
   STORAGE_BUCKET: process.env.STORAGE_BUCKET,
 };
 

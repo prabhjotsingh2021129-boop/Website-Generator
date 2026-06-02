@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Alert,
   Button,
   CircularProgress,
   Dialog,
@@ -14,7 +15,8 @@ import { useAuth } from './AuthContext';
 import { ActionableErrorAlert } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 
-const OTP_VALID_MINUTES = 5;
+const OTP_VALID_MINUTES = 10;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AuthModal({
   open,
@@ -25,31 +27,44 @@ export function AuthModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const { loginWithPhoneOtp, confirmOtp } = useAuth();
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  const [phone, setPhone] = useState('+91');
+  const { loginWithEmailOtp, confirmOtp } = useAuth();
+  const [step, setStep] = useState<'email' | 'otp'>('email');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [friendlyError, setFriendlyError] = useState<FriendlyError | null>(null);
   const [loading, setLoading] = useState(false);
   const [otpSentAt, setOtpSentAt] = useState<number | null>(null);
+  const [otpSentNotice, setOtpSentNotice] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      setStep('phone');
+      setStep('email');
       setOtp('');
       setFriendlyError(null);
       setOtpSentAt(null);
+      setOtpSentNotice(false);
     }
   }, [open]);
 
-  const submitPhone = async () => {
+  const submitEmail = async () => {
     setFriendlyError(null);
+    if (!EMAIL_REGEX.test(email.trim())) {
+      setFriendlyError({
+        category: 'auth',
+        title: 'Invalid email',
+        message: 'Enter a valid email address to receive your verification code.',
+        canRetry: false,
+      });
+      return;
+    }
     setLoading(true);
+    setOtpSentNotice(false);
     try {
-      await loginWithPhoneOtp(phone);
+      await loginWithEmailOtp(email.trim());
       setStep('otp');
       setOtp('');
       setOtpSentAt(Date.now());
+      setOtpSentNotice(true);
     } catch (e) {
       setFriendlyError(getFriendlyError(e, 'auth'));
     } finally {
@@ -72,9 +87,8 @@ export function AuthModal({
   };
 
   const resendOtp = async () => {
-    setStep('phone');
     setOtp('');
-    await submitPhone();
+    await submitEmail();
   };
 
   const otpExpiredLocally =
@@ -82,13 +96,13 @@ export function AuthModal({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>{step === 'phone' ? 'Sign in / Sign up' : 'Enter OTP'}</DialogTitle>
+      <DialogTitle>{step === 'email' ? 'Sign in / Sign up' : 'Enter OTP'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            {step === 'phone'
-              ? 'We will send a one-time code to your mobile number.'
-              : `Enter the ${OTP_VALID_MINUTES}-digit code sent to ${phone}.`}
+            {step === 'email'
+              ? 'We will send a one-time code to your email address.'
+              : `Enter the 6-digit code sent to ${email}.`}
           </Typography>
           {friendlyError && (
             <ActionableErrorAlert
@@ -96,38 +110,45 @@ export function AuthModal({
               onRetry={
                 friendlyError.category === 'otp' && step === 'otp'
                   ? resendOtp
-                  : step === 'phone'
-                    ? submitPhone
+                  : step === 'email'
+                    ? submitEmail
                     : submitOtp
               }
               secondaryAction={
                 step === 'otp'
-                  ? { label: 'Change number', onClick: () => setStep('phone') }
+                  ? { label: 'Change email', onClick: () => setStep('email') }
                   : undefined
               }
               onDismiss={() => setFriendlyError(null)}
             />
+          )}
+          {step === 'otp' && otpSentNotice && !friendlyError && (
+            <Alert severity="success" onClose={() => setOtpSentNotice(false)}>
+              Check your inbox at {email.trim()}. The code expires in {OTP_VALID_MINUTES} minutes.
+            </Alert>
           )}
           {step === 'otp' && otpExpiredLocally && !friendlyError && (
             <ActionableErrorAlert
               error={{
                 category: 'otp',
                 title: 'OTP may have expired',
-                message: 'Codes usually expire after a few minutes. Resend to get a fresh OTP.',
+                message: 'Codes expire after 10 minutes. Resend to get a fresh OTP.',
                 canRetry: true,
                 retryLabel: 'Resend OTP',
               }}
               onRetry={resendOtp}
             />
           )}
-          {step === 'phone' ? (
+          {step === 'email' ? (
             <TextField
-              label="Phone number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+919876543210"
+              label="Email address"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
               fullWidth
               disabled={loading}
+              autoComplete="email"
             />
           ) : (
             <TextField
@@ -146,8 +167,8 @@ export function AuthModal({
         <Button onClick={onClose} disabled={loading}>
           Cancel
         </Button>
-        {step === 'phone' ? (
-          <Button onClick={() => void submitPhone()} variant="contained" disabled={loading}>
+        {step === 'email' ? (
+          <Button onClick={() => void submitEmail()} variant="contained" disabled={loading}>
             {loading ? <CircularProgress size={22} color="inherit" /> : 'Send OTP'}
           </Button>
         ) : (

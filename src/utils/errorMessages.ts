@@ -18,73 +18,27 @@ export interface FriendlyError {
   retryLabel?: string;
 }
 
-function firebaseCode(error: unknown): string | undefined {
-  const code = (error as { code?: string })?.code;
-  return typeof code === 'string' ? code : undefined;
-}
-
 function axiosMessage(error: unknown): string | undefined {
   if (!axios.isAxiosError(error)) return undefined;
-  const data = error.response?.data as { message?: string } | undefined;
-  return data?.message ?? error.message;
+  const data = error.response?.data as { message?: string; error?: string } | undefined;
+  return data?.message ?? data?.error ?? error.message;
 }
 
 export function getFriendlyError(error: unknown, context?: ErrorCategory): FriendlyError {
-  const code = firebaseCode(error);
   const apiMsg = axiosMessage(error);
   const raw = error instanceof Error ? error.message : String(error);
 
-  if (code === 'auth/invalid-verification-code') {
-    return {
-      category: 'otp',
-      title: 'Incorrect OTP',
-      message: 'The code you entered is wrong. Check SMS and try again, or resend a new OTP.',
-      canRetry: true,
-      retryLabel: 'Try again',
-    };
-  }
-
-  if (code === 'auth/code-expired') {
-    return {
-      category: 'otp',
-      title: 'OTP expired',
-      message: 'This code has expired. Tap “Resend OTP” to get a new one.',
-      canRetry: true,
-      retryLabel: 'Resend OTP',
-    };
-  }
-
-  if (code === 'auth/too-many-requests') {
-    return {
-      category: 'auth',
-      title: 'Too many attempts',
-      message: 'Please wait a few minutes before requesting another OTP.',
-      canRetry: true,
-      retryLabel: 'Try later',
-    };
-  }
-
-  if (code === 'auth/billing-not-enabled' || raw.includes('billing-not-enabled')) {
-    return {
-      category: 'auth',
-      title: 'SMS not available',
-      message:
-        'Firebase Phone Auth needs billing enabled, or use a test phone number in Firebase Console → Authentication → Phone → Test numbers.',
-      canRetry: false,
-    };
-  }
-
-  if (code === 'auth/operation-not-allowed' || raw.includes('operation-not-allowed')) {
-    return {
-      category: 'auth',
-      title: 'Phone login not enabled',
-      message: 'Enable Phone sign-in and allow your region (e.g. India +91) in Firebase Authentication settings.',
-      canRetry: false,
-    };
-  }
-
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
+    if (status === 429) {
+      return {
+        category: context === 'otp' ? 'otp' : 'auth',
+        title: 'Too many attempts',
+        message: apiMsg ?? 'Please wait before trying again.',
+        canRetry: true,
+        retryLabel: 'Try later',
+      };
+    }
     if (status === 402) {
       return {
         category: 'payment',
@@ -159,7 +113,7 @@ export function getFriendlyError(error: unknown, context?: ErrorCategory): Frien
     return {
       category: 'otp',
       title: 'OTP session lost',
-      message: 'Send OTP again from the phone step.',
+      message: 'Send OTP again from the email step.',
       canRetry: true,
       retryLabel: 'Send OTP again',
     };

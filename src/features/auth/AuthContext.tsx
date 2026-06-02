@@ -1,20 +1,19 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  ConfirmationResult,
   onAuthStateChanged,
-  signInWithPhoneNumber,
+  signInWithCustomToken,
   signOut,
   type User,
-  RecaptchaVerifier,
 } from 'firebase/auth';
 import { firebaseAuth } from './firebaseClient';
 import { setApiToken } from '@/services/api/client';
 import { syncUser } from '@/services/api/billingApi';
+import { sendEmailOtp, verifyEmailOtp } from '@/services/api/authApi';
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  loginWithPhoneOtp: (phone: string) => Promise<void>;
+  loginWithEmailOtp: (email: string) => Promise<void>;
   confirmOtp: (otp: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<string | null>;
@@ -22,7 +21,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-let confirmationResult: ConfirmationResult | null = null;
+let pendingEmail: string | null = null;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -47,23 +46,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
-      async loginWithPhoneOtp(phone) {
-        if (!window.recaptchaVerifier) {
-          window.recaptchaVerifier = new RecaptchaVerifier(firebaseAuth, 'recaptcha-container', {
-            size: 'invisible',
-          });
-        }
-        confirmationResult = await signInWithPhoneNumber(
-          firebaseAuth,
-          phone,
-          window.recaptchaVerifier,
-        );
+      async loginWithEmailOtp(email) {
+        await sendEmailOtp(email);
+        pendingEmail = email.trim().toLowerCase();
       },
       async confirmOtp(otp) {
-        if (!confirmationResult) throw new Error('OTP session not found');
-        await confirmationResult.confirm(otp);
+        if (!pendingEmail) throw new Error('OTP session not found. Send OTP again from the email step.');
+        const customToken = await verifyEmailOtp(pendingEmail, otp);
+        await signInWithCustomToken(firebaseAuth, customToken);
+        pendingEmail = null;
       },
       async logout() {
+        pendingEmail = null;
         await signOut(firebaseAuth);
       },
       async refreshToken() {
@@ -76,12 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, loading],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-      <div id="recaptcha-container" />
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
@@ -89,10 +78,3 @@ export function useAuth() {
   if (!context) throw new Error('useAuth must be used inside AuthProvider');
   return context;
 }
-
-declare global {
-  interface Window {
-    recaptchaVerifier?: RecaptchaVerifier;
-  }
-}
-

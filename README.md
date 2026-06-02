@@ -2,7 +2,7 @@
 
 Full-stack LocalBiz site generator with:
 - public preview (no login required)
-- OTP auth (Firebase)
+- Email OTP auth (Resend + Firebase custom tokens)
 - Razorpay checkout for project-scoped source access
 - 90-day entitlement per paid project
 - dashboard for re-download/regenerate/repurchase
@@ -22,6 +22,7 @@ Copy `backend/.env.example` to `backend/.env` and fill:
 - `MONGODB_URI`
 - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (verified sender domain in Resend)
 - `FRONTEND_URL`
 - `PRICE_PROJECT_DOWNLOAD_INR`
 
@@ -60,8 +61,20 @@ Backend: `http://localhost:8080`
    - Active: regenerate + download
    - Expired: repurchase CTA
 
+## Email OTP login flow
+
+1. Frontend `AuthModal` calls `POST /api/v1/auth/send-otp` with `{ email }`.
+2. Backend sends the code via **Resend** (keys only in `backend/.env`).
+3. User enters OTP; frontend calls `POST /api/v1/auth/verify-otp` with `{ email, otp }`.
+4. Backend returns a Firebase **custom token**; frontend calls `signInWithCustomToken`.
+5. Firebase session is synced to MongoDB via `POST /auth/sync-user`.
+
+The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Firebase client config are required in the root `.env`.
+
 ## Backend API summary (`/api/v1`)
 
+- `POST /auth/send-otp`
+- `POST /auth/verify-otp`
 - `POST /auth/sync-user`
 - `GET /me`
 - `POST /projects`
