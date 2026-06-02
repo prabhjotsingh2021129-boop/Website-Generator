@@ -104,6 +104,21 @@ The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Fir
 - `npm --prefix backend run build`
 - `npm --prefix backend run test`
 
+## Deploy backend on Render
+
+| Setting | Value |
+|---------|--------|
+| Root Directory | `backend` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+| Health check | `/health` |
+
+Set all variables from `backend/.env.example`. Use `NODE_ENV=production`. Do **not** set `PORT` (Render sets it).
+
+**Build failed with missing `@types/express`?** Render skips devDependencies when `NODE_ENV=production`. This repo fixes that by keeping `typescript` and Express types in `dependencies` and adding `backend/.npmrc` with `include=dev`. Push latest code and redeploy.
+
+Optional: set **Node version** to `20` in Render (Environment → `NODE_VERSION=20`) for LTS stability.
+
 ## Razorpay webhook (dev)
 
 Expose backend (for example with ngrok) and configure webhook URL:
