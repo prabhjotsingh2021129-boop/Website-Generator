@@ -14,7 +14,7 @@ export function LabHero() {
       id="home" 
       component="section" 
       sx={{ 
-        py: { xs: 10, md: 16 }, 
+        pt: { xs: 4, md: 6 }, pb: { xs: 10, md: 16 }, 
         bgcolor: 'primary.dark', 
         color: '#fff',
         background: config.heroImageUrl 

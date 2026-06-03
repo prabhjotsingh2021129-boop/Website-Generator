@@ -1,7 +1,7 @@
 import { Box, Button, Container, Typography, Stack } from '@mui/material';
 import { useSiteConfig } from '@shared/context/SiteConfigContext';
 import { whatsappLink } from '@shared/utils/links';
-import { fadeInUp, fadeIn } from '@shared/theme/animations';
+import { fadeInUp, scaleUp } from '@shared/theme/animations';
 
 export function BeautyHero() {
   const config = useSiteConfig();
@@ -12,56 +12,106 @@ export function BeautyHero() {
       id="home"
       component="section"
       sx={{
-        py: { xs: 12, md: 20 },
-        textAlign: 'center',
-        background: config.heroImageUrl 
-          ? `linear-gradient(rgba(252, 228, 236, 0.8), rgba(248, 187, 217, 0.9)), url(${config.heroImageUrl}) center/cover`
-          : 'linear-gradient(180deg, #fce4ec 0%, #f8bbd9 60%, #fff 100%)',
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        bgcolor: '#0B1729', // Fallback dark ink color
       }}
     >
-      <Container maxWidth="md" sx={{ position: 'relative', zIndex: 2 }}>
-        <Stack spacing={3} alignItems="center" sx={{ animation: `${fadeInUp} 0.8s ease-out both` }}>
-          <Typography variant="overline" color="secondary" letterSpacing={6} fontWeight={600}>
-            BEAUTY & BRIDAL STUDIO
-          </Typography>
+      {/* Cinematic Full-Bleed Background */}
+      <Box 
+        sx={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          backgroundImage: config.heroImageUrl 
+            ? `url(${config.heroImageUrl})`
+            : 'url(https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1920&q=80)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: 0.6,
+          transform: 'scale(1.05)',
+          animation: 'slowZoom 20s ease-out infinite alternate',
+          '@keyframes slowZoom': {
+            '0%': { transform: 'scale(1)' },
+            '100%': { transform: 'scale(1.1)' }
+          }
+        }}
+      />
+      
+      {/* Dark Vignette Overlay */}
+      <Box 
+        sx={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          background: 'radial-gradient(circle at center, transparent 0%, rgba(11, 23, 41, 0.8) 100%)',
+        }}
+      />
+
+      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 2, pt: 10 }}>
+        <Stack spacing={4} sx={{ maxWidth: 800 }}>
+          {/* Glassmorphism Pill */}
+          <Box 
+            sx={{ 
+              animation: `${fadeInUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) both`,
+              display: 'inline-flex',
+              alignSelf: 'flex-start',
+              bgcolor: 'rgba(255, 255, 255, 0.1)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              px: 2, py: 1, borderRadius: 10
+            }}
+          >
+            <Typography variant="overline" color="#fff" letterSpacing={4} fontWeight={600} sx={{ lineHeight: 1 }}>
+              PREMIUM BEAUTY & BRIDAL STUDIO
+            </Typography>
+          </Box>
+          
+          {/* Massive Typography */}
           <Typography 
             variant="h1" 
-            color="primary" 
             sx={{ 
-              fontFamily: '"Playfair Display", "Georgia", serif', 
-              fontSize: { xs: '3rem', md: '5rem' },
-              fontWeight: 600,
-              fontStyle: 'italic',
-              lineHeight: 1.1
+              color: '#fff', 
+              fontSize: { xs: '3.5rem', md: '6rem', lg: '7.5rem' },
+              lineHeight: 0.95,
+              animation: `${fadeInUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both`
             }}
           >
             {config.businessName}
           </Typography>
+          
           <Typography 
             variant="h5" 
-            color="text.secondary" 
             sx={{ 
+              color: 'rgba(255, 255, 255, 0.8)', 
               fontWeight: 400, 
-              maxWidth: 600, 
-              mx: 'auto',
-              animation: `${fadeInUp} 0.8s ease-out 0.2s both` 
+              maxWidth: 600,
+              fontSize: { xs: '1.2rem', md: '1.5rem' },
+              lineHeight: 1.5,
+              animation: `${fadeInUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both` 
             }}
           >
             {config.tagline || config.about}
           </Typography>
-          <Box sx={{ animation: `${fadeIn} 1s ease-out 0.4s both`, mt: 4 }}>
+          
+          {/* Brutalist Button */}
+          <Box sx={{ animation: `${scaleUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both`, pt: 2 }}>
             <Button 
               variant="contained" 
               color="primary" 
               size="large" 
               sx={{ 
-                borderRadius: 8, 
-                px: 5, 
-                py: 1.5, 
-                fontSize: '1.1rem',
-                boxShadow: '0 8px 24px rgba(236, 72, 153, 0.3)'
+                borderRadius: 2, // Squarer, brutalist feel
+                px: 6, 
+                py: 2, 
+                fontSize: '1.2rem',
+                border: '2px solid #FF5C39',
+                boxShadow: '8px 8px 0px rgba(255, 92, 57, 0.3)',
+                '&:hover': {
+                  transform: 'translate(-4px, -4px)',
+                  boxShadow: '12px 12px 0px rgba(255, 92, 57, 0.4)',
+                }
               }} 
               href={whatsappLink(wa, 'Hi, I want to book a bridal consultation.')}
             >

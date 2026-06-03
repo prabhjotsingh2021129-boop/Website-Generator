@@ -13,7 +13,7 @@ export function DentistHero() {
       id="home"
       component="section"
       sx={{
-        py: { xs: 12, md: 16 },
+        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 16 },
         background: config.heroImageUrl 
           ? `linear-gradient(rgba(225, 245, 254, 0.9), rgba(255, 255, 255, 0.95)), url(${config.heroImageUrl}) center/cover`
           : 'linear-gradient(180deg, #e1f5fe 0%, #fff 100%)',

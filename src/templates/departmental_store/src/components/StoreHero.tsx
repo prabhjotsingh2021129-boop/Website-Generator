@@ -14,7 +14,7 @@ export function StoreHero() {
       id="home" 
       component="section" 
       sx={{ 
-        py: { xs: 12, md: 18 }, 
+        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 18 }, 
         background: config.heroImageUrl 
           ? `linear-gradient(90deg, rgba(183, 28, 28, 0.9), rgba(230, 81, 0, 0.8)), url(${config.heroImageUrl}) center/cover`
           : 'linear-gradient(90deg, #b71c1c, #e65100)',

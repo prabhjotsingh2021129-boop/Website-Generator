@@ -33,7 +33,7 @@ export default function App() {
       <ScrollReveal><ServiceCenterBlock /></ScrollReveal>
       <ScrollReveal><TestimonialsSection /></ScrollReveal>
       <ScrollReveal><FAQSection /></ScrollReveal>
-      <ScrollReveal><ContactSection /></ScrollReveal>
+      <ContactSection />
       <SiteFooter />
       <StickyCTA />
     </Box>

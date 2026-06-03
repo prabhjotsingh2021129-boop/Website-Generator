@@ -12,7 +12,7 @@ export function ShoesHero() {
       id="home"
       component="section"
       sx={{
-        py: { xs: 12, md: 20 },
+        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 20 },
         bgcolor: '#111827',
         color: '#fff',
         backgroundImage: config.heroImageUrl 

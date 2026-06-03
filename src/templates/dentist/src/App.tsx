@@ -23,15 +23,15 @@ const NAV = [
 export default function App() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <SiteNav links={NAV} />
       <EmergencyBanner />
+      <SiteNav links={NAV} />
       <DentistHero />
       <ScrollReveal><DentistAbout /></ScrollReveal>
       <ScrollReveal><TreatmentsSection /></ScrollReveal>
       <ScrollReveal><TestimonialsSection /></ScrollReveal>
       <ScrollReveal><GallerySection /></ScrollReveal>
       <ScrollReveal><FAQSection /></ScrollReveal>
-      <ScrollReveal><ContactSection /></ScrollReveal>
+      <ContactSection />
       <SiteFooter />
       <StickyCTA />
     </Box>

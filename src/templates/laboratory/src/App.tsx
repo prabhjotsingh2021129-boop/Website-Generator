@@ -21,14 +21,14 @@ const NAV = [
 export default function App() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <SiteNav links={NAV} />
       <HomeCollectionCTA />
+      <SiteNav links={NAV} />
       <LabHero />
       <ScrollReveal><LabAbout /></ScrollReveal>
       <ScrollReveal><TestPackagesTable /></ScrollReveal>
       <ScrollReveal><TestimonialsSection /></ScrollReveal>
       <ScrollReveal><FAQSection /></ScrollReveal>
-      <ScrollReveal><ContactSection /></ScrollReveal>
+      <ContactSection />
       <SiteFooter />
       <StickyCTA />
     </Box>
