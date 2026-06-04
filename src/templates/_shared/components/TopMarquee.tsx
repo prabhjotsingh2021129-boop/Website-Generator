@@ -1,11 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { keyframes } from '@mui/system';
 import { useSiteConfig } from '../context/SiteConfigContext';
-
-const scroll = keyframes`
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-`;
 
 const DEFAULT_MESSAGES: Record<string, string[]> = {
   chemist: ['FREE HOME DELIVERY', '100% GENUINE MEDICINES', 'EXPERT PHARMACISTS', '24/7 SUPPORT', '10% OFF ON PRESCRIPTION'],

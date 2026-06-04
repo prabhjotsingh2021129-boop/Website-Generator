@@ -15,6 +15,9 @@ interface SiteStore {
   assets: AssetFile[];
   serverProjectId: string | null;
   previewKey: number;
+  /** Set from hero input; applied when user picks a template on /templates */
+  pendingBusinessName: string | null;
+  setPendingBusinessName: (name: string | null) => void;
   setBusinessType: (type: BusinessTypeId) => void;
   setConfig: (config: SiteConfig) => void;
   updateConfig: (partial: Partial<SiteConfig>) => void;
@@ -33,15 +36,20 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   assets: [],
   serverProjectId: null,
   previewKey: 0,
+  pendingBusinessName: null,
+
+  setPendingBusinessName: (name) => set({ pendingBusinessName: name }),
 
   setBusinessType: (type) => {
     const sample = getSampleConfig(type);
+    const pending = get().pendingBusinessName?.trim();
     set({
       businessType: type,
-      config: sample,
+      config: pending ? { ...sample, businessName: pending } : sample,
       assets: [],
       serverProjectId: null,
       previewKey: Date.now(),
+      pendingBusinessName: null,
     });
   },
 
@@ -84,5 +92,6 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
       assets: [],
       serverProjectId: null,
       previewKey: 0,
+      pendingBusinessName: null,
     }),
 }));

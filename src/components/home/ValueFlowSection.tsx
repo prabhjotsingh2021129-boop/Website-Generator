@@ -1,0 +1,193 @@
+import { Box, Container, Typography, Stack } from '@mui/material';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import AddIcon from '@mui/icons-material/Add';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+
+export function ValueFlowSection() {
+  return (
+    <Box sx={{ 
+      py: { xs: 8, md: 10 }, 
+      bgcolor: 'background.paper', 
+      position: 'relative', 
+      overflow: 'hidden',
+      backgroundImage: 'radial-gradient(var(--mui-palette-divider) 1px, transparent 1px)',
+      backgroundSize: '24px 24px'
+    }}>
+      <Container maxWidth="lg">
+        <Box textAlign="center" mb={10}>
+          <Typography variant="h3" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, mx: 'auto' }}>
+            You already have a presence. You're just leaving leads on the table.
+          </Typography>
+          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
+            Whether you're starting from Instagram, Google Maps, or a directory listing — SiteGen Pro is the upgrade.
+          </Typography>
+        </Box>
+
+        <Box sx={{ position: 'relative', minHeight: 400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          
+          {/* SVG Connecting Lines (Visible mainly on desktop) */}
+          <Box sx={{ 
+            position: 'absolute', 
+            top: 0, left: 0, right: 0, bottom: 0, 
+            zIndex: 0, 
+            display: { xs: 'none', md: 'block' },
+            pointerEvents: 'none'
+          }}>
+            <svg width="100%" height="100%" viewBox="0 0 1000 400" preserveAspectRatio="none">
+              {/* Left to Center Lines */}
+              <path d="M 280 80 C 350 80, 350 200, 420 200" fill="none" stroke="#4f46e5" strokeWidth="2" strokeOpacity="0.4" />
+              <path d="M 280 200 C 350 200, 350 200, 420 200" fill="none" stroke="#4f46e5" strokeWidth="2" strokeOpacity="0.4" />
+              <path d="M 280 320 C 350 320, 350 200, 420 200" fill="none" stroke="#4f46e5" strokeWidth="2" strokeOpacity="0.4" />
+
+              {/* Path from SiteGen to Outputs */}
+              <path d="M 580 200 C 650 200, 650 80, 720 80" fill="none" stroke="#4f46e5" strokeWidth="3" strokeOpacity="0.6" />
+              <path d="M 580 200 C 650 200, 650 200, 720 200" fill="none" stroke="#4f46e5" strokeWidth="3" strokeOpacity="0.6" />
+              <path d="M 580 200 C 650 200, 650 320, 720 320" fill="none" stroke="#4f46e5" strokeWidth="3" strokeOpacity="0.6" />
+
+              {/* Left Side Animated Particles */}
+              <g>
+                <circle r="6" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="3" fill="#4f46e5" />
+                <animateMotion dur="3s" repeatCount="indefinite" begin="0s" path="M 280 80 C 350 80, 350 200, 420 200" />
+              </g>
+              <g>
+                <circle r="6" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="3" fill="#4f46e5" />
+                <animateMotion dur="3.5s" repeatCount="indefinite" begin="-1s" path="M 280 200 C 350 200, 350 200, 420 200" />
+              </g>
+              <g>
+                <circle r="6" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="3" fill="#4f46e5" />
+                <animateMotion dur="2.8s" repeatCount="indefinite" begin="-2s" path="M 280 320 C 350 320, 350 200, 420 200" />
+              </g>
+
+              {/* Right Side Animated Particles */}
+              <g>
+                <circle r="8" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="4" fill="#4f46e5" />
+                <animateMotion dur="2.5s" repeatCount="indefinite" begin="-0.5s" path="M 580 200 C 650 200, 650 80, 720 80" />
+              </g>
+              <g>
+                <circle r="8" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="4" fill="#4f46e5" />
+                <animateMotion dur="3s" repeatCount="indefinite" begin="-1.5s" path="M 580 200 C 650 200, 650 200, 720 200" />
+              </g>
+              <g>
+                <circle r="8" fill="rgba(79, 70, 229, 0.4)" />
+                <circle r="4" fill="#4f46e5" />
+                <animateMotion dur="2.7s" repeatCount="indefinite" begin="-2.5s" path="M 580 200 C 650 200, 650 320, 720 320" />
+              </g>
+            </svg>
+          </Box>
+
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} alignItems="center" justifyContent="space-between" sx={{ width: '100%', position: 'relative', zIndex: 1 }}>
+            
+            {/* Left Column: Existing Channels */}
+            <Box sx={{ width: { xs: '100%', md: '28%' } }}>
+              <Typography variant="overline" sx={{ display: 'block', mb: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
+                YOUR EXISTING CHANNELS
+              </Typography>
+              <Stack spacing={2}>
+                <ChannelCard icon="I" title="IG/TikTok" subtitle="Bookings via DMs" color="#d8b4e2" />
+                <ChannelCard icon="G" title="Google Profile" subtitle="Ranks locally" color="#c1e1c1" />
+                <ChannelCard icon="3" title="3rd Party Platforms" subtitle="Zillow, Thumbtack, etc." color="#b4c6e7" />
+              </Stack>
+            </Box>
+
+            {/* Center: Add Icon (Desktop only) */}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mx: { xs: 0, md: -2 }, my: { xs: 4, md: 0 }, zIndex: 2 }}>
+              <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: 'rgba(79, 70, 229, 0.1)', border: '1px solid #4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
+                <Typography variant="h6" fontWeight={800}>+</Typography>
+              </Box>
+            </Box>
+
+            {/* Center Column: SiteGen Pro */}
+            <Box sx={{ width: { xs: '100%', md: '36%' }, position: 'relative' }}>
+              <Box sx={{ 
+                position: 'absolute', top: -10, left: -10, right: -10, bottom: -10, 
+                borderRadius: 6, border: '2px solid rgba(79, 70, 229, 0.2)', 
+                animation: 'pulseBorder 2s infinite',
+                '@keyframes pulseBorder': { '0%, 100%': { opacity: 0.5 }, '50%': { opacity: 1 } }
+              }} />
+              <Box sx={{ 
+              p: 3, 
+              bgcolor: 'background.paper', 
+              borderRadius: 6, 
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)',
+              border: '2px solid',
+              borderColor: 'divider',
+              position: 'relative',
+              zIndex: 2,
+              textAlign: 'center'
+            }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, mb: 2 }}>
+                <Box sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <AutoAwesomeIcon />
+                </Box>
+                  <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                    Your SiteGen Pro<br/>website
+                  </Typography>
+                </Box>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.95rem' }}>
+                  Your brand. Your domain. Ranks on Google and ChatGPT.
+              </Typography>
+              <Box sx={{ position: 'absolute', top: 16, right: 16, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', px: 1.5, py: 0.5, borderRadius: 12, fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.05em' }}>
+                NEW
+              </Box>
+              </Box>
+            </Box>
+
+            {/* Right Column: Results */}
+            <Box sx={{ width: { xs: '100%', md: '28%' } }}>
+              <Typography variant="overline" sx={{ display: 'block', mb: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
+                WHAT YOU GET
+              </Typography>
+              <Stack spacing={2}>
+                <OutputCard icon={<TrendingUpIcon />} title="+40%" subtitle="more leads" highlight />
+                <OutputCard icon={<AutoAwesomeIcon />} title="3x" subtitle="search visibility" highlight />
+                <OutputCard icon={<CheckCircleOutlineIcon />} title="Credibility" subtitle="Prospects vet you before they call." />
+              </Stack>
+            </Box>
+
+          </Stack>
+        </Box>
+      </Container>
+    </Box>
+  );
+}
+
+function ChannelCard({ icon, title, subtitle, color }: { icon: string, title: string, subtitle: string, color: string }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+      <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 800 }}>
+        {icon}
+      </Box>
+      <Box>
+        <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'text.primary' }}>{title}</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{subtitle}</Typography>
+      </Box>
+    </Box>
+  );
+}
+
+function OutputCard({ title, subtitle, highlight, icon }: { title: string, subtitle: string, highlight?: boolean, icon?: React.ReactNode }) {
+  return (
+    <Box sx={{ 
+      p: 3, 
+      bgcolor: 'background.paper', 
+      borderRadius: 6, 
+      boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)',
+      border: '1px solid',
+      borderColor: highlight ? '#4f46e5' : 'divider'
+    }}>
+      <Typography variant="h5" fontWeight={900} sx={{ color: highlight ? '#4f46e5' : 'text.primary', mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        {title}
+      </Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
+        {highlight && <Box component="span" sx={{ color: '#4f46e5', display: 'flex', '& svg': { fontSize: '1.2rem' } }}>{icon}</Box>}
+        {subtitle}
+      </Typography>
+    </Box>
+  );
+}

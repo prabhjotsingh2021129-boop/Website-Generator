@@ -13,6 +13,7 @@ import {
   Tabs,
   TextField,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { useForm, Controller, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -64,6 +65,8 @@ export function SiteForm({
 }) {
   const { config, setConfig, loadSampleData, businessType, assets, addAsset } = useSiteStore();
   const [activeStep, setActiveStep] = useState(0);
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const methods = useForm<SiteFormValues>({
     resolver: zodResolver(siteFormSchema),
@@ -110,25 +113,25 @@ export function SiteForm({
         component="form"
         onSubmit={handleSubmit(onValid)}
         sx={{
-          bgcolor: 'background.paper',
-          p: { xs: 2, md: 4 },
-          borderRadius: 4,
+          bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
+          p: { xs: 3, md: 5 },
+          borderRadius: 6,
           border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: '0 10px 30px -10px rgb(0 0 0 / 0.1)',
+          borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+          boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(0,0,0,0.05)',
         }}
       >
-        <Typography variant="h6" fontWeight={700} gutterBottom>
-          Customer / business details
+        <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary' }}>
+          Customer & Business Details
         </Typography>
-        <Typography variant="body2" color="text.secondary" paragraph>
+        <Typography variant="body1" color="text.secondary" paragraph sx={{ mb: 4, lineHeight: 1.6 }}>
           Fill in the business owner&apos;s name, shop name, phone, address, services, and other
           text shown on their website.
         </Typography>
-        <Divider sx={{ mb: 2 }} />
+        <Divider sx={{ mb: 4, borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' }} />
 
-        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
-          <Typography variant="subtitle2" color="text.secondary">
+        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
+          <Typography variant="subtitle1" fontWeight={700} color="primary.main">
             Step {activeStep + 1} of {STEPS.length}
           </Typography>
           <Button
@@ -282,17 +285,36 @@ export function SiteForm({
           </Stack>
         )}
 
-        <Stack direction="row" justifyContent="space-between" sx={{ mt: 3 }}>
-          <Button disabled={activeStep === 0} onClick={() => setActiveStep((s) => s - 1)}>
+        <Stack direction="row" justifyContent="space-between" sx={{ mt: 5, pt: 3, borderTop: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.08)' }}>
+          <Button 
+            disabled={activeStep === 0} 
+            onClick={() => setActiveStep((s) => s - 1)}
+            sx={{ fontWeight: 600, color: 'text.secondary' }}
+          >
             Back
           </Button>
           {activeStep < STEPS.length - 1 ? (
-            <Button variant="contained" onClick={() => setActiveStep((s) => s + 1)}>
-              Next
+            <Button 
+              variant="contained" 
+              onClick={() => setActiveStep((s) => s + 1)}
+              sx={{ px: 4, borderRadius: 8, fontWeight: 700, boxShadow: '0 4px 14px 0 rgba(79, 70, 229, 0.39)' }}
+            >
+              Next Step
             </Button>
           ) : (
-            <Button type="submit" variant="contained">
-              Save & update preview
+            <Button 
+              type="submit" 
+              variant="contained"
+              sx={{ 
+                px: 4, 
+                borderRadius: 8, 
+                fontWeight: 700, 
+                background: 'linear-gradient(45deg, #10b981, #059669)',
+                boxShadow: '0 4px 14px 0 rgba(16, 185, 129, 0.39)',
+                '&:hover': { background: 'linear-gradient(45deg, #059669, #047857)' }
+              }}
+            >
+              Save & Preview
             </Button>
           )}
         </Stack>

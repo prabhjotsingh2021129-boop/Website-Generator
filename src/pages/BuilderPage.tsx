@@ -9,6 +9,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { getBusinessType } from '@/config/businessTypes';
@@ -25,6 +26,8 @@ import { getProjectById } from '@/services/api/billingApi';
 export function BuilderPage() {
   const { businessType: paramType } = useParams<{ businessType: string }>();
   const [searchParams] = useSearchParams();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const { user } = useAuth();
   const {
     businessType,
@@ -94,31 +97,38 @@ export function BuilderPage() {
   return (
     <Container maxWidth={false} sx={{ py: 2, px: { xs: 2, md: 3 } }}>
       <Box sx={{ 
-        mb: 3, 
-        p: 3, 
-        borderRadius: 4, 
-        bgcolor: 'background.paper',
+        mb: 4, 
+        p: { xs: 3, md: 4 }, 
+        borderRadius: 6, 
+        bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
         border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)'
+        borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+        boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.02)',
+        position: 'relative',
+        overflow: 'hidden'
       }}>
+        {/* Subtle background decoration */}
+        <Box sx={{ position: 'absolute', top: '-50%', right: '-10%', width: 300, height: 300, bgcolor: 'rgba(79,70,229,0.04)', borderRadius: '50%', filter: 'blur(40px)' }} />
+        
         <Stack
           direction="row"
           justifyContent="space-between"
           alignItems="center"
           flexWrap="wrap"
           gap={2}
+          sx={{ position: 'relative', zIndex: 1 }}
         >
           <Box>
-            <Typography variant="h5" fontWeight={800} sx={{ 
-              background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
+            <Typography variant="h4" fontWeight={900} sx={{ 
+              background: isDark ? 'linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%)' : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              mb: 0.5
+              mb: 1,
+              letterSpacing: '-0.02em'
             }}>
               {meta?.label ?? businessType} Builder
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.05rem' }}>
               Enter your customer&apos;s business details below, preview the site, then download
               the ZIP
             </Typography>
@@ -166,9 +176,17 @@ export function BuilderPage() {
             minWidth: 0,
           }}
         >
-          <ErrorBoundary title="Preview failed to load">
-            <PreviewPanel />
-          </ErrorBoundary>
+          <Box sx={{ 
+            borderRadius: 6, 
+            overflow: 'hidden', 
+            boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)',
+            bgcolor: '#0f172a',
+            transition: 'all 0.3s ease'
+          }}>
+            <ErrorBoundary title="Preview failed to load">
+              <PreviewPanel />
+            </ErrorBoundary>
+          </Box>
         </Box>
       </Box>
 
