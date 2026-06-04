@@ -15,7 +15,7 @@ export function ChemistHero() {
       component="section"
       id="home"
       sx={{
-        py: { xs: 10, md: 16 },
+        pt: { xs: 4, md: 6 }, pb: { xs: 10, md: 16 },
         background: config.heroImageUrl
           ? `linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.6)), url(${config.heroImageUrl}) center/cover`
           : 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #00897b 100%)',

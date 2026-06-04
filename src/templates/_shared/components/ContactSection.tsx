@@ -7,13 +7,18 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { fullAddress, telLink, whatsappLink } from '../utils/links';
 import { TimingsTable } from './TimingsTable';
 import { fadeInUp, scaleUp } from '../theme/animations';
+import { BottomMarquee } from './BottomMarquee';
+import { ScrollReveal } from './ScrollReveal';
 
 export function ContactSection() {
   const config = useSiteConfig();
   const wa = config.whatsapp || config.phone;
 
   return (
-    <Box component="section" id="contact" sx={{ py: { xs: 8, md: 12 }, bgcolor: 'background.paper' }}>
+    <>
+      <BottomMarquee />
+      <ScrollReveal staggerChildren={false}>
+      <Box component="section" id="contact" sx={{ py: { xs: 8, md: 12 }, bgcolor: 'background.paper' }}>
       <Container maxWidth="lg">
         <Typography variant="h3" component="h2" textAlign="center" gutterBottom fontWeight={800} sx={{ mb: 6 }}>
           Contact Us
@@ -102,5 +107,7 @@ export function ContactSection() {
         </Grid>
       </Container>
     </Box>
+      </ScrollReveal>
+    </>
   );
 }

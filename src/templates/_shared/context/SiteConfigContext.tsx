@@ -25,6 +25,7 @@ export function SiteConfigProvider({
   return <SiteConfigContext.Provider value={config}>{children}</SiteConfigContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSiteConfig(): SiteConfig {
   return useContext(SiteConfigContext);
 }

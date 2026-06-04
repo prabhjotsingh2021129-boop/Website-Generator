@@ -13,7 +13,7 @@ export function SalonHero() {
       id="home"
       component="section"
       sx={{
-        py: { xs: 12, md: 20 },
+        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 20 },
         background: config.heroImageUrl
           ? `linear-gradient(rgba(74,20,140,.85), rgba(106,27,154,.95)), url(${config.heroImageUrl}) center/cover`
           : 'linear-gradient(135deg, #4a148c 0%, #7b1fa2 60%, #ec407a 100%)',

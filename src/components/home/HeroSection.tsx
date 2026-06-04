@@ -1,0 +1,375 @@
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Box, Container, Typography, Button, InputBase, useTheme } from '@mui/material';
+import { keyframes } from '@mui/system';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { brandGradientCtaSx, brandGradientTextSx } from '@/theme/brandCta';
+import { useSiteStore } from '@/state/useSiteStore';
+
+const scrollUp = keyframes`
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+`;
+
+const scrollDown = keyframes`
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+`;
+
+type TemplateMock = {
+  id: number;
+  title: string;
+  subtitle: string;
+  img: string;
+  color: string;
+};
+
+const MOCK_TEMPLATES: TemplateMock[] = [
+  { id: 1, title: 'Cafe & Roastery', subtitle: 'Perfect for local coffee shops', img: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=600&q=80', color: '#3E2723' },
+  { id: 2, title: 'Pro Plumbing', subtitle: 'Reliable service businesses', img: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=600&q=80', color: '#0D47A1' },
+  { id: 3, title: 'Glow Salon', subtitle: 'Beauty and wellness', img: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80', color: '#880E4F' },
+  { id: 4, title: 'Iron Gym', subtitle: 'Fitness and training centers', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80', color: '#212121' },
+  { id: 5, title: 'Urban Bistro', subtitle: 'Restaurants and dining', img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80', color: '#b71c1c' },
+  { id: 6, title: 'Sweet Bakery', subtitle: 'Pastries and baked goods', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80', color: '#E65100' },
+];
+
+const COL1 = [...MOCK_TEMPLATES, ...MOCK_TEMPLATES];
+const COL2 = [...MOCK_TEMPLATES.slice().reverse(), ...MOCK_TEMPLATES.slice().reverse()];
+const COL3 = [...MOCK_TEMPLATES.slice(2), ...MOCK_TEMPLATES.slice(0, 2), ...MOCK_TEMPLATES.slice(2), ...MOCK_TEMPLATES.slice(0, 2)];
+
+function useHeroTokens() {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const bg = isDark ? '#0c0e12' : '#f8fafc';
+  const bgRgb = isDark ? '12, 14, 18' : '248, 250, 252';
+
+  return useMemo(
+    () => ({
+      isDark,
+      bg,
+      /** Veil on top of scrolling cards — solid left, fades right (reference layout). */
+      overlayGradient: `linear-gradient(
+        105deg,
+        ${bg} 0%,
+        ${bg} 32%,
+        rgba(${bgRgb}, 0.97) 42%,
+        rgba(${bgRgb}, 0.82) 52%,
+        rgba(${bgRgb}, 0.45) 68%,
+        rgba(${bgRgb}, 0.12) 82%,
+        transparent 100%
+      )`,
+      mobileOverlayGradient: `linear-gradient(
+        180deg,
+        ${bg} 0%,
+        ${bg} 55%,
+        rgba(${bgRgb}, 0.92) 72%,
+        rgba(${bgRgb}, 0.75) 100%
+      )`,
+      eyebrow: isDark ? 'rgba(255,255,255,0.55)' : theme.palette.text.secondary,
+      headline: isDark ? '#fff' : theme.palette.text.primary,
+      body: isDark ? 'rgba(255,255,255,0.65)' : theme.palette.text.secondary,
+      finePrint: isDark ? 'rgba(255,255,255,0.45)' : theme.palette.text.disabled,
+      inputBg: isDark ? '#1a1d24' : '#ffffff',
+      inputBorder: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.1)',
+      inputText: isDark ? '#fff' : theme.palette.text.primary,
+      inputPlaceholder: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.45)',
+      inputShadow: isDark ? 'none' : '0 20px 40px -12px rgba(0,0,0,0.12)',
+      cardShadow: isDark
+        ? '0 16px 32px -8px rgba(0,0,0,0.5)'
+        : '0 16px 32px -8px rgba(0,0,0,0.15)',
+    }),
+    [isDark, bg, bgRgb, theme.palette.text],
+  );
+}
+
+export function HeroSection() {
+  const navigate = useNavigate();
+  const [businessName, setBusinessName] = useState('');
+  const t = useHeroTokens();
+
+  const setPendingBusinessName = useSiteStore((s) => s.setPendingBusinessName);
+
+  const handleStart = () => {
+    const name = businessName.trim();
+    setPendingBusinessName(name || null);
+    navigate('/templates');
+  };
+
+  return (
+    <Box
+      id="hero"
+      component="section"
+      sx={{
+        bgcolor: t.bg,
+        color: t.headline,
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: { xs: 'auto', md: 'calc(100vh - 70px)' },
+        transition: 'background-color 0.3s ease',
+      }}
+    >
+      {/* Layer 1: full-height scrolling cards (background) */}
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          top: { xs: 120, md: -48 },
+          bottom: { xs: -80, md: -48 },
+          right: 0,
+          width: { xs: '100%', md: '62%', lg: '58%' },
+          zIndex: 0,
+          display: 'flex',
+          gap: { xs: 1.5, md: 2, lg: 2.5 },
+          px: { xs: 2, md: 0 },
+          pr: { md: 0 },
+          opacity: { xs: 0.5, md: 1 },
+          maskImage: {
+            xs: 'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+            md: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+          },
+          WebkitMaskImage: {
+            xs: 'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+            md: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+          },
+          WebkitMaskComposite: { md: 'source-in' },
+          maskComposite: { md: 'intersect' },
+        }}
+      >
+        <ScrollColumn items={COL1} animation={`${scrollUp} 40s linear infinite`} cardShadow={t.cardShadow} />
+        <ScrollColumn items={COL2} animation={`${scrollDown} 45s linear infinite`} cardShadow={t.cardShadow} />
+        <ScrollColumn
+          items={COL3}
+          animation={`${scrollUp} 38s linear infinite`}
+          cardShadow={t.cardShadow}
+          sx={{ display: { xs: 'none', sm: 'flex' } }}
+        />
+      </Box>
+
+      {/* Layer 2: gradient veil over animation */}
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: 'none',
+          background: {
+            xs: t.mobileOverlayGradient,
+            md: t.overlayGradient,
+          },
+          transition: 'background 0.3s ease',
+        }}
+      />
+
+      {/* Layer 3: copy + CTA on top */}
+      <Container
+        maxWidth="xl"
+        sx={{
+          position: 'relative',
+          zIndex: 2,
+          py: { xs: 5, md: 8 },
+          minHeight: { md: 'calc(100vh - 70px)' },
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <Box
+          sx={{
+            maxWidth: { xs: '100%', md: '52%', lg: '48%' },
+            position: 'relative',
+          }}
+        >
+          <Typography
+            variant="overline"
+            sx={{
+              display: 'block',
+              color: t.eyebrow,
+              fontWeight: 600,
+              letterSpacing: '0.14em',
+              fontSize: '0.7rem',
+              mb: { xs: 2, md: 3 },
+            }}
+          >
+            WEBSITE + CMS + SEO. MANAGED BY US.
+          </Typography>
+
+          <Typography
+            component="h1"
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: '2.25rem', sm: '2.75rem', md: '3.25rem', lg: '3.5rem' },
+              lineHeight: 1.08,
+              letterSpacing: '-0.03em',
+              mb: { xs: 2, md: 3 },
+              color: t.headline,
+            }}
+          >
+            Get the website your business deserves.{' '}
+              <Box component="span" sx={brandGradientTextSx}>
+                In 24 hours.
+              </Box>
+          </Typography>
+
+          <Typography
+            sx={{
+              color: t.body,
+              fontSize: { xs: '1rem', md: '1.125rem' },
+              lineHeight: 1.65,
+              mb: { xs: 3, md: 4 },
+              maxWidth: 480,
+            }}
+          >
+            No DIY. We design. We manage. Just tell us your business name, and our engine
+            generates a complete, production-ready React website.
+          </Typography>
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: 'stretch',
+              gap: 1.5,
+              maxWidth: 520,
+            }}
+          >
+            <Box
+              sx={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                bgcolor: t.inputBg,
+                border: '1px solid',
+                borderColor: t.inputBorder,
+                borderRadius: '999px',
+                px: 2.5,
+                py: 0.5,
+                minHeight: 52,
+                boxShadow: t.inputShadow,
+                transition: 'background-color 0.3s ease, border-color 0.3s ease',
+              }}
+            >
+              <InputBase
+                placeholder="What's your business called?"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleStart()}
+                sx={{
+                  flex: 1,
+                  fontSize: '1rem',
+                  color: t.inputText,
+                  '& input::placeholder': { color: t.inputPlaceholder, opacity: 1 },
+                }}
+              />
+            </Box>
+              <Button
+                variant="contained"
+                endIcon={<ArrowForwardIcon />}
+                onClick={handleStart}
+                sx={{
+                  ...brandGradientCtaSx,
+                  borderRadius: '999px',
+                  px: 4,
+                  py: 1.5,
+                  minHeight: 52,
+                  fontSize: '1rem',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Start
+              </Button>
+          </Box>
+
+          <Typography sx={{ mt: 2, color: t.finePrint, fontSize: '0.875rem' }}>
+            Free. No credit card. 30 seconds.
+          </Typography>
+        </Box>
+      </Container>
+
+      {/* Spacer on mobile so cards peek below copy */}
+      <Box sx={{ display: { xs: 'block', md: 'none' }, height: 280 }} />
+    </Box>
+  );
+}
+
+function ScrollColumn({
+  items,
+  animation,
+  cardShadow,
+  sx = {},
+}: {
+  items: TemplateMock[];
+  animation: string;
+  cardShadow: string;
+  sx?: object;
+}) {
+  return (
+    <Box
+      sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        minWidth: 0,
+        animation,
+        willChange: 'transform',
+        ...sx,
+      }}
+    >
+      {items.map((tpl, i) => (
+        <TemplateCard key={`${tpl.id}-${i}`} template={tpl} cardShadow={cardShadow} />
+      ))}
+    </Box>
+  );
+}
+
+function TemplateCard({ template, cardShadow }: { template: TemplateMock; cardShadow: string }) {
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        borderRadius: 4,
+        overflow: 'hidden',
+        height: { xs: 150, md: 200, lg: 220 },
+        width: '100%',
+        flexShrink: 0,
+        bgcolor: template.color,
+        boxShadow: cardShadow,
+      }}
+    >
+      <Box
+        component="img"
+        src={template.img}
+        alt={template.title}
+        loading="lazy"
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: 0.75,
+        }}
+      />
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.15) 100%)',
+        }}
+      />
+      <Box sx={{ position: 'absolute', bottom: 0, left: 0, right: 0, p: 2, zIndex: 1 }}>
+        <Typography
+          variant="subtitle1"
+          fontWeight={700}
+          sx={{ color: '#fff', lineHeight: 1.25, fontSize: { xs: '0.9rem', md: '1rem' } }}
+        >
+          {template.title}
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', display: 'block', mt: 0.25 }}>
+          {template.subtitle}
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
