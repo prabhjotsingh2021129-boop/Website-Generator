@@ -1,6 +1,13 @@
 import { Box, Card, CardContent, Container, Typography, Avatar, Rating } from '@mui/material';
 
-const TESTIMONIALS = [
+type Testimonial = {
+  name: string;
+  text: string;
+  rating: number;
+  color: string;
+};
+
+const TESTIMONIALS: Testimonial[] = [
   { name: 'Sarah M.', text: 'Absolutely amazing experience! The service was top-notch and the staff was incredibly friendly. Highly recommended!', rating: 5, color: '#fce4ec' },
   { name: 'Priya K.', text: 'I am so happy with the results. Professional, clean, and exactly what I was looking for.', rating: 5, color: '#e0f2f1' },
   { name: 'Jessica T.', text: 'Best in town! They really take the time to understand what you need and deliver perfectly.', rating: 5, color: '#e8eaf6' },
@@ -42,7 +49,7 @@ export function TestimonialsSection() {
   );
 }
 
-function TestimonialCard({ t }: { t: any }) {
+function TestimonialCard({ t }: { t: Testimonial }) {
   return (
     <Card 
       elevation={0} 

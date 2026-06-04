@@ -5,7 +5,7 @@ export function createSiteTheme(config: SiteConfig) {
   const primary = config.primaryColor || '#FF5C39'; // Default to a striking orange if not set
   const secondary = config.secondaryColor || '#0B1729'; // Default to deep ink if not set
 
-  let theme = createTheme({
+  const theme = createTheme({
     palette: {
       primary: { main: primary },
       secondary: { main: secondary },

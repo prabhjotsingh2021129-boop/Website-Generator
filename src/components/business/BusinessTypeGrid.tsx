@@ -1,4 +1,4 @@
-import { Card, CardActionArea, CardContent, Grid, Typography, Box, useTheme, Fade } from '@mui/material';
+import { Card, CardActionArea, CardContent, Grid, Typography, Box, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { BUSINESS_TYPES } from '@/config/businessTypes';
 import { useSiteStore } from '@/state/useSiteStore';

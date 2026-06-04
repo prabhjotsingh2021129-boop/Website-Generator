@@ -13,13 +13,6 @@ const pulseLine = keyframes`
   100% { width: 100%; opacity: 0; }
 `;
 
-const buildBlock = keyframes`
-  0% { opacity: 0; transform: translateY(20px) scale(0.95); }
-  20% { opacity: 1; transform: translateY(0) scale(1); }
-  80% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-20px) scale(0.95); }
-`;
-
 const slideUp = keyframes`
   0% { opacity: 0; transform: translateY(40px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -124,7 +117,9 @@ export function HowItWorksSection() {
               {steps.map((item, i) => (
                 <Box 
                   key={i} 
-                  ref={(el) => (stepRefs.current[i] = el)}
+                  ref={(el: HTMLDivElement | null) => {
+                    stepRefs.current[i] = el;
+                  }}
                   sx={{ 
                     display: 'flex', 
                     gap: 3, 

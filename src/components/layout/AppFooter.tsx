@@ -5,13 +5,7 @@ import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { keyframes } from '@mui/system';
 import { SiteGenLogo } from '@/components/brand/SiteGenLogo';
-
-const shimmer = keyframes`
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-`;
 
 export function AppFooter() {
   return (
