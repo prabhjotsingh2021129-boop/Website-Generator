@@ -10,6 +10,7 @@ import { NavbarLink } from './NavbarLink';
 import { MAIN_NAV_LINKS } from './navConfig';
 import { useThemeMode } from '@/state/ThemeContext';
 import { brandGradientCtaSx } from '@/theme/brandCta';
+import { TelegramFab } from '@/components/telegram/TelegramFab';
 
 const NAVBAR_HEIGHT = 72;
 const NAV_TRANSITION = '0.5s cubic-bezier(0.4, 0, 0.2, 1)';
@@ -225,6 +226,7 @@ export function AppLayout() {
         <Outlet />
       </Box>
       <AppFooter />
+      <TelegramFab />
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
