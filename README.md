@@ -88,6 +88,10 @@ The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Fir
 - `POST /projects/:id/generate-zip`
 - `GET /projects/:id/download`
 - `GET /dashboard/my-websites`
+- `GET /whatsapp/webhook` — Meta webhook verification (optional)
+- `POST /whatsapp/webhook` — incoming WhatsApp messages (optional)
+- `POST /telegram/webhook` — incoming Telegram messages
+- `GET /chat/preview/:token` — public preview config for bot share links
 
 ## Scripts
 
@@ -128,6 +132,91 @@ Expose backend (for example with ngrok) and configure webhook URL:
 `https://<public-url>/api/v1/payments/webhook`
 
 Use the same secret in dashboard and `RAZORPAY_WEBHOOK_SECRET`.
+
+## Telegram chatbot (recommended — free)
+
+The bot walks users through business type, name, owner, phone, city, and address, then sends a **preview link** on your Vercel frontend (`/preview/{type}?t={token}`).
+
+### 1. Create a bot with BotFather
+
+1. Open Telegram and message [@BotFather](https://t.me/BotFather).
+2. Send `/newbot`, choose a display name and username (must end in `bot`).
+3. Copy the **HTTP API token** BotFather returns.
+
+### 2. Configure Render (backend)
+
+| Variable | Example |
+|----------|---------|
+| `TELEGRAM_BOT_TOKEN` | Token from BotFather |
+| `TELEGRAM_WEBHOOK_SECRET` | Any random string (e.g. `sitegen_tg_secret_2024`) |
+| `FRONTEND_URL` | `https://website-generator-murex.vercel.app` (no trailing slash) |
+
+Redeploy after saving env vars.
+
+### 3. Register the webhook
+
+Run once (replace placeholders):
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://localbiz-api-x7ti.onrender.com/api/v1/telegram/webhook",
+    "secret_token": "<TELEGRAM_WEBHOOK_SECRET>"
+  }'
+```
+
+You should get `{"ok":true,"result":true,"description":"Webhook was set"}`.
+
+### 4. Test the flow
+
+1. Open your bot in Telegram (link from BotFather) and send any message.
+2. Reply `1`–`9` for business type, then answer each question.
+3. You receive a link like `https://your-app.vercel.app/preview/chemist?t=abc123…`
+4. Open the link — the frontend loads config from `GET /api/v1/chat/preview/:token`.
+
+Type **restart** anytime to begin a new session.
+
+### Local development
+
+Use [ngrok](https://ngrok.com/) to expose `http://localhost:8080`, then set the webhook URL to `https://<tunnel>/api/v1/telegram/webhook`. Without `TELEGRAM_WEBHOOK_SECRET`, signature checks are skipped outside production.
+
+---
+
+## WhatsApp chatbot (optional — Meta Cloud API)
+
+Same conversation flow as Telegram. Useful if you later need WhatsApp, but Meta charges for production messaging and requires business verification.
+
+<details>
+<summary>WhatsApp setup steps</summary>
+
+Preview links use `?t=` (same as Telegram). Legacy `?wa=` still works on the frontend.
+
+### 1. Create a Meta app
+
+1. Go to [developers.facebook.com](https://developers.facebook.com/) → **Create App** → type **Business**.
+2. Add product **WhatsApp** → **API Setup**.
+3. Note **Phone number ID** and generate a **temporary access token**.
+4. Under **App settings → Basic**, copy **App secret**.
+
+### 2. Add test recipients (free dev mode)
+
+In WhatsApp → **API Setup** → **To**, add your phone number and complete verification.
+
+### 3. Configure Render
+
+| Variable | Example |
+|----------|---------|
+| `WHATSAPP_VERIFY_TOKEN` | Any random string |
+| `WHATSAPP_ACCESS_TOKEN` | Token from Meta API Setup |
+| `WHATSAPP_PHONE_NUMBER_ID` | Numeric ID from API Setup |
+| `WHATSAPP_APP_SECRET` | App secret |
+
+### 4. Register webhook on Meta
+
+**Callback URL:** `https://localbiz-api-x7ti.onrender.com/api/v1/whatsapp/webhook`
+
+</details>
 
 ## Manual QA checklist
 

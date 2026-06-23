@@ -30,6 +30,14 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().min(1),
   RESEND_FROM_EMAIL: z.string().min(1).default('LocalBiz Sites <onboarding@resend.dev>'),
   STORAGE_BUCKET: z.string().optional(),
+  /** Meta WhatsApp Cloud API (optional — enables /whatsapp/webhook) */
+  WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  WHATSAPP_APP_SECRET: z.string().optional(),
+  /** Telegram Bot API (optional — free, no per-message cost) */
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
 });
 
 const fallbackEnv = {
@@ -49,6 +57,12 @@ const fallbackEnv = {
   RESEND_FROM_EMAIL:
     process.env.RESEND_FROM_EMAIL ?? 'LocalBiz Sites <onboarding@resend.dev>',
   STORAGE_BUCKET: process.env.STORAGE_BUCKET,
+  WHATSAPP_VERIFY_TOKEN: process.env.WHATSAPP_VERIFY_TOKEN,
+  WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN,
+  WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
+  WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET,
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+  TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
 };
 
 const parsed = envSchema.parse(fallbackEnv);
