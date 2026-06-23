@@ -5,6 +5,8 @@ import { OrderModel } from '../models/Order.js';
 import { PaymentModel } from '../models/Payment.js';
 import { EntitlementModel } from '../models/Entitlement.js';
 import { DownloadLogModel } from '../models/DownloadLog.js';
+import { WhatsappSessionModel } from '../models/WhatsappSession.js';
+import { TelegramSessionModel } from '../models/TelegramSession.js';
 
 /**
  * Ensures all schema indexes exist in MongoDB (safe to run on every server start).
@@ -19,6 +21,8 @@ export async function ensureIndexes(): Promise<void> {
     PaymentModel.syncIndexes(),
     EntitlementModel.syncIndexes(),
     DownloadLogModel.syncIndexes(),
+    WhatsappSessionModel.syncIndexes(),
+    TelegramSessionModel.syncIndexes(),
   ]);
   console.log('MongoDB indexes synced');
 }

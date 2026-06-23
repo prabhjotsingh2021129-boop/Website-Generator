@@ -32,6 +32,7 @@ export function createApp() {
   app.use(morgan('dev'));
 
   app.use('/api/v1/payments/webhook', express.raw({ type: '*/*' }));
+  app.use('/api/v1/whatsapp/webhook', express.raw({ type: '*/*' }));
   app.use(express.json({ limit: '2mb' }));
 
   app.use('/api', globalLimiter);
