@@ -10,12 +10,12 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute';
 export default function App() {
   return (
     <Routes>
+      <Route path="/preview/:businessType" element={<PreviewPage />} />
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/build" element={<BuilderPage />} />
         <Route path="/build/:businessType" element={<BuilderPage />} />
-        <Route path="/preview/:businessType" element={<PreviewPage />} />
         <Route
           path="/dashboard/my-websites"
           element={
