@@ -28,15 +28,15 @@ export function StickyCTA() {
         startIcon={<WhatsAppIcon />}
         href={whatsappLink(wa, 'Hi, I want to book an appointment.')}
         sx={{
-          bgcolor: 'rgba(37, 211, 102, 0.9)',
+          bgcolor: 'rgba(37, 211, 102, 0.92)',
           backdropFilter: 'blur(10px)',
           color: '#fff',
-          px: { xs: 4, md: 6 },
-          py: 1.5,
-          borderRadius: 8,
-          fontSize: '1.1rem',
+          px: { xs: 3.5, md: 4.5 },
+          py: 1.15,
+          borderRadius: '999px',
+          fontSize: '0.95rem',
           fontWeight: 700,
-          boxShadow: '0 8px 32px rgba(37, 211, 102, 0.3)',
+          boxShadow: '0 18px 38px -16px rgba(37, 211, 102, 0.5)',
           pointerEvents: 'auto',
           border: '1px solid rgba(255,255,255,0.2)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -44,7 +44,7 @@ export function StickyCTA() {
           '&:hover': {
             bgcolor: '#25D366',
             transform: 'translateY(-4px) scale(1.02)',
-            boxShadow: '0 12px 40px rgba(37, 211, 102, 0.4)',
+            boxShadow: '0 22px 42px -14px rgba(37, 211, 102, 0.55)',
           },
           '@keyframes slideUp': {
             '0%': { transform: 'translateY(100px)', opacity: 0 },

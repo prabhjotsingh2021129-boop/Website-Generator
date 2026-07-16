@@ -1,6 +1,6 @@
 import { Box, Button, Container, Typography, Stack } from '@mui/material';
 import { useSiteConfig } from '@shared/context/SiteConfigContext';
-import { whatsappLink } from '@shared/utils/links';
+import { telLink, whatsappLink } from '@shared/utils/links';
 import { fadeInUp, scaleUp } from '@shared/theme/animations';
 
 export function BeautyHero() {
@@ -49,8 +49,8 @@ export function BeautyHero() {
         }}
       />
 
-      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 2, pt: 10 }}>
-        <Stack spacing={4} sx={{ maxWidth: 800 }}>
+      <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 2, pt: { xs: 8, md: 9 } }}>
+        <Stack spacing={3} sx={{ maxWidth: 720 }}>
           {/* Glassmorphism Pill */}
           <Box 
             sx={{ 
@@ -60,10 +60,10 @@ export function BeautyHero() {
               bgcolor: 'rgba(255, 255, 255, 0.1)',
               backdropFilter: 'blur(10px)',
               border: '1px solid rgba(255, 255, 255, 0.2)',
-              px: 2, py: 1, borderRadius: 10
+              px: 1.8, py: 0.7, borderRadius: 10
             }}
           >
-            <Typography variant="overline" color="#fff" letterSpacing={4} fontWeight={600} sx={{ lineHeight: 1 }}>
+            <Typography variant="overline" color="#fff" letterSpacing={2.5} fontWeight={600} sx={{ lineHeight: 1 }}>
               PREMIUM BEAUTY & BRIDAL STUDIO
             </Typography>
           </Box>
@@ -73,8 +73,8 @@ export function BeautyHero() {
             variant="h1" 
             sx={{ 
               color: '#fff', 
-              fontSize: { xs: '3.5rem', md: '6rem', lg: '7.5rem' },
-              lineHeight: 0.95,
+              fontSize: { xs: '2.35rem', md: '3.6rem', lg: '4.3rem' },
+              lineHeight: 1.03,
               animation: `${fadeInUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both`
             }}
           >
@@ -87,7 +87,7 @@ export function BeautyHero() {
               color: 'rgba(255, 255, 255, 0.8)', 
               fontWeight: 400, 
               maxWidth: 600,
-              fontSize: { xs: '1.2rem', md: '1.5rem' },
+              fontSize: { xs: '1rem', md: '1.15rem' },
               lineHeight: 1.5,
               animation: `${fadeInUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both` 
             }}
@@ -96,16 +96,16 @@ export function BeautyHero() {
           </Typography>
           
           {/* Brutalist Button */}
-          <Box sx={{ animation: `${scaleUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both`, pt: 2 }}>
+          <Box sx={{ animation: `${scaleUp} 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both`, pt: 1, display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button 
               variant="contained" 
               color="primary" 
               size="large" 
               sx={{ 
                 borderRadius: 2, // Squarer, brutalist feel
-                px: 6, 
-                py: 2, 
-                fontSize: '1.2rem',
+                px: 4.5,
+                py: 1.2,
+                fontSize: '1rem',
                 border: '2px solid #FF5C39',
                 boxShadow: '8px 8px 0px rgba(255, 92, 57, 0.3)',
                 '&:hover': {
@@ -116,6 +116,14 @@ export function BeautyHero() {
               href={whatsappLink(wa, 'Hi, I want to book a bridal consultation.')}
             >
               Book Consultation
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              href={telLink(config.phone)}
+              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.6)', px: 3.6, py: 1.2, '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.08)' } }}
+            >
+              Call Studio
             </Button>
           </Box>
         </Stack>

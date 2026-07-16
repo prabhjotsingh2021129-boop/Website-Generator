@@ -3,9 +3,12 @@ import {
   Box,
   Button,
   Container,
+  Drawer,
   IconButton,
+  Stack,
   Toolbar,
   Typography,
+  alpha,
   useMediaQuery,
   useTheme,
   useScrollTrigger,
@@ -37,23 +40,29 @@ export function SiteNav({ links }: { links: NavLink[] }) {
         elevation={0}
         sx={{ 
           top: 0,
-          bgcolor: trigger ? 'rgba(253, 251, 247, 0.95)' : 'rgba(253, 251, 247, 0.8)',
+          bgcolor: trigger ? alpha('#f8f7f3', 0.96) : alpha('#f8f7f3', 0.75),
           backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(11, 23, 41, 0.05)',
+          borderBottom: '1px solid rgba(11, 23, 41, 0.08)',
           transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-          pt: trigger ? 0 : 2,
+          pt: trigger ? 0 : 1.5,
           zIndex: 1100,
+          boxShadow: trigger ? '0 18px 36px -28px rgba(11, 23, 41, 0.35)' : 'none',
         }}
       >
         <Container maxWidth="xl">
-          <Toolbar sx={{ justifyContent: 'space-between', height: trigger ? 70 : 90, transition: 'height 0.4s ease' }}>
+          <Toolbar sx={{ justifyContent: 'space-between', height: trigger ? 72 : 88, transition: 'height 0.4s ease' }}>
             <Typography 
-              variant="h4" 
+              variant="h5"
               fontWeight={800} 
               sx={{ 
                 color: '#0B1729', 
                 letterSpacing: '-0.02em',
-                transition: 'all 0.3s'
+                fontSize: { xs: '1.15rem', sm: '1.35rem', md: trigger ? '1.55rem' : '1.75rem' },
+                transition: 'all 0.3s',
+                maxWidth: { xs: '70vw', md: 'none' },
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {config.businessName}
@@ -64,14 +73,16 @@ export function SiteNav({ links }: { links: NavLink[] }) {
                   <Button 
                     key={link.href} 
                     href={link.href} 
-                    sx={{ 
+                    sx={{
                       color: '#0B1729', 
                       fontWeight: 600, 
-                      opacity: 0.8,
-                      fontSize: '1rem',
-                      p: 0,
+                      opacity: 0.84,
+                      fontSize: '0.93rem',
+                      py: 0.4,
+                      px: 0.7,
                       minWidth: 'auto',
-                      '&:hover': { opacity: 1, bgcolor: 'transparent', transform: 'translateY(-2px)' }
+                      borderRadius: 999,
+                      '&:hover': { opacity: 1, bgcolor: alpha('#0B1729', 0.06), transform: 'translateY(-1px)' }
                     }}
                   >
                     {link.label}
@@ -84,12 +95,13 @@ export function SiteNav({ links }: { links: NavLink[] }) {
                   sx={{ 
                     ml: 2, 
                     borderRadius: '100px', 
-                    px: 4, 
-                    py: 1.5,
+                    px: 3.2,
+                    py: 1.2,
                     fontWeight: 700,
-                    boxShadow: '0 4px 14px 0 rgba(255, 92, 57, 0.39)',
+                    fontSize: '0.92rem',
+                    boxShadow: '0 12px 24px -12px rgba(255, 92, 57, 0.65)',
                     '&:hover': {
-                      boxShadow: '0 6px 20px rgba(255, 92, 57, 0.23)',
+                      boxShadow: '0 16px 26px -10px rgba(255, 92, 57, 0.55)',
                     }
                   }}
                 >
@@ -103,15 +115,48 @@ export function SiteNav({ links }: { links: NavLink[] }) {
               </IconButton>
             )}
           </Toolbar>
-          {mobile && open && (
-            <Box sx={{ pb: 2, display: 'flex', flexDirection: 'column', gap: 1, bgcolor: 'background.paper', px: 2, borderRadius: 2 }}>
+          <Drawer
+            anchor="right"
+            open={mobile && open}
+            onClose={() => setOpen(false)}
+            PaperProps={{
+              sx: {
+                width: 300,
+                p: 2,
+                bgcolor: '#f8f7f3',
+                backgroundImage: 'none',
+              },
+            }}
+          >
+            <Stack spacing={1.2} sx={{ mt: 6 }}>
               {links.map((l) => (
-                <Button key={l.href} sx={{ color: '#0B1729', justifyContent: 'flex-start' }} href={l.href} onClick={() => setOpen(false)}>
+                <Button
+                  key={l.href}
+                  sx={{
+                    color: '#0B1729',
+                    justifyContent: 'flex-start',
+                    fontSize: '0.95rem',
+                    py: 1.2,
+                    px: 1.2,
+                    borderRadius: 2,
+                    '&:hover': { bgcolor: alpha('#0B1729', 0.06) },
+                  }}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                >
                   {l.label}
                 </Button>
               ))}
-            </Box>
-          )}
+              <Button
+                variant="contained"
+                href={whatsappLink(wa, 'Hi, I would like to know more.')}
+                onClick={() => setOpen(false)}
+                sx={{ mt: 1, borderRadius: 999, py: 1.2 }}
+              >
+                Contact Us
+              </Button>
+            </Stack>
+          </Drawer>
         </Container>
       </AppBar>
     </>

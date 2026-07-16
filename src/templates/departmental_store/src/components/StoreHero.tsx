@@ -14,7 +14,10 @@ export function StoreHero() {
       id="home" 
       component="section" 
       sx={{ 
-        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 18 }, 
+        minHeight: { xs: '86vh', md: '90vh' },
+        display: 'flex',
+        alignItems: 'center',
+        pt: { xs: 4, md: 6 }, pb: { xs: 9, md: 13 },
         background: config.heroImageUrl 
           ? `linear-gradient(90deg, rgba(183, 28, 28, 0.9), rgba(230, 81, 0, 0.8)), url(${config.heroImageUrl}) center/cover`
           : 'linear-gradient(90deg, #b71c1c, #e65100)',
@@ -23,23 +26,23 @@ export function StoreHero() {
       }}
     >
       <Container maxWidth="lg" sx={{ color: '#fff', position: 'relative', zIndex: 2 }}>
-        <Stack spacing={3} maxWidth="md" sx={{ animation: `${fadeInUp} 0.8s ease-out both` }}>
+        <Stack spacing={2.5} maxWidth="md" sx={{ animation: `${fadeInUp} 0.8s ease-out both` }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-            <StorefrontIcon sx={{ fontSize: 56, opacity: 0.9 }} />
-            <Typography variant="overline" sx={{ fontSize: '1.2rem', letterSpacing: 3, opacity: 0.9 }}>Daily Essentials</Typography>
+            <StorefrontIcon sx={{ fontSize: 44, opacity: 0.9 }} />
+            <Typography variant="overline" sx={{ fontSize: '0.88rem', letterSpacing: 2, opacity: 0.9 }}>Daily Essentials</Typography>
           </Box>
-          <Typography variant="h1" fontWeight={800} sx={{ fontSize: { xs: '3rem', md: '5rem' }, lineHeight: 1.1 }}>
+          <Typography variant="h1" fontWeight={800} sx={{ fontSize: { xs: '2.25rem', md: '3.5rem' }, lineHeight: 1.08 }}>
             {config.businessName}
           </Typography>
-          <Typography variant="h5" sx={{ opacity: 0.95, fontWeight: 500, animation: `${fadeInUp} 0.8s ease-out 0.2s both`, maxWidth: 600 }}>
+          <Typography variant="h5" sx={{ opacity: 0.95, fontWeight: 500, animation: `${fadeInUp} 0.8s ease-out 0.2s both`, maxWidth: 600, fontSize: { xs: '1rem', md: '1.15rem' } }}>
             {config.tagline || config.about}
           </Typography>
-          <Box sx={{ mt: 5, animation: `${fadeIn} 1s ease-out 0.4s both` }}>
+          <Box sx={{ mt: 3, animation: `${fadeIn} 1s ease-out 0.4s both` }}>
             <Button 
               variant="contained" 
               size="large" 
               startIcon={<ShoppingCartIcon />}
-              sx={{ bgcolor: '#fff', color: '#b71c1c', px: 4, py: 1.5, fontSize: '1.1rem', borderRadius: 8, '&:hover': { bgcolor: '#f5f5f5' } }} 
+              sx={{ bgcolor: '#fff', color: '#b71c1c', px: 3.5, py: 1.1, fontSize: '0.95rem', borderRadius: 8, '&:hover': { bgcolor: '#f5f5f5' } }}
               href={whatsappLink(wa, 'Hi, I want to order groceries.')}
             >
               Order on WhatsApp

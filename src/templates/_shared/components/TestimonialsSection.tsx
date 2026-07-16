@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, Container, Typography, Avatar, Rating } from '@mui/material';
+import { Box, Card, CardContent, Container, Typography, Avatar, Rating, Stack } from '@mui/material';
 
 type Testimonial = {
   name: string;
@@ -17,11 +17,19 @@ const TESTIMONIALS: Testimonial[] = [
 
 export function TestimonialsSection() {
   return (
-    <Box component="section" sx={{ py: { xs: 12, md: 16 }, bgcolor: 'background.default', overflow: 'hidden' }}>
-      <Container maxWidth="lg" sx={{ mb: 8 }}>
-        <Typography variant="h2" fontWeight={800} textAlign="center" sx={{ fontSize: { xs: '2.5rem', md: '4.5rem' }, letterSpacing: '-0.04em' }}>
+    <Box component="section" sx={{ py: { xs: 8, md: 11 }, bgcolor: 'background.default', overflow: 'hidden' }}>
+      <Container maxWidth="lg" sx={{ mb: 5 }}>
+        <Typography variant="h2" fontWeight={800} textAlign="center" sx={{ fontSize: { xs: '2rem', md: '3rem' }, letterSpacing: '-0.03em' }}>
           Don't just take <Box component="span" sx={{ color: 'primary.main', fontStyle: 'italic' }}>our word</Box> for it.
         </Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" sx={{ mt: 3 }}>
+          <Typography sx={{ px: 2, py: 1, borderRadius: 99, bgcolor: 'background.paper', border: '1px solid rgba(11,23,41,0.08)', fontWeight: 700 }}>
+            4.9/5 Average Rating
+          </Typography>
+          <Typography sx={{ px: 2, py: 1, borderRadius: 99, bgcolor: 'background.paper', border: '1px solid rgba(11,23,41,0.08)', fontWeight: 700 }}>
+            1,000+ Happy Clients
+          </Typography>
+        </Stack>
       </Container>
 
       {/* Horizontally Scrollable Track */}
@@ -54,24 +62,27 @@ function TestimonialCard({ t }: { t: Testimonial }) {
     <Card 
       elevation={0} 
       sx={{ 
-        width: { xs: 300, md: 400 }, 
-        mx: 2, 
+        width: { xs: 280, md: 340 },
+        mx: 1.5,
         flexShrink: 0, 
-        borderRadius: 6, 
-        bgcolor: t.color, 
-        border: 'none',
+        borderRadius: 4,
+        bgcolor: 'background.paper',
+        border: '1px solid rgba(11,23,41,0.08)',
         transition: 'transform 0.3s ease',
         scrollSnapAlign: 'center',
-        '&:hover': { transform: 'scale(1.02) translateY(-8px)' }
+        '&:hover': { transform: 'scale(1.01) translateY(-8px)' }
       }}
     >
-      <CardContent sx={{ p: { xs: 4, md: 5 } }}>
-        <Rating value={t.rating} readOnly sx={{ mb: 3, color: '#FF5C39' }} />
-        <Typography variant="h6" sx={{ fontWeight: 600, mb: 4, color: '#0B1729', lineHeight: 1.5 }}>
+      <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+        <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: t.color, display: 'grid', placeItems: 'center', mb: 2, fontWeight: 700, color: 'text.primary' }}>
+          "
+        </Box>
+        <Rating value={t.rating} readOnly sx={{ mb: 2, color: '#FF5C39' }} />
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 3, color: '#0B1729', lineHeight: 1.45, fontSize: { xs: '1rem', md: '1.1rem' } }}>
           "{t.text}"
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Avatar sx={{ bgcolor: '#0B1729', color: '#fff', width: 48, height: 48, fontWeight: 700 }}>
+          <Avatar sx={{ bgcolor: '#0B1729', color: '#fff', width: 42, height: 42, fontWeight: 700 }}>
             {t.name.charAt(0)}
           </Avatar>
           <Typography variant="subtitle1" fontWeight={700} color="#0B1729">{t.name}</Typography>

@@ -28,9 +28,9 @@ export function BottomMarquee() {
   return (
       <Box 
         sx={{ 
-          bgcolor: '#0B1729', 
+          background: 'linear-gradient(90deg, #081122 0%, #0b1729 50%, #081122 100%)',
           color: '#fff', 
-          py: 4, 
+          py: { xs: 2.5, md: 3 },
           overflow: 'hidden', 
           borderTop: '1px solid rgba(255,255,255,0.05)',
           borderBottom: '1px solid rgba(255,255,255,0.05)',
@@ -41,7 +41,7 @@ export function BottomMarquee() {
           sx={{ 
             display: 'flex', 
             width: 'max-content',
-            animation: `${scroll} 80s linear infinite`,
+            animation: `${scroll} 65s linear infinite`,
             willChange: 'transform',
           }}
         >
@@ -49,21 +49,21 @@ export function BottomMarquee() {
           {repeatedMessages.map((msg, idx) => (
             <Box key={`a-${idx}`} sx={{ display: 'flex', alignItems: 'center' }}>
               <Typography 
-                variant="h2"
+                variant="h3"
                 sx={{ 
-                  fontSize: { xs: '2rem', md: '3.5rem' }, 
-                  fontFamily: 'serif', 
+                  fontSize: { xs: '1.2rem', md: '2rem' },
+                  fontFamily: '"Fraunces", serif',
                   fontStyle: 'italic',
-                  fontWeight: 400, 
-                  px: 4,
-                  opacity: 0.9,
+                  fontWeight: 500,
+                  px: { xs: 2.5, md: 3.5 },
+                  opacity: 0.88,
                   color: '#fff',
                   whiteSpace: 'nowrap'
                 }}
               >
                 {msg}
               </Typography>
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#FF5C39', opacity: 0.8 }} />
+              <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: '#FF5C39', opacity: 0.8 }} />
             </Box>
           ))}
         </Box>
@@ -71,21 +71,21 @@ export function BottomMarquee() {
           {repeatedMessages.map((msg, idx) => (
             <Box key={`b-${idx}`} sx={{ display: 'flex', alignItems: 'center' }}>
               <Typography 
-                variant="h2"
+                variant="h3"
                 sx={{ 
-                  fontSize: { xs: '2rem', md: '3.5rem' }, 
-                  fontFamily: 'serif', 
+                  fontSize: { xs: '1.2rem', md: '2rem' },
+                  fontFamily: '"Fraunces", serif',
                   fontStyle: 'italic',
-                  fontWeight: 400, 
-                  px: 4,
-                  opacity: 0.9,
+                  fontWeight: 500,
+                  px: { xs: 2.5, md: 3.5 },
+                  opacity: 0.88,
                   color: '#fff',
                   whiteSpace: 'nowrap'
                 }}
               >
                 {msg}
               </Typography>
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#FF5C39', opacity: 0.8 }} />
+              <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: '#FF5C39', opacity: 0.8 }} />
             </Box>
           ))}
         </Box>

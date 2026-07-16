@@ -31,11 +31,11 @@ export function TopMarquee() {
       </style>
       <Box 
         sx={{ 
-          bgcolor: '#0B1729', 
-          color: '#fff', 
-          py: 1, 
+          background: 'linear-gradient(90deg, #0b1729 0%, #142746 50%, #0b1729 100%)',
+          color: '#fff',
+          py: 0.75,
           overflow: 'hidden', 
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          borderBottom: '1px solid rgba(255,255,255,0.08)',
           display: 'flex'
         }}
       >
@@ -49,20 +49,20 @@ export function TopMarquee() {
         <Box sx={{ display: 'flex', flexShrink: 0, px: 2 }}>
           {repeatedMessages.map((msg, idx) => (
             <Box key={`a-${idx}`} sx={{ display: 'flex', alignItems: 'center' }}>
-              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: 2, px: 3, whiteSpace: 'nowrap' }}>
+              <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: 1.6, px: 2.2, whiteSpace: 'nowrap', textTransform: 'uppercase', opacity: 0.92 }}>
                 {msg}
               </Typography>
-              <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#FF5C39' }} />
+              <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#FF5C39' }} />
             </Box>
           ))}
         </Box>
         <Box sx={{ display: 'flex', flexShrink: 0, px: 2 }}>
           {repeatedMessages.map((msg, idx) => (
             <Box key={`b-${idx}`} sx={{ display: 'flex', alignItems: 'center' }}>
-              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: 2, px: 3, whiteSpace: 'nowrap' }}>
+              <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: 1.6, px: 2.2, whiteSpace: 'nowrap', textTransform: 'uppercase', opacity: 0.92 }}>
                 {msg}
               </Typography>
-              <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#FF5C39' }} />
+              <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#FF5C39' }} />
             </Box>
           ))}
         </Box>
