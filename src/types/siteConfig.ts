@@ -30,6 +30,7 @@ export interface SocialLinks {
 }
 
 export interface SiteConfig {
+  projectType?: 'business-card' | 'mini-site' | 'website';
   businessType: BusinessTypeId;
   businessName: string;
   ownerName: string;

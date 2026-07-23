@@ -1,6 +1,6 @@
 import {
-  businessTypePrompt,
-  resolveBusinessType,
+  projectTypePrompt,
+  resolveProjectType,
 } from '../../data/businessTypes.js';
 import { WhatsappSessionModel } from '../../models/WhatsappSession.js';
 import {
@@ -13,7 +13,7 @@ import { sendWhatsappText } from './whatsappApi.js';
 async function getOrCreateSession(phone: string) {
   let session = await WhatsappSessionModel.findOne({ phone });
   if (!session) {
-    session = await WhatsappSessionModel.create({ phone, step: 'business_type', answers: {} });
+    session = await WhatsappSessionModel.create({ phone, step: 'project_type', answers: {} });
   }
   return session;
 }
@@ -29,12 +29,12 @@ export async function handleIncomingText(
 
   const lower = text.toLowerCase();
   if (lower === 'restart' || lower === 'start') {
-    await sendWhatsappText(phone, `${welcomeMessage(true)}\n\n${businessTypePrompt()}`);
+    await sendWhatsappText(phone, `${welcomeMessage(true)}\n\n${projectTypePrompt()}`);
     await WhatsappSessionModel.updateOne(
       { phone },
       {
         $set: {
-          step: 'business_type',
+          step: 'project_type',
           answers: {},
           configData: null,
           previewToken: null,
@@ -48,9 +48,11 @@ export async function handleIncomingText(
 
   if (!session.hasWelcomed) {
     const typeOnFirst =
-      session.step === 'business_type' ? resolveBusinessType(text) : null;
+      session.step === 'project_type' || session.step === 'business_type'
+        ? resolveProjectType(text)
+        : null;
     if (!typeOnFirst) {
-      await sendWhatsappText(phone, `${welcomeMessage(true)}\n\n${businessTypePrompt()}`);
+      await sendWhatsappText(phone, `${welcomeMessage(true)}\n\n${projectTypePrompt()}`);
       await WhatsappSessionModel.updateOne(
         { phone },
         { $set: { hasWelcomed: true }, $addToSet: { processedMessageIds: messageId } },

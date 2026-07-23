@@ -1,0 +1,16 @@
+{
+  "businessType": "salon",
+  "businessName": "Nexus Cyber & AI Labs",
+  "ownerName": "Alex Mercer",
+  "tagline": "Chief Technology Officer",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "alex@nexuscylabs.io",
+  "address": "Cyber Grid 01, Tech Park",
+  "city": "Ludhiana",
+  "about": "Building next-gen AI automation, web3 protocols, NFC digital identity cards, and futuristic digital profile infrastructure.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  }
+}

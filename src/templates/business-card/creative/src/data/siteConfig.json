@@ -1,0 +1,17 @@
+{
+  "businessType": "salon",
+  "businessName": "Vivid Studio & Media",
+  "ownerName": "Aria Chen",
+  "tagline": "Creative Director",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "aria@vividstudio.co",
+  "address": "42 Design Hub, Creative Quarter",
+  "city": "Ludhiana",
+  "about": "Innovating brand experiences through digital marketing, high-impact visuals, UI/UX, and smart card solutions.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

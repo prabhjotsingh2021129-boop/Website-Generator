@@ -1,0 +1,16 @@
+{
+  "businessType": "salon",
+  "businessName": "Luxury Grooming Lounge",
+  "ownerName": "Victor Sterling",
+  "tagline": "Founder & Master Stylist",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "victor@luxurylounge.com",
+  "address": "74 Park Avenue, Suite 10",
+  "city": "Ludhiana",
+  "about": "Crafting bespoke grooming and luxury personal care experiences for discerning gentlemen and ladies.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  }
+}

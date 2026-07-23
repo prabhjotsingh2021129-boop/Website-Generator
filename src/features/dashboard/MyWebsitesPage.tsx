@@ -11,10 +11,13 @@ import {
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import {
+  deleteProject,
   generateZip,
   getDownloadUrl,
+  getMyProjects,
   getProjectById,
-  getMyWebsites,
+  publishProject,
+  renewProject,
 } from '@/services/api/billingApi';
 import { buildAndDownloadZip } from '@/services/zipBuilder';
 import { ActionableErrorAlert } from '@/components/common/ActionableErrorAlert';
@@ -23,6 +26,10 @@ import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 interface WebsiteItem {
   id: string;
   title: string;
+  projectName: string;
+  projectType: 'business-card' | 'mini-site' | 'website';
+  template: string;
+  slug?: string;
   businessName: string;
   businessType: string;
   updatedAt: string;
@@ -40,7 +47,7 @@ export function MyWebsitesPage() {
     setLoading(true);
     setPageError(null);
     try {
-      const websites = await getMyWebsites();
+      const websites = await getMyProjects();
       setItems(websites);
     } catch (e) {
       setPageError(getFriendlyError(e, 'server'));
@@ -75,7 +82,7 @@ export function MyWebsitesPage() {
       await getDownloadUrl(item.id);
       const project = await getProjectById(item.id);
       await buildAndDownloadZip({
-        config: project.configData,
+        config: project.data ?? project.configData,
         assets: [],
       });
     } catch (e) {
@@ -92,14 +99,14 @@ export function MyWebsitesPage() {
     <Container sx={{ py: 4 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h4" fontWeight={800}>
-          My Websites
+          My Projects
         </Typography>
         <Stack direction="row" spacing={1}>
           <Button variant="text" onClick={() => void load()} disabled={loading}>
             Refresh
           </Button>
-          <Button component={RouterLink} to="/" variant="outlined">
-            Create new project
+          <Button component={RouterLink} to="/create-project" variant="outlined">
+            Create Project
           </Button>
         </Stack>
       </Stack>
@@ -120,9 +127,9 @@ export function MyWebsitesPage() {
         <Paper sx={{ p: 4, textAlign: 'center' }}>
           <Typography variant="h6">No paid projects yet</Typography>
           <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
-            Build a website and complete payment to see it here.
+            Build a project and complete payment to see it here.
           </Typography>
-          <Button component={RouterLink} to="/" variant="contained">
+          <Button component={RouterLink} to="/create-project" variant="contained">
             Start now
           </Button>
         </Paper>
@@ -153,9 +160,10 @@ export function MyWebsitesPage() {
               gap={2}
             >
               <Box>
-                <Typography variant="h6">{item.businessName}</Typography>
+                <Typography variant="h6">{item.projectName || item.businessName}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {item.businessType} • Updated {new Date(item.updatedAt).toLocaleString()}
+                  {item.projectType} • {item.template || item.businessType} • Updated{' '}
+                  {new Date(item.updatedAt).toLocaleString()}
                 </Typography>
               </Box>
               <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
@@ -169,11 +177,18 @@ export function MyWebsitesPage() {
                 />
                 <Button
                   component={RouterLink}
-                  to={`/build/${item.businessType}?projectId=${item.id}`}
+                  to={`/build/${item.template || item.businessType}?projectId=${item.id}`}
                   variant="outlined"
                   size="small"
                 >
                   Edit
+                </Button>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() => void publishProject(item.id)}
+                >
+                  Publish
                 </Button>
                 <Button
                   size="small"
@@ -193,11 +208,24 @@ export function MyWebsitesPage() {
                     size="small"
                     variant="outlined"
                     component={RouterLink}
-                    to={`/build/${item.businessType}?projectId=${item.id}`}
+                    to={`/build/${item.template || item.businessType}?projectId=${item.id}`}
                   >
-                    Repurchase
+                    Renew
                   </Button>
                 )}
+                <Button size="small" color="warning" onClick={() => void renewProject(item.id)}>
+                  Renew
+                </Button>
+                <Button
+                  size="small"
+                  color="error"
+                  onClick={async () => {
+                    await deleteProject(item.id);
+                    await load();
+                  }}
+                >
+                  Delete
+                </Button>
               </Stack>
             </Stack>
           </Paper>

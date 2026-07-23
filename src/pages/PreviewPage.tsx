@@ -9,9 +9,12 @@ import { getSampleConfig } from '@/data/sampleData';
 import { fetchChatPreview } from '@/services/api/chatPreviewApi';
 
 export function PreviewPage() {
-  const { businessType } = useParams<{ businessType: string }>();
+  const { businessType, projectType } = useParams<{ businessType?: string; projectType?: string }>();
   const [searchParams] = useSearchParams();
   const shareToken = searchParams.get('t') ?? searchParams.get('wa');
+  const queryProjectType = searchParams.get('projectType');
+  const queryTemplateId = searchParams.get('templateId');
+  const previewStateKey = searchParams.get('previewStateKey');
   const config = useSiteStore((s) => s.config);
 
   const [sharedConfig, setSharedConfig] = useState<SiteConfig | null>(null);
@@ -38,7 +41,8 @@ export function PreviewPage() {
     };
   }, [shareToken]);
 
-  if (!businessType || !BUSINESS_TYPE_IDS.includes(businessType as BusinessTypeId)) {
+  const resolvedBusinessType = businessType ?? 'salon';
+  if (!BUSINESS_TYPE_IDS.includes(resolvedBusinessType as BusinessTypeId)) {
     return (
       <Container sx={{ py: 4 }}>
         <Alert severity="error">Invalid business type for preview.</Alert>
@@ -62,11 +66,36 @@ export function PreviewPage() {
     );
   }
 
-  const previewConfig =
+  let sessionConfig: SiteConfig | null = null;
+  if (!shareToken && previewStateKey) {
+    try {
+      const raw = sessionStorage.getItem(previewStateKey);
+      if (raw) {
+        sessionConfig = JSON.parse(raw) as SiteConfig;
+      }
+    } catch {
+      sessionConfig = null;
+    }
+  }
+
+  const baseConfig =
     sharedConfig ??
-    (config?.businessType === businessType
+    sessionConfig ??
+    (config?.businessType === resolvedBusinessType
       ? config
-      : getSampleConfig(businessType as BusinessTypeId));
+      : getSampleConfig(resolvedBusinessType as BusinessTypeId));
+  const selectedProjectType =
+    (queryProjectType as SiteConfig['projectType'] | null) ??
+    (projectType as SiteConfig['projectType'] | undefined) ??
+    baseConfig.projectType;
+  const previewConfig: SiteConfig = {
+    ...baseConfig,
+    ...(selectedProjectType ? { projectType: selectedProjectType } : {}),
+    templateMeta: {
+      ...(baseConfig.templateMeta ?? {}),
+      ...(queryTemplateId ? { selectedTemplateId: queryTemplateId } : {}),
+    },
+  };
 
   return (
     <Box sx={{ height: '100vh', overflow: 'auto' }}>

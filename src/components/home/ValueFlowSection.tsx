@@ -16,10 +16,10 @@ export function ValueFlowSection() {
       <Container maxWidth="lg">
         <Box textAlign="center" mb={10}>
           <Typography variant="h3" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, mx: 'auto' }}>
-            You already have a presence. You're just leaving leads on the table.
+            Your business needs more than one link in bio.
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
-            Whether you're starting from Instagram, Google Maps, or a directory listing — SiteGen Pro is the upgrade.
+            Build a complete presence stack: digital card, mini site, and full website from one account.
           </Typography>
         </Box>
 
@@ -85,7 +85,7 @@ export function ValueFlowSection() {
             {/* Left Column: Existing Channels */}
             <Box sx={{ width: { xs: '100%', md: '28%' } }}>
               <Typography variant="overline" sx={{ display: 'block', mb: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
-                YOUR EXISTING CHANNELS
+                YOUR CURRENT TOUCHPOINTS
               </Typography>
               <Stack spacing={2}>
                 <ChannelCard icon="I" title="IG/TikTok" subtitle="Bookings via DMs" color="#d8b4e2" />
@@ -140,7 +140,7 @@ export function ValueFlowSection() {
             {/* Right Column: Results */}
             <Box sx={{ width: { xs: '100%', md: '28%' } }}>
               <Typography variant="overline" sx={{ display: 'block', mb: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
-                WHAT YOU GET
+                BUSINESS PRESENCE OUTCOMES
               </Typography>
               <Stack spacing={2}>
                 <OutputCard icon={<TrendingUpIcon />} title="+40%" subtitle="more leads" highlight />

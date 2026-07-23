@@ -52,16 +52,16 @@ export function ScrollReveal({
       sx={{
         ...(staggerChildren ? {
           // If staggering, the container itself doesn't animate opacity, its children do
-          '& > * > *': {
+          '& > *': {
             opacity: 0,
             animation: isVisible ? `${animationName} 0.8s cubic-bezier(0.4, 0, 0.2, 1) both` : 'none',
           },
-          '& > * > *:nth-of-type(1)': { animationDelay: '0.1s' },
-          '& > * > *:nth-of-type(2)': { animationDelay: '0.2s' },
-          '& > * > *:nth-of-type(3)': { animationDelay: '0.3s' },
-          '& > * > *:nth-of-type(4)': { animationDelay: '0.4s' },
-          '& > * > *:nth-of-type(5)': { animationDelay: '0.5s' },
-          '& > * > *:nth-of-type(6)': { animationDelay: '0.6s' },
+          '& > *:nth-of-type(1)': { animationDelay: '0.05s' },
+          '& > *:nth-of-type(2)': { animationDelay: '0.12s' },
+          '& > *:nth-of-type(3)': { animationDelay: '0.2s' },
+          '& > *:nth-of-type(4)': { animationDelay: '0.28s' },
+          '& > *:nth-of-type(5)': { animationDelay: '0.36s' },
+          '& > *:nth-of-type(6)': { animationDelay: '0.44s' },
         } : {
           // If not staggering, animate the whole container
           opacity: isVisible ? 1 : 0,

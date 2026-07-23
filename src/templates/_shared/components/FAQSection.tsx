@@ -15,13 +15,13 @@ export function FAQSection() {
   const [expanded, setExpanded] = useState<number | false>(0);
 
   return (
-    <Box component="section" sx={{ py: { xs: 12, md: 16 }, bgcolor: 'background.paper' }}>
+    <Box component="section" sx={{ py: { xs: 8, md: 11 }, bgcolor: 'background.paper' }}>
       <Container maxWidth="md">
-        <Typography variant="h2" fontWeight={800} textAlign="center" gutterBottom sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, mb: 8 }}>
+        <Typography variant="h2" fontWeight={800} textAlign="center" gutterBottom sx={{ fontSize: { xs: '2rem', md: '2.9rem' }, mb: 5 }}>
           Common <Box component="span" sx={{ color: 'primary.main' }}>Questions</Box>
         </Typography>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {FAQS.map((faq, index) => {
             const isExpanded = expanded === index;
             return (
@@ -29,22 +29,23 @@ export function FAQSection() {
                 key={index} 
                 onClick={() => setExpanded(isExpanded ? false : index)}
                 sx={{ 
-                  bgcolor: isExpanded ? '#0B1729' : 'transparent',
+                  bgcolor: isExpanded ? '#0B1729' : '#fff',
                   color: isExpanded ? '#fff' : '#0B1729',
-                  border: '2px solid',
+                  border: '1px solid',
                   borderColor: isExpanded ? '#0B1729' : 'rgba(11,23,41,0.1)',
-                  borderRadius: 4,
-                  p: { xs: 3, md: 4 },
+                  borderRadius: 3,
+                  p: { xs: 2.5, md: 3 },
                   cursor: 'pointer',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  boxShadow: isExpanded ? '0 20px 40px -24px rgba(11,23,41,0.55)' : '0 8px 24px -22px rgba(11,23,41,0.5)',
+                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                   '&:hover': {
                     borderColor: '#0B1729',
-                    transform: isExpanded ? 'none' : 'translateX(8px)'
+                    transform: isExpanded ? 'none' : 'translateY(-2px)'
                   }
                 }}
               >
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="h5" sx={{ fontWeight: 700, pr: 2, fontSize: { xs: '1.1rem', md: '1.4rem' } }}>
+                  <Typography variant="h5" sx={{ fontWeight: 700, pr: 2, fontSize: { xs: '1rem', md: '1.12rem' } }}>
                     {faq.question}
                   </Typography>
                   <IconButton 
@@ -60,7 +61,7 @@ export function FAQSection() {
                   </IconButton>
                 </Box>
                 <Collapse in={isExpanded}>
-                  <Typography variant="body1" sx={{ mt: 3, opacity: 0.8, fontSize: '1.1rem', lineHeight: 1.6 }}>
+                  <Typography variant="body1" sx={{ mt: 2, opacity: 0.82, fontSize: '0.98rem', lineHeight: 1.65 }}>
                     {faq.answer}
                   </Typography>
                 </Collapse>

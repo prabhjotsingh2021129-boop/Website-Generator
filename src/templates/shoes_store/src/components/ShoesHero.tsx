@@ -12,7 +12,10 @@ export function ShoesHero() {
       id="home"
       component="section"
       sx={{
-        pt: { xs: 4, md: 6 }, pb: { xs: 12, md: 20 },
+        minHeight: { xs: '86vh', md: '90vh' },
+        display: 'flex',
+        alignItems: 'center',
+        pt: { xs: 4, md: 6 }, pb: { xs: 9, md: 13 },
         bgcolor: '#111827',
         color: '#fff',
         backgroundImage: config.heroImageUrl 
@@ -25,25 +28,25 @@ export function ShoesHero() {
       }}
     >
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
-        <Stack spacing={3} maxWidth="md" sx={{ animation: `${fadeInUp} 0.8s ease-out both` }}>
+        <Stack spacing={2.5} maxWidth="md" sx={{ animation: `${fadeInUp} 0.8s ease-out both` }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-            <DirectionsWalkIcon sx={{ fontSize: 48, color: 'secondary.main' }} />
-            <Typography variant="overline" color="secondary.main" letterSpacing={4} fontWeight={600} fontSize="1.1rem">
+            <DirectionsWalkIcon sx={{ fontSize: 38, color: 'secondary.main' }} />
+            <Typography variant="overline" color="secondary.main" letterSpacing={2.5} fontWeight={600} fontSize="0.9rem">
               PREMIUM FOOTWEAR
             </Typography>
           </Box>
-          <Typography variant="h1" fontWeight={900} sx={{ fontSize: { xs: '3.5rem', md: '5.5rem' }, lineHeight: 1, textTransform: 'uppercase' }}>
+          <Typography variant="h1" fontWeight={900} sx={{ fontSize: { xs: '2.5rem', md: '3.8rem' }, lineHeight: 1.02, textTransform: 'uppercase' }}>
             {config.businessName}
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 400, color: 'grey.300', animation: `${fadeInUp} 0.8s ease-out 0.2s both`, maxWidth: 600 }}>
+          <Typography variant="h5" sx={{ fontWeight: 400, color: 'grey.300', animation: `${fadeInUp} 0.8s ease-out 0.2s both`, maxWidth: 600, fontSize: { xs: '1rem', md: '1.12rem' } }}>
             {config.tagline || config.about}
           </Typography>
-          <Box sx={{ mt: 5, animation: `${fadeIn} 1s ease-out 0.4s both` }}>
+          <Box sx={{ mt: 3, animation: `${fadeIn} 1s ease-out 0.4s both` }}>
             <Button 
               variant="contained" 
               color="secondary" 
               size="large" 
-              sx={{ px: 5, py: 2, fontSize: '1.2rem', fontWeight: 800, borderRadius: 0, textTransform: 'uppercase' }} 
+              sx={{ px: 4, py: 1.2, fontSize: '0.95rem', fontWeight: 800, borderRadius: 1, textTransform: 'uppercase' }}
               href={telLink(config.phone)}
             >
               Visit Store

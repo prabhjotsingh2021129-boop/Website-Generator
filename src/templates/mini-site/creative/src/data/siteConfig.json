@@ -1,0 +1,23 @@
+{
+  "businessType": "salon",
+  "businessName": "Vivid Creative Agency",
+  "ownerName": "Leo Sterling",
+  "tagline": "Design, Digital Cards & Brand Innovation",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "hello@vividcreative.agency",
+  "address": "404 Innovation Hub, Tech District",
+  "city": "Ludhiana",
+  "about": "We design high-impact digital business cards, interactive mini websites, AI review systems, and brand campaigns that elevate local businesses.",
+  "services": [
+    { "title": "Interactive Mini Sites", "description": "High-converting single-page digital profiles with live map & payment QR.", "price": "₹2999" },
+    { "title": "NFC & Smart NFC Cards", "description": "Metal & acrylic instant contact sharing cards.", "price": "₹1499" },
+    { "title": "AI Review Systems", "description": "Google review generator cards that boost ratings instantly.", "price": "₹999" },
+    { "title": "Social Media Branding", "description": "Custom content, reel templates, and brand identity kits.", "price": "₹4999" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

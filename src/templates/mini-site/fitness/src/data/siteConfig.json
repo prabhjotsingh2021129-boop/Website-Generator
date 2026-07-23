@@ -1,0 +1,23 @@
+{
+  "businessType": "salon",
+  "businessName": "Iron Pulse Fitness & Performance",
+  "ownerName": "Coach Rex Miller",
+  "tagline": "Head Coach & Elite Performance Specialist",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "rex@ironpulsefitness.com",
+  "address": "50 Athletics Hub, Fitness Zone",
+  "city": "Ludhiana",
+  "about": "Empowering individuals with personal training, strength conditioning, high-intensity functional fitness, group workouts, and custom nutrition plans.",
+  "services": [
+    { "title": "Personal Strength Training", "description": "1-on-1 customized body transformation & strength coaching.", "price": "₹4999/mo" },
+    { "title": "HIIT & Functional Fitness", "description": "High-burn group sessions engineered for speed & endurance.", "price": "₹2499/mo" },
+    { "title": "Nutrition & Diet Plan", "description": "Calorie-targeted macro planning & body composition tracking.", "price": "₹1499" },
+    { "title": "VIP All-Access Gym Pass", "description": "Unlimited gym floor, sauna & group class membership.", "price": "₹2999/mo" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

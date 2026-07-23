@@ -1,0 +1,16 @@
+{
+  "businessType": "salon",
+  "businessName": "Crown & Crest Luxury Atelier",
+  "ownerName": "Julian Sterling",
+  "tagline": "Founder & Creative Director",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "julian@crowncrest.com",
+  "address": "15 Royal Boulevard, Suite 500",
+  "city": "Ludhiana",
+  "about": "Delivering high-end bespoke luxury experiences, VIP consulting, and exclusive brand management.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  }
+}

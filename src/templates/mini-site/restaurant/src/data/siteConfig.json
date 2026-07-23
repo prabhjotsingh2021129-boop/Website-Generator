@@ -1,0 +1,23 @@
+{
+  "businessType": "salon",
+  "businessName": "Spice & Hearth Fine Dining",
+  "ownerName": "Chef Marco Rossini",
+  "tagline": "Executive Chef & Founder",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "reservations@spicehearth.com",
+  "address": "12 Gourmet Square, Culinary District",
+  "city": "Ludhiana",
+  "about": "Crafting authentic fine dining culinary experiences, wood-fired artisan delicacies, private banquets, and online table reservations.",
+  "services": [
+    { "title": "Chef Special Tasting Menu", "description": "5-course curated tasting experience with signature wine pairing.", "price": "₹2499" },
+    { "title": "Artisan Wood-Fired Pizza", "description": "Authentic sourdough crust with imported mozzarella & truffle oil.", "price": "₹699" },
+    { "title": "Private Dining & Banquets", "description": "Exclusive private party room catering & customized event menus.", "price": "₹9999" },
+    { "title": "Gourmet Home Delivery", "description": "Freshly prepared gourmet meals delivered straight to your doorstep.", "price": "₹499" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

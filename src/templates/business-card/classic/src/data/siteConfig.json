@@ -1,0 +1,20 @@
+{
+  "businessType": "salon",
+  "businessName": "Punjab IT (Powered By-Eadds Digital)",
+  "ownerName": "Anurag Puri",
+  "tagline": "Proprietor",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "info@punjabit.co",
+  "address": "#337, Model Town Extension, D Block, Ludhiana",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Anurag Puri, founder of Eadds Digital. We help businesses grow with smart digital solutions like Digital Marketing, Website Development, NFC Digital Cards, Mini Websites, WhatsApp API, and Branding Services.",
+  "services": [{ "title": "Digital profile" }],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  },
+  "showPrabhjotCredit": true
+}

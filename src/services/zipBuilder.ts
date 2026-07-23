@@ -1,11 +1,11 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
+import type { SiteConfig } from '@/types/siteConfig';
 import { slugify } from '@/utils/slugify';
 import {
+  getTemplateFilesForConfig,
   getSharedSourceFiles,
-  getTemplateSourceFiles,
-  globPathToZipPath,
+  globPathToZipPathByTemplateRoot,
 } from './templateAssets';
 import type { AssetFile } from '@/state/useSiteStore';
 
@@ -33,17 +33,19 @@ export interface ZipBuildOptions {
   assets: AssetFile[];
 }
 
-export function getZipFileTree(type: BusinessTypeId): string[] {
-  const templateFiles = getTemplateSourceFiles(type);
+export function getZipFileTree(config: SiteConfig): string[] {
+  const templateSelection = getTemplateFilesForConfig(config);
+  const templateFiles = templateSelection.files;
   const sharedFiles = getSharedSourceFiles();
   const paths: string[] = [];
+  const templateRoot = templateSelection.templateRoot;
 
   Object.keys(templateFiles).forEach((key) => {
-    const p = globPathToZipPath(key, type);
+    const p = globPathToZipPathByTemplateRoot(key, templateRoot);
     if (p && !shouldSkip(p)) paths.push(p);
   });
   Object.keys(sharedFiles).forEach((key) => {
-    const p = globPathToZipPath(key, type);
+    const p = globPathToZipPathByTemplateRoot(key, templateRoot);
     if (p && !shouldSkip(p)) paths.push(p);
   });
   paths.push('src/data/siteConfig.json');
@@ -54,7 +56,7 @@ export function getZipFileTree(type: BusinessTypeId): string[] {
 
 export async function buildAndDownloadZip({ config, assets }: ZipBuildOptions): Promise<void> {
   const type = config.businessType;
-  const templateFiles = getTemplateSourceFiles(type);
+  const { files: templateFiles, templateRoot } = getTemplateFilesForConfig(config);
   const sharedFiles = getSharedSourceFiles();
   const zip = new JSZip();
   const root = zip.folder(`${slugify(config.businessName)}-site`)!;
@@ -62,7 +64,7 @@ export async function buildAndDownloadZip({ config, assets }: ZipBuildOptions): 
   const configForZip: SiteConfig = { ...config };
 
   for (const [globKey, content] of Object.entries(templateFiles)) {
-    const zipPath = globPathToZipPath(globKey, type);
+    const zipPath = globPathToZipPathByTemplateRoot(globKey, templateRoot);
     if (!zipPath || shouldSkip(zipPath)) continue;
 
     let fileContent = content;
@@ -76,12 +78,9 @@ export async function buildAndDownloadZip({ config, assets }: ZipBuildOptions): 
     }
     if (zipPath.endsWith('.tsx') || zipPath.endsWith('.ts')) {
       fileContent = rewriteSharedImports(fileContent);
+      fileContent = fileContent.replace(/path\.resolve\(__dirname, '\.\.\/(?:\.\.\/)?_shared'\)/g, "path.resolve(__dirname, './src/shared')");
       fileContent = fileContent.replace(
-        /path\.resolve\(__dirname, '\.\.\/_shared'\)/g,
-        "path.resolve(__dirname, './src/shared')",
-      );
-      fileContent = fileContent.replace(
-        /'\.\.\/_shared'/g,
+        /'\.\.\/(?:\.\.\/)?_shared'/g,
         "'./src/shared'",
       );
     }
@@ -89,7 +88,7 @@ export async function buildAndDownloadZip({ config, assets }: ZipBuildOptions): 
   }
 
   for (const [globKey, content] of Object.entries(sharedFiles)) {
-    const zipPath = globPathToZipPath(globKey, type);
+    const zipPath = globPathToZipPathByTemplateRoot(globKey, templateRoot);
     if (!zipPath || shouldSkip(zipPath)) continue;
     root.file(zipPath, content);
   }

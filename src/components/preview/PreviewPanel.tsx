@@ -38,7 +38,25 @@ export function PreviewPanel() {
           <Button
             size="small"
             startIcon={<OpenInNewIcon />}
-            onClick={() => window.open(`/preview/${paramType ?? config.businessType}`, '_blank')}
+            onClick={() => {
+              const previewStateKey = `preview-state-${Date.now()}`;
+              try {
+                sessionStorage.setItem(previewStateKey, JSON.stringify(config));
+              } catch {
+                // If storage fails, preview page gracefully falls back.
+              }
+              const qs = new URLSearchParams();
+              if (config.projectType) qs.set('projectType', config.projectType);
+              const selectedTemplateId =
+                typeof config.templateMeta?.selectedTemplateId === 'string'
+                  ? config.templateMeta.selectedTemplateId
+                  : '';
+              if (selectedTemplateId) qs.set('templateId', selectedTemplateId);
+              qs.set('previewStateKey', previewStateKey);
+              const suffix = qs.toString();
+              const url = `/preview/${paramType ?? config.businessType}${suffix ? `?${suffix}` : ''}`;
+              window.open(url, '_blank');
+            }}
             sx={{ color: 'text.secondary' }}
           >
             New tab

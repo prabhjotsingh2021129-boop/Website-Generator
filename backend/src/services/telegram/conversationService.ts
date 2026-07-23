@@ -1,4 +1,4 @@
-import { businessTypePrompt, resolveBusinessType } from '../../data/businessTypes.js';
+import { projectTypePrompt, resolveProjectType } from '../../data/businessTypes.js';
 import { TelegramSessionModel } from '../../models/TelegramSession.js';
 import {
   processConversationMessage,
@@ -10,7 +10,7 @@ import { sendTelegramText } from './telegramApi.js';
 async function getOrCreateSession(chatId: string) {
   let session = await TelegramSessionModel.findOne({ chatId });
   if (!session) {
-    session = await TelegramSessionModel.create({ chatId, step: 'business_type', answers: {} });
+    session = await TelegramSessionModel.create({ chatId, step: 'project_type', answers: {} });
   }
   return session;
 }
@@ -26,12 +26,12 @@ export async function handleIncomingText(
 
   const lower = text.toLowerCase();
   if (lower === 'restart' || lower === 'start') {
-    await sendTelegramText(chatId, `${welcomeMessage(false)}\n\n${businessTypePrompt()}`);
+    await sendTelegramText(chatId, `${welcomeMessage(false)}\n\n${projectTypePrompt()}`);
     await TelegramSessionModel.updateOne(
       { chatId },
       {
         $set: {
-          step: 'business_type',
+          step: 'project_type',
           answers: {},
           configData: null,
           previewToken: null,
@@ -45,9 +45,11 @@ export async function handleIncomingText(
 
   if (!session.hasWelcomed) {
     const typeOnFirst =
-      session.step === 'business_type' ? resolveBusinessType(text) : null;
+      session.step === 'project_type' || session.step === 'business_type'
+        ? resolveProjectType(text)
+        : null;
     if (!typeOnFirst) {
-      await sendTelegramText(chatId, `${welcomeMessage(false)}\n\n${businessTypePrompt()}`);
+      await sendTelegramText(chatId, `${welcomeMessage(false)}\n\n${projectTypePrompt()}`);
       await TelegramSessionModel.updateOne(
         { chatId },
         { $set: { hasWelcomed: true }, $addToSet: { processedMessageIds: messageId } },

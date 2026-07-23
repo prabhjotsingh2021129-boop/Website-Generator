@@ -92,7 +92,7 @@ export function HeroSection() {
   const handleStart = () => {
     const name = businessName.trim();
     setPendingBusinessName(name || null);
-    navigate('/templates');
+    navigate('/create-project');
   };
 
   return (
@@ -190,7 +190,7 @@ export function HeroSection() {
               mb: { xs: 2, md: 3 },
             }}
           >
-            WEBSITE + CMS + SEO. MANAGED BY US.
+            BUSINESS CARD + MINI SITE + FULL WEBSITE
           </Typography>
 
           <Typography
@@ -204,9 +204,9 @@ export function HeroSection() {
               color: t.headline,
             }}
           >
-            Get the website your business deserves.{' '}
+            Build your business presence, not just a website.{' '}
               <Box component="span" sx={brandGradientTextSx}>
-                In 24 hours.
+                In minutes.
               </Box>
           </Typography>
 
@@ -219,8 +219,8 @@ export function HeroSection() {
               maxWidth: 480,
             }}
           >
-            No DIY. We design. We manage. Just tell us your business name, and our engine
-            generates a complete, production-ready React website.
+            Launch a digital business card, mini site, or full website from one dashboard.
+            Enter your business name and pick the format that fits your growth stage.
           </Typography>
 
           <Box
@@ -280,7 +280,7 @@ export function HeroSection() {
           </Box>
 
           <Typography sx={{ mt: 2, color: t.finePrint, fontSize: '0.875rem' }}>
-            Free. No credit card. 30 seconds.
+            Free start. Multi-project account. 30 seconds.
           </Typography>
         </Box>
       </Container>

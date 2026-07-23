@@ -2,6 +2,8 @@ import { Schema, model } from 'mongoose';
 
 export type WhatsappConversationStep =
   | 'business_type'
+  | 'project_type'
+  | 'template_choice'
   | 'business_name'
   | 'owner_name'
   | 'phone'
@@ -14,8 +16,8 @@ const whatsappSessionSchema = new Schema(
     phone: { type: String, required: true, unique: true, index: true },
     step: {
       type: String,
-      enum: ['business_type', 'business_name', 'owner_name', 'phone', 'city', 'address', 'done'],
-      default: 'business_type',
+      enum: ['business_type', 'project_type', 'template_choice', 'business_name', 'owner_name', 'phone', 'city', 'address', 'done'],
+      default: 'project_type',
     },
     answers: { type: Schema.Types.Mixed, default: {} },
     configData: { type: Schema.Types.Mixed },

@@ -12,6 +12,8 @@
     "render-build": "npm install --include=dev && npm run build",
     "start": "node dist/server.js",
     "seed:demo": "tsx src/scripts/seedDemo.ts",
+    "migrate:projects": "tsx src/scripts/migrateProjects.ts",
+    "verify:migration:projects": "tsx src/scripts/verifyProjectsMigration.ts",
     "test": "NODE_ENV=test vitest run",
     "test:watch": "NODE_ENV=test vitest"
   },

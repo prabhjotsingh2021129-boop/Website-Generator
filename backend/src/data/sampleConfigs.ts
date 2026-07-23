@@ -7,7 +7,7 @@ const defaultTimings = [
   { day: 'Sunday', open: '10:00 AM', close: '6:00 PM' },
 ];
 
-function base(type: WhatsappBusinessTypeId, overrides: SiteConfigPayload): SiteConfigPayload {
+function base(type: string, overrides: SiteConfigPayload): SiteConfigPayload {
   return {
     businessType: type,
     businessName: 'Sample Business',
@@ -37,69 +37,47 @@ function base(type: WhatsappBusinessTypeId, overrides: SiteConfigPayload): SiteC
   };
 }
 
-const SAMPLES: Record<WhatsappBusinessTypeId, SiteConfigPayload> = {
+const SAMPLES: Partial<Record<WhatsappBusinessTypeId, SiteConfigPayload>> = {
+  'business-card': base('salon', {
+    projectType: 'business-card',
+    templateMeta: { selectedTemplateId: 'classic-card' },
+    businessName: 'Aarav Mehta',
+    ownerName: 'Aarav Mehta',
+    tagline: 'Growth Consultant',
+    about: 'Helping local businesses scale through digital strategy.',
+  }),
+  'mini-site': base('salon', {
+    projectType: 'mini-site',
+    templateMeta: { selectedTemplateId: 'starter-mini' },
+    businessName: 'Urban Bloom Studio',
+    primaryColor: '#6a1b9a',
+    secondaryColor: '#ec407a',
+    about: 'Modern salon services, trusted by our neighborhood.',
+  }),
+  website: base('salon', {
+    projectType: 'website',
+    templateMeta: {},
+    businessName: 'StyleHub Salon',
+    primaryColor: '#6a1b9a',
+    secondaryColor: '#ec407a',
+    about: 'Expert stylists for cuts, colour, and grooming.',
+  }),
   chemist: base('chemist', {
     businessName: 'City Care Chemist',
     primaryColor: '#2e7d32',
     secondaryColor: '#00897b',
     about: 'Your neighbourhood pharmacy — genuine medicines and wellness products.',
   }),
-  salon: base('salon', {
-    businessName: 'StyleHub Salon',
-    primaryColor: '#6a1b9a',
-    secondaryColor: '#ec407a',
-    about: 'Expert stylists for cuts, colour, and grooming.',
-  }),
-  doctor: base('doctor', {
-    businessName: 'Family Health Clinic',
-    primaryColor: '#0d47a1',
-    secondaryColor: '#00838f',
-    about: 'Compassionate primary care for your whole family.',
-  }),
-  dentist: base('dentist', {
-    businessName: 'SmileCare Dental',
-    primaryColor: '#00695c',
-    secondaryColor: '#26a69a',
-    about: 'Modern dental care with a gentle touch.',
-  }),
-  laboratory: base('laboratory', {
-    businessName: 'AccuTest Diagnostics',
-    primaryColor: '#1565c0',
-    secondaryColor: '#00acc1',
-    about: 'Accurate lab reports with quick turnaround.',
-  }),
-  departmental_store: base('departmental_store', {
-    businessName: 'SuperMart',
-    primaryColor: '#e65100',
-    secondaryColor: '#f57c00',
-    about: 'Daily essentials and fresh produce at fair prices.',
-  }),
-  shoes_store: base('shoes_store', {
-    businessName: 'WalkWell Footwear',
-    primaryColor: '#37474f',
-    secondaryColor: '#ff5722',
-    about: 'Quality footwear for every occasion.',
-  }),
-  beauty_salon: base('beauty_salon', {
-    businessName: 'Glow Studio',
-    primaryColor: '#ad1457',
-    secondaryColor: '#f06292',
-    about: 'Premium beauty and wellness treatments.',
-  }),
-  appliances_store: base('appliances_store', {
-    businessName: 'HomeTech Appliances',
-    primaryColor: '#283593',
-    secondaryColor: '#5c6bc0',
-    about: 'Trusted appliances with expert service support.',
-  }),
 };
 
 export function getSampleConfig(type: WhatsappBusinessTypeId): SiteConfigPayload {
-  return structuredClone(SAMPLES[type]);
+  return structuredClone(SAMPLES[type] ?? base(type, {}));
 }
 
 export type WhatsappAnswers = {
+  projectType?: WhatsappBusinessTypeId;
   businessType?: WhatsappBusinessTypeId;
+  templateId?: string;
   businessName?: string;
   ownerName?: string;
   phone?: string;
@@ -108,8 +86,18 @@ export type WhatsappAnswers = {
 };
 
 export function buildConfigFromAnswers(answers: WhatsappAnswers): SiteConfigPayload | null {
-  if (!answers.businessType || !answers.businessName || !answers.ownerName) return null;
-  const config = getSampleConfig(answers.businessType);
+  const type = answers.projectType ?? answers.businessType;
+  if (!type || !answers.businessName || !answers.ownerName) return null;
+  const config = getSampleConfig(type);
+  const defaultBusinessType =
+    type === 'business-card' || type === 'mini-site' || type === 'website'
+      ? String(config.businessType ?? 'salon')
+      : type;
+  config.projectType = answers.projectType ?? 'website';
+  config.businessType = answers.businessType ?? defaultBusinessType;
+  if (answers.templateId) {
+    config.templateMeta = { ...(config.templateMeta as Record<string, unknown> | undefined), selectedTemplateId: answers.templateId };
+  }
   config.businessName = answers.businessName.trim();
   config.ownerName = answers.ownerName.trim();
   if (answers.phone) {
