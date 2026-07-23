@@ -1,6 +1,16 @@
 import dayjs from 'dayjs';
 import { EntitlementModel } from '../../models/Entitlement.js';
 
+const ENTITLEMENT_POLICIES: Record<string, { days: number; entitlementType: string }> = {
+  website: { days: 90, entitlementType: 'source_download_access' },
+  'mini-site': { days: 90, entitlementType: 'source_download_access' },
+  'business-card': { days: 90, entitlementType: 'source_download_access' },
+};
+
+export function getEntitlementPolicy(projectType?: string) {
+  return ENTITLEMENT_POLICIES[projectType ?? 'website'] ?? ENTITLEMENT_POLICIES.website;
+}
+
 export function computeEntitlementWindow(fromDate: Date, days = 90) {
   const validFrom = dayjs(fromDate);
   const validUntil = validFrom.add(days, 'day');
@@ -18,13 +28,16 @@ export async function createOrRefreshEntitlement({
   projectId,
   orderId,
   paidAt,
+  projectType,
 }: {
   userId: string;
   projectId: string;
   orderId: string;
   paidAt: Date;
+  projectType?: string;
 }) {
-  const { validFrom, validUntil } = computeEntitlementWindow(paidAt, 90);
+  const policy = getEntitlementPolicy(projectType);
+  const { validFrom, validUntil } = computeEntitlementWindow(paidAt, policy.days);
 
   await EntitlementModel.updateMany(
     { userId, projectId, status: 'active' },
@@ -35,7 +48,7 @@ export async function createOrRefreshEntitlement({
     userId,
     projectId,
     orderId,
-    type: 'source_download_access',
+    type: policy.entitlementType,
     validFrom,
     validUntil,
     status: 'active',

@@ -4,7 +4,12 @@ import { ProjectVersionModel } from '../models/ProjectVersion.js';
 import { paginationSchema } from '../validators/schemas.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
 import { HttpError } from '../utils/httpError.js';
-import { requireOwnedProject, saveProjectVersion } from '../services/projectService.js';
+import {
+  normalizeProjectDoc,
+  requireOwnedProject,
+  saveProjectVersion,
+  toSlug,
+} from '../services/projectService.js';
 
 async function getCurrentUserId(req: Request) {
   if (!req.auth) throw new HttpError(401, 'Unauthorized');
@@ -16,26 +21,42 @@ async function getCurrentUserId(req: Request) {
 export async function createProject(req: Request, res: Response) {
   const userId = await getCurrentUserId(req);
   const payload = req.body as {
+    type?: 'business-card' | 'mini-site' | 'website';
+    slug?: string;
+    template?: string;
+    projectName?: string;
+    data?: Record<string, unknown>;
     title?: string;
-    businessName: string;
-    businessType: string;
-    configData: Record<string, unknown>;
+    businessName?: string;
+    businessType?: string;
+    configData?: Record<string, unknown>;
     latestPreviewMeta?: Record<string, unknown>;
   };
+  const projectName = payload.projectName ?? payload.businessName ?? payload.title;
+  const template = payload.template ?? payload.businessType;
+  const data = payload.data ?? payload.configData;
+  if (!projectName || !template || !data) {
+    throw new HttpError(400, 'projectName/template/data (or businessName/businessType/configData) required');
+  }
 
   const project = await ProjectModel.create({
     userId,
-    title: payload.title ?? payload.businessName,
-    businessName: payload.businessName,
-    businessType: payload.businessType,
-    configData: payload.configData,
+    type: payload.type ?? 'website',
+    slug: payload.slug ?? toSlug(projectName),
+    template,
+    projectName,
+    data,
+    title: payload.title ?? projectName,
+    businessName: projectName,
+    businessType: template,
+    configData: data,
     latestPreviewMeta: payload.latestPreviewMeta,
     currentVersion: 1,
     status: 'draft',
   });
 
-  await saveProjectVersion(String(project._id), 1, payload.configData, userId);
-  res.status(201).json({ project });
+  await saveProjectVersion(String(project._id), 1, data, userId);
+  res.status(201).json({ project: normalizeProjectDoc(project.toObject()) });
 }
 
 export async function updateProject(req: Request, res: Response) {
@@ -43,28 +64,56 @@ export async function updateProject(req: Request, res: Response) {
   const projectId = String(req.params.id);
   const project = await requireOwnedProject(projectId, userId);
   const payload = req.body as {
+    type?: 'business-card' | 'mini-site' | 'website';
+    slug?: string;
+    template?: string;
+    projectName?: string;
+    data?: Record<string, unknown>;
     title?: string;
     businessName?: string;
     businessType?: string;
     configData?: Record<string, unknown>;
     latestPreviewMeta?: Record<string, unknown>;
     status?: 'draft' | 'ready';
+    published?: boolean;
+    paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
   };
 
+  if (payload.type !== undefined) project.type = payload.type;
+  if (payload.slug !== undefined) project.slug = payload.slug;
+  if (payload.template !== undefined) project.template = payload.template;
+  if (payload.projectName !== undefined) project.projectName = payload.projectName;
+  if (payload.data !== undefined) project.data = payload.data;
   if (payload.title !== undefined) project.title = payload.title;
-  if (payload.businessName !== undefined) project.businessName = payload.businessName;
-  if (payload.businessType !== undefined) project.businessType = payload.businessType;
-  if (payload.configData !== undefined) project.configData = payload.configData;
+  if (payload.businessName !== undefined) {
+    project.businessName = payload.businessName;
+    project.projectName = payload.businessName;
+  }
+  if (payload.businessType !== undefined) {
+    project.businessType = payload.businessType;
+    project.template = payload.businessType;
+  }
+  if (payload.configData !== undefined) {
+    project.configData = payload.configData;
+    project.data = payload.configData;
+  }
   if (payload.latestPreviewMeta !== undefined) project.latestPreviewMeta = payload.latestPreviewMeta;
   if (payload.status !== undefined) project.status = payload.status;
+  if (payload.published !== undefined) project.published = payload.published;
+  if (payload.paymentStatus !== undefined) project.paymentStatus = payload.paymentStatus;
 
-  if (payload.configData) {
+  if (payload.configData || payload.data) {
     project.currentVersion += 1;
-    await saveProjectVersion(String(project._id), project.currentVersion, payload.configData, userId);
+    await saveProjectVersion(
+      String(project._id),
+      project.currentVersion,
+      payload.data ?? payload.configData ?? project.data,
+      userId,
+    );
   }
 
   await project.save();
-  res.json({ project });
+  res.json({ project: normalizeProjectDoc(project.toObject()) });
 }
 
 export async function getProject(req: Request, res: Response) {
@@ -72,7 +121,7 @@ export async function getProject(req: Request, res: Response) {
   const projectId = String(req.params.id);
   const project = await requireOwnedProject(projectId, userId);
   const latestVersion = await ProjectVersionModel.findOne({ projectId: project._id }).sort({ version: -1 });
-  res.json({ project, latestVersion });
+  res.json({ project: normalizeProjectDoc(project.toObject()), latestVersion });
 }
 
 export async function listProjects(req: Request, res: Response) {
@@ -83,6 +132,18 @@ export async function listProjects(req: Request, res: Response) {
     ProjectModel.find({ userId }).sort({ updatedAt: -1 }).skip(skip).limit(limit),
     ProjectModel.countDocuments({ userId }),
   ]);
-  res.json({ items, pagination: { page, limit, total } });
+  res.json({
+    items: items.map((item) => normalizeProjectDoc(item.toObject())),
+    pagination: { page, limit, total },
+  });
+}
+
+export async function deleteProject(req: Request, res: Response) {
+  const userId = await getCurrentUserId(req);
+  const projectId = String(req.params.id);
+  await requireOwnedProject(projectId, userId);
+  await ProjectModel.deleteOne({ _id: projectId });
+  await ProjectVersionModel.deleteMany({ projectId });
+  res.status(204).send();
 }
 

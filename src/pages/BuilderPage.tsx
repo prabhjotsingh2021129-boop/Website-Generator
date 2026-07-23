@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { getBusinessType } from '@/config/businessTypes';
-import type { BusinessTypeId } from '@/types/siteConfig';
+import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
 import { useSiteStore } from '@/state/useSiteStore';
 import { SiteForm } from '@/components/form/SiteForm';
 import { PreviewPanel } from '@/components/preview/PreviewPanel';
@@ -22,6 +22,7 @@ import { BUSINESS_TYPE_IDS } from '@/config/businessTypes';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getProjectById } from '@/services/api/billingApi';
+import { getTemplateMetaDefaults } from '@/data/templateMetaDefaults';
 
 export function BuilderPage() {
   const { businessType: paramType } = useParams<{ businessType: string }>();
@@ -64,17 +65,43 @@ export function BuilderPage() {
 
   useLayoutEffect(() => {
     const projectId = searchParams.get('projectId');
+    const projectType = searchParams.get('projectType');
+    const templateId = searchParams.get('templateId');
+    if (
+      config &&
+      ((projectType && config.projectType !== projectType) ||
+        (templateId && config.templateMeta?.selectedTemplateId !== templateId))
+    ) {
+      const nextProjectType = (projectType as SiteConfig['projectType']) ?? config.projectType;
+      const templateMetaDefaults = getTemplateMetaDefaults(nextProjectType);
+      setConfig({
+        ...config,
+        projectType: nextProjectType,
+        templateMeta: {
+          ...templateMetaDefaults,
+          ...(config.templateMeta ?? {}),
+          ...(templateId ? { selectedTemplateId: templateId } : {}),
+        },
+      });
+    }
     if (!projectId || !user) return;
     void (async () => {
       try {
         const project = await getProjectById(projectId);
-        setConfig(project.configData);
+        const loadedConfig = (project.data ?? project.configData) as SiteConfig;
+        setConfig({
+          ...loadedConfig,
+          templateMeta: {
+            ...getTemplateMetaDefaults(loadedConfig.projectType),
+            ...(loadedConfig.templateMeta ?? {}),
+          },
+        });
         setServerProjectId(projectId);
       } catch {
         // no-op: fallback to current local store
       }
     })();
-  }, [searchParams, user, setConfig, setServerProjectId]);
+  }, [searchParams, user, setConfig, setServerProjectId, config]);
 
   const meta = paramType ? getBusinessType(paramType) : undefined;
 

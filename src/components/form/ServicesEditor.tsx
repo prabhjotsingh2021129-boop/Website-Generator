@@ -5,8 +5,9 @@ import { useFieldArray, useFormContext } from 'react-hook-form';
 import type { SiteFormValues } from '@/schemas/siteFormSchema';
 
 export function ServicesEditor() {
-  const { control, register } = useFormContext<SiteFormValues>();
+  const { control, register, setValue, watch } = useFormContext<SiteFormValues>();
   const { fields, append, remove } = useFieldArray({ control, name: 'services' });
+  const serviceValues = watch('services') ?? [];
 
   return (
     <Stack spacing={2}>
@@ -19,9 +20,63 @@ export function ServicesEditor() {
               <DeleteIcon fontSize="small" />
             </IconButton>
           </Stack>
-          <TextField label="Title *" size="small" {...register(`services.${index}.title`)} fullWidth />
-          <TextField label="Description" size="small" {...register(`services.${index}.description`)} fullWidth />
-          <TextField label="Price" size="small" {...register(`services.${index}.price`)} fullWidth />
+          <TextField
+            label="Title *"
+            size="small"
+            value={serviceValues[index]?.title ?? ''}
+            {...register(`services.${index}.title`)}
+            fullWidth
+          />
+          <TextField
+            label="Description"
+            size="small"
+            value={serviceValues[index]?.description ?? ''}
+            {...register(`services.${index}.description`)}
+            fullWidth
+          />
+          <TextField
+            label="Price"
+            size="small"
+            value={serviceValues[index]?.price ?? ''}
+            {...register(`services.${index}.price`)}
+            fullWidth
+          />
+          <TextField
+            label="Service image URL"
+            size="small"
+            value={serviceValues[index]?.image ?? ''}
+            {...register(`services.${index}.image`)}
+            fullWidth
+          />
+          <Button
+            size="small"
+            variant="outlined"
+            component="label"
+          >
+            Upload service image
+            <input
+              type="file"
+              hidden
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const previewUrl = URL.createObjectURL(file);
+                setValue(`services.${index}.image`, previewUrl, {
+                  shouldDirty: true,
+                  shouldTouch: true,
+                  shouldValidate: true,
+                });
+              }}
+            />
+          </Button>
+          {watch(`services.${index}.image`) ? (
+            <img
+              src={watch(`services.${index}.image`) || ''}
+              alt={`Service ${index + 1}`}
+              style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 8 }}
+            />
+          ) : null}
         </Stack>
       ))}
       <Button startIcon={<AddIcon />} onClick={() => append({ title: 'New service', description: '', price: '' })}>

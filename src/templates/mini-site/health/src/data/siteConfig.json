@@ -1,0 +1,23 @@
+{
+  "businessType": "doctor",
+  "businessName": "Apex Healthcare & Wellness Clinic",
+  "ownerName": "Dr. Sarah Jenkins",
+  "tagline": "Senior Medical Specialist & Consultant",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "care@apexhealth.org",
+  "address": "25 Health Avenue, Medical Enclave",
+  "city": "Ludhiana",
+  "about": "Providing multi-specialty healthcare, digital patient appointments, Tele-consultations, and advanced diagnostic care.",
+  "services": [
+    { "title": "General Consultation", "description": "Comprehensive health checkups & routine patient care.", "price": "₹500" },
+    { "title": "Tele-Consultation", "description": "Online video diagnosis & instant prescription sharing.", "price": "₹400" },
+    { "title": "Diagnostic Health Packages", "description": "Full body blood checkup, ECG & diagnostic imaging.", "price": "₹1999" },
+    { "title": "Wellness & Preventive Care", "description": "Dietary planning, immunity boosters & lifestyle care.", "price": "₹1200" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { OrderModel } from '../models/Order.js';
 import { PaymentModel } from '../models/Payment.js';
+import { ProjectModel } from '../models/Project.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
 import { requireOwnedProject } from '../services/projectService.js';
 import { createOrRefreshEntitlement } from '../services/entitlement/entitlementService.js';
@@ -22,7 +23,8 @@ async function currentUser(req: Request) {
 export async function createCheckoutOrder(req: Request, res: Response) {
   const user = await currentUser(req);
   const { projectId } = req.body as { projectId: string };
-  await requireOwnedProject(projectId, String(user._id));
+  const project = await requireOwnedProject(projectId, String(user._id));
+  const projectType = project.type ?? 'website';
 
   const amount = env.PRICE_PROJECT_DOWNLOAD_INR * 100;
   const currency = 'INR';
@@ -32,9 +34,10 @@ export async function createCheckoutOrder(req: Request, res: Response) {
     currency,
     receipt: compactReceipt,
     notes: {
-      purpose: 'project_download_90d',
+      purpose: `${projectType}_download_90d`,
       projectId,
       userId: String(user._id),
+      projectType,
     },
   });
 
@@ -45,7 +48,7 @@ export async function createCheckoutOrder(req: Request, res: Response) {
     currency,
     status: 'created',
     razorpayOrderId: razorpayOrder.id,
-    purpose: 'project_download_90d',
+    purpose: `${projectType}_download_90d`,
     notes: razorpayOrder.notes,
   });
 
@@ -96,6 +99,7 @@ export async function verifyClientPayment(req: Request, res: Response) {
   );
 
   if (order.status !== 'paid') {
+    const project = await ProjectModel.findById(order.projectId);
     order.status = 'paid';
     await order.save();
     await createOrRefreshEntitlement({
@@ -103,7 +107,9 @@ export async function verifyClientPayment(req: Request, res: Response) {
       projectId: String(order.projectId),
       orderId: String(order._id),
       paidAt: new Date(),
+      projectType: project?.type ?? 'website',
     });
+    await ProjectModel.updateOne({ _id: order.projectId }, { $set: { paymentStatus: 'paid' } });
   }
 
   res.json({ ok: true, status: 'paid' });
@@ -174,7 +180,9 @@ export async function handleWebhook(req: Request, res: Response) {
     projectId: String(order.projectId),
     orderId: String(order._id),
     paidAt: paymentEntity.created_at ? new Date(paymentEntity.created_at * 1000) : new Date(),
+    projectType: (await ProjectModel.findById(order.projectId))?.type ?? 'website',
   });
+  await ProjectModel.updateOne({ _id: order.projectId }, { $set: { paymentStatus: 'paid' } });
 
   return res.json({ ok: true });
 }

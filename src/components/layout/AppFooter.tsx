@@ -53,10 +53,10 @@ export function AppFooter() {
           <Box sx={{ position: 'relative', zIndex: 1 }}>
             <AutoAwesomeIcon sx={{ fontSize: 48, color: 'primary.main', mb: 2, opacity: 0.8 }} />
             <Typography variant="h2" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em', fontSize: { xs: '2.5rem', md: '3.5rem' } }}>
-              Ready to build your <Box component="span" sx={{ background: 'linear-gradient(45deg, #4f46e5, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>website?</Box>
+              Ready to launch your <Box component="span" sx={{ background: 'linear-gradient(45deg, #4f46e5, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>business presence?</Box>
             </Typography>
             <Typography variant="h6" color="rgba(255,255,255,0.7)" paragraph sx={{ mb: 5, fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
-              Join thousands of local businesses getting online in seconds. No credit card required.
+              Create digital business cards, mini sites, and full websites from one platform. No credit card required.
             </Typography>
             <Button 
               component={RouterLink}
@@ -75,7 +75,7 @@ export function AppFooter() {
                 '&:hover': { transform: 'translateY(-3px) scale(1.02)', boxShadow: '0 15px 40px -10px rgba(236, 72, 153, 0.8)' }
               }}
             >
-              Start Building for Free
+              Start Creating for Free
             </Button>
           </Box>
         </Box>
@@ -86,7 +86,7 @@ export function AppFooter() {
             <Stack spacing={2} alignItems={{ xs: 'center', md: 'flex-start' }} textAlign={{ xs: 'center', md: 'left' }}>
               <SiteGenLogo size={44} showWordmark wordmarkSx={{ fontSize: '1.75rem' }} />
               <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7, maxWidth: 320 }}>
-                The fastest way to build, preview, and deploy stunning responsive websites for local businesses and agencies.
+                The fastest way to build, preview, and deploy business cards, mini sites, and full websites for local businesses and agencies.
               </Typography>
             </Stack>
           </Grid>

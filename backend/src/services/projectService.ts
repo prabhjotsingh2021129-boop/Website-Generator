@@ -2,6 +2,51 @@ import { ProjectModel } from '../models/Project.js';
 import { ProjectVersionModel } from '../models/ProjectVersion.js';
 import { HttpError } from '../utils/httpError.js';
 
+export const PROJECT_TYPES = ['business-card', 'mini-site', 'website'] as const;
+export type ProjectType = (typeof PROJECT_TYPES)[number];
+
+type ProjectDocLike = Record<string, unknown> & {
+  type?: ProjectType;
+  projectName?: string;
+  businessName?: string;
+  title?: string;
+  template?: string;
+  businessType?: string;
+  data?: unknown;
+  configData?: unknown;
+  slug?: string;
+};
+
+export function toSlug(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+}
+
+export function normalizeProjectDoc(project: ProjectDocLike) {
+  const type: ProjectType = project.type ?? 'website';
+  const projectName = project.projectName ?? project.businessName ?? project.title ?? 'Untitled project';
+  const template = project.template ?? project.businessType ?? 'default';
+  const data = project.data ?? project.configData ?? {};
+  const slug = project.slug ?? toSlug(projectName);
+
+  return {
+    ...project,
+    type,
+    projectName,
+    template,
+    data,
+    slug,
+    title: project.title ?? projectName,
+    businessName: project.businessName ?? projectName,
+    businessType: project.businessType ?? template,
+    configData: project.configData ?? data,
+  };
+}
+
 export async function requireOwnedProject(projectId: string, userId: string) {
   const project = await ProjectModel.findById(projectId);
   if (!project) throw new HttpError(404, 'Project not found');

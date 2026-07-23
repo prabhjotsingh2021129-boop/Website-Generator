@@ -1,0 +1,20 @@
+{
+  "businessType": "doctor",
+  "businessName": "Dr. Priya Sharma Clinic",
+  "ownerName": "Dr. Priya Sharma",
+  "tagline": "Proprietor",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "info@punjabit.co",
+  "address": "#337, Model Town Extension, D Block, Ludhiana",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "MBBS, MD - 15+ years experience in general medicine, diabetes, and hypertension management.",
+  "services": [{ "title": "Consultation" }],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  },
+  "showPrabhjotCredit": true
+}

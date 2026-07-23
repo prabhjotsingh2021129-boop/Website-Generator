@@ -1,0 +1,16 @@
+{
+  "businessType": "salon",
+  "businessName": "Verdant Organic Living",
+  "ownerName": "Oliver Green",
+  "tagline": "Founder & Sustainability Director",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "oliver@verdantliving.org",
+  "address": "88 Eco Park, Green Enclave",
+  "city": "Ludhiana",
+  "about": "Pioneering eco-friendly living, sustainable branding, digital business profile solutions, and organic personal care.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  }
+}

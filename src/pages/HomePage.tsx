@@ -41,14 +41,14 @@ export function HomePage() {
             Why choose SiteGen Pro?
           </Typography>
           <Typography variant="h6" color="text.secondary" textAlign="center" sx={{ mb: 8, fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
-            Everything you need to spin up a local business website in minutes, not days.
+            Everything you need to launch business cards, mini sites, and full websites in minutes.
           </Typography>
 
           <Grid container spacing={4}>
             {[
-              { icon: <SpeedIcon fontSize="large" />, title: 'Lightning Fast', desc: 'Generate a complete React website instantly. Just fill in the details and download the ZIP.' },
-              { icon: <DevicesIcon fontSize="large" />, title: 'Fully Responsive', desc: 'Every template is built with Material UI and looks perfect on mobile, tablet, and desktop.' },
-              { icon: <AutoFixHighIcon fontSize="large" />, title: 'Modern Aesthetics', desc: 'Premium, conversion-optimized designs that make local businesses look highly professional.' },
+              { icon: <SpeedIcon fontSize="large" />, title: 'Launch In Minutes', desc: 'Create a digital business card, mini site, or full website quickly from one platform.' },
+              { icon: <DevicesIcon fontSize="large" />, title: 'One Brand, Multiple Formats', desc: 'Manage multiple project types under one account with consistent data and design quality.' },
+              { icon: <AutoFixHighIcon fontSize="large" />, title: 'Premium Templates', desc: 'Use modern templates optimized for conversion, trust, and mobile-first business discovery.' },
             ].map((feature, i) => (
               <Grid item xs={12} md={4} key={i}>
                 <Box sx={{ 

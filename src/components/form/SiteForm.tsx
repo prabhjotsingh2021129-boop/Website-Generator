@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Button,
@@ -17,15 +17,17 @@ import {
 } from '@mui/material';
 import { useForm, Controller, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { siteFormSchema, type SiteFormValues } from '@/schemas/siteFormSchema';
+import { getSiteFormSchema, type SiteFormValues } from '@/schemas/siteFormSchema';
 import { useSiteStore } from '@/state/useSiteStore';
 import type { SiteConfig } from '@/types/siteConfig';
-import { TypeSpecificFields } from './TypeSpecificFields';
 import { MediaFields } from './MediaFields';
 import { ServicesEditor } from './ServicesEditor';
-import { TimingsEditor } from './TimingsEditor';
+import { BusinessDetailsFields } from './sections/BusinessDetailsFields';
+import { ContactDetailsFields } from './sections/ContactDetailsFields';
+import { getFormLayoutConfig } from './formLayoutRegistry';
+import { TemplateMetaFields } from './templateMetaSections/TemplateMetaFields';
 
-const STEPS = ['Basic info', 'Contact & location', 'Services', 'Media', 'Theme'];
+const DEFAULT_SERVICE_DESCRIPTION = 'Professional digital service designed to help your business grow.';
 
 function configToForm(config: SiteConfig): SiteFormValues {
   return {
@@ -37,19 +39,33 @@ function configToForm(config: SiteConfig): SiteFormValues {
       instagram: config.social?.instagram ?? '',
       youtube: config.social?.youtube ?? '',
     },
+    services: (config.services ?? []).map((service) => ({
+      ...service,
+      description: service.description || DEFAULT_SERVICE_DESCRIPTION,
+    })),
     showPrabhjotCredit: config.showPrabhjotCredit ?? true,
     templateMeta: config.templateMeta ?? {},
   };
 }
 
-function formToConfig(values: SiteFormValues, businessType: SiteConfig['businessType'], assets: ReturnType<typeof useSiteStore.getState>['assets']): SiteConfig {
+function formToConfig(
+  values: SiteFormValues,
+  businessType: SiteConfig['businessType'],
+  assets: ReturnType<typeof useSiteStore.getState>['assets'],
+  existingConfig?: SiteConfig | null,
+): SiteConfig {
+  const assetLogo = assets.find((a) => a.configField === 'logoUrl')?.previewUrl;
+  const assetHero = assets.find((a) => a.configField === 'heroImageUrl')?.previewUrl;
+  const normalizedGallery = values.galleryImages?.filter(Boolean) ?? [];
   return {
     ...(values as SiteFormValues),
     businessType,
-    logoUrl: assets.find((a) => a.configField === 'logoUrl')?.previewUrl ?? values.logoUrl,
-    heroImageUrl:
-      assets.find((a) => a.configField === 'heroImageUrl')?.previewUrl ?? values.heroImageUrl,
-    galleryImages: values.galleryImages?.filter(Boolean) ?? [],
+    logoUrl: assetLogo ?? values.logoUrl ?? existingConfig?.logoUrl,
+    heroImageUrl: assetHero ?? values.heroImageUrl ?? existingConfig?.heroImageUrl,
+    galleryImages:
+      normalizedGallery.length > 0
+        ? normalizedGallery
+        : (existingConfig?.galleryImages?.filter(Boolean) ?? []),
     social: {
       facebook: values.social?.facebook || undefined,
       instagram: values.social?.instagram || undefined,
@@ -63,13 +79,20 @@ export function SiteForm({
 }: {
   onNotify: (message: string, severity: 'success' | 'error') => void;
 }) {
-  const { config, setConfig, loadSampleData, businessType, assets, addAsset } = useSiteStore();
+  const { config, setConfig, loadSampleData, businessType, assets, addAsset, removeAsset } = useSiteStore();
   const [activeStep, setActiveStep] = useState(0);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const projectType = config?.projectType ?? 'website';
+  const selectedTemplateId =
+    typeof config?.templateMeta?.selectedTemplateId === 'string'
+      ? config.templateMeta.selectedTemplateId
+      : undefined;
+  const layout = useMemo(() => getFormLayoutConfig(projectType), [projectType]);
+  const activeSchema = useMemo(() => getSiteFormSchema(projectType), [projectType]);
 
   const methods = useForm<SiteFormValues>({
-    resolver: zodResolver(siteFormSchema),
+    resolver: zodResolver(activeSchema),
     defaultValues: config ? configToForm(config) : undefined,
     values: config ? configToForm(config) : undefined,
     mode: 'onBlur',
@@ -90,18 +113,23 @@ export function SiteForm({
     const sub = watch((values) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        setConfig(formToConfig(values as SiteFormValues, businessType, assets));
+        setConfig(formToConfig(values as SiteFormValues, businessType, assets, config));
       }, 350);
     });
     return () => {
       sub.unsubscribe();
       clearTimeout(timer);
     };
-  }, [watch, businessType, assets, setConfig]);
+  }, [watch, businessType, assets, setConfig, config]);
+
+  useEffect(() => {
+    if (activeStep <= layout.steps.length - 1) return;
+    setActiveStep(0);
+  }, [activeStep, layout.steps.length]);
 
   const onValid = (data: SiteFormValues) => {
     if (!businessType) return;
-    setConfig(formToConfig(data, businessType, assets));
+    setConfig(formToConfig(data, businessType, assets, config));
     onNotify('Details saved to preview', 'success');
   };
 
@@ -132,7 +160,7 @@ export function SiteForm({
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
           <Typography variant="subtitle1" fontWeight={700} color="primary.main">
-            Step {activeStep + 1} of {STEPS.length}
+            Step {activeStep + 1} of {layout.steps.length}
           </Typography>
           <Button
             size="small"
@@ -151,9 +179,9 @@ export function SiteForm({
           alternativeLabel
           sx={{ mb: 2, display: { xs: 'none', sm: 'flex' } }}
         >
-          {STEPS.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
+          {layout.steps.map((step) => (
+            <Step key={step.id}>
+              <StepLabel>{step.label}</StepLabel>
             </Step>
           ))}
         </Stepper>
@@ -164,91 +192,48 @@ export function SiteForm({
           variant="scrollable"
           sx={{ mb: 2 }}
         >
-          {STEPS.map((label, i) => (
-            <Tab key={label} label={label} value={i} />
+          {layout.steps.map((step, i) => (
+            <Tab key={step.id} label={step.label} value={i} />
           ))}
         </Tabs>
 
-        {activeStep === 0 && (
-          <Stack spacing={2}>
-            <TextField
-              label="Business / shop name *"
-              {...register('businessName')}
-              error={!!errors.businessName}
-              helperText={errors.businessName?.message}
-              fullWidth
-            />
-            <TextField
-              label="Owner name *"
-              {...register('ownerName')}
-              error={!!errors.ownerName}
-              helperText={errors.ownerName?.message}
-              fullWidth
-            />
-            <TextField label="Tagline / slogan" {...register('tagline')} fullWidth />
-            <TextField
-              label="About the business *"
-              {...register('about')}
-              multiline
-              rows={4}
-              error={!!errors.about}
-              helperText={errors.about?.message}
-              fullWidth
-            />
-            <TypeSpecificFields control={control} businessType={businessType} />
-          </Stack>
+        {layout.steps[activeStep]?.id === 'business' && (
+          <BusinessDetailsFields
+            register={register}
+            errors={errors}
+            control={control}
+            businessType={businessType}
+            showTagline={layout.show.tagline}
+            showAbout={layout.show.about}
+            showTypeSpecific={projectType === 'website'}
+          />
         )}
 
-        {activeStep === 1 && (
-          <Stack spacing={2}>
-            <TextField
-              label="Phone *"
-              {...register('phone')}
-              error={!!errors.phone}
-              helperText={errors.phone?.message}
-              fullWidth
-            />
-            <TextField label="WhatsApp number" {...register('whatsapp')} fullWidth />
-            <TextField
-              label="Email"
-              {...register('email')}
-              error={!!errors.email}
-              helperText={errors.email?.message}
-              fullWidth
-            />
-            <TextField
-              label="Street address *"
-              {...register('address')}
-              error={!!errors.address}
-              helperText={errors.address?.message}
-              fullWidth
-            />
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField
-                label="City *"
-                {...register('city')}
-                error={!!errors.city}
-                helperText={errors.city?.message}
-                fullWidth
-              />
-              <TextField label="State" {...register('state')} fullWidth />
-              <TextField label="Pincode" {...register('pincode')} fullWidth />
-            </Stack>
-            <TextField label="Google Maps link" {...register('googleMapsLink')} fullWidth />
-            <TextField
-              label="Map embed URL (iframe src)"
-              {...register('mapEmbedUrl')}
-              fullWidth
-            />
-            <TimingsEditor />
-          </Stack>
+        {layout.steps[activeStep]?.id === 'contact' && (
+          <ContactDetailsFields
+            register={register}
+            errors={errors}
+            showMaps={layout.show.maps}
+            showTimings={layout.show.timings}
+          />
         )}
 
-        {activeStep === 2 && <ServicesEditor />}
-        {activeStep === 3 && (
-          <MediaFields addAsset={addAsset} assets={assets} register={register} control={control} />
+        {layout.steps[activeStep]?.id === 'services' && layout.show.services && <ServicesEditor />}
+        {layout.steps[activeStep]?.id === 'templateMeta' && (
+          <TemplateMetaFields projectType={projectType} selectedTemplateId={selectedTemplateId} />
         )}
-        {activeStep === 4 && (
+        {layout.steps[activeStep]?.id === 'media' && layout.show.media && (
+          <MediaFields
+            addAsset={addAsset}
+            removeAsset={removeAsset}
+            assets={assets}
+            control={control}
+            showLogo={projectType !== 'business-card'}
+            showGallery={projectType !== 'business-card'}
+            projectType={projectType}
+          />
+        )}
+        {layout.steps[activeStep]?.id === 'theme' && (
           <Stack spacing={2}>
             <TextField
               label="Primary color"
@@ -264,9 +249,13 @@ export function SiteForm({
               fullWidth
               InputLabelProps={{ shrink: true }}
             />
-            <TextField label="Facebook URL" {...register('social.facebook')} fullWidth />
-            <TextField label="Instagram URL" {...register('social.instagram')} fullWidth />
-            <TextField label="YouTube URL" {...register('social.youtube')} fullWidth />
+            {layout.show.social && (
+              <>
+                <TextField label="Facebook URL" {...register('social.facebook')} fullWidth />
+                <TextField label="Instagram URL" {...register('social.instagram')} fullWidth />
+                <TextField label="YouTube URL" {...register('social.youtube')} fullWidth />
+              </>
+            )}
             <Controller
               name="showPrabhjotCredit"
               control={control}
@@ -293,7 +282,7 @@ export function SiteForm({
           >
             Back
           </Button>
-          {activeStep < STEPS.length - 1 ? (
+          {activeStep < layout.steps.length - 1 ? (
             <Button 
               variant="contained" 
               onClick={() => setActiveStep((s) => s + 1)}

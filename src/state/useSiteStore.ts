@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
 import { getSampleConfig } from '@/data/sampleData';
+import { getTemplateMetaDefaults } from '@/data/templateMetaDefaults';
+
+const DEFAULT_MINI_SITE_GALLERY = [
+  'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1542744094-3a3172720177?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=600',
+];
 
 export interface AssetFile {
   configField: string;
@@ -45,7 +54,9 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
     const pending = get().pendingBusinessName?.trim();
     set({
       businessType: type,
-      config: pending ? { ...sample, businessName: pending } : sample,
+      config: pending
+        ? { ...sample, businessName: pending, projectType: sample.projectType ?? 'website' }
+        : { ...sample, projectType: sample.projectType ?? 'website' },
       assets: [],
       serverProjectId: null,
       previewKey: Date.now(),
@@ -64,7 +75,26 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   loadSampleData: () => {
     const type = get().businessType;
     if (!type) return;
-    set({ config: getSampleConfig(type), assets: [], previewKey: Date.now() });
+    const current = get().config;
+    const projectType = current?.projectType ?? 'website';
+    const selectedTemplateId =
+      typeof current?.templateMeta?.selectedTemplateId === 'string'
+        ? current.templateMeta.selectedTemplateId
+        : undefined;
+    const sample = getSampleConfig(type);
+    set({
+      config: {
+        ...sample,
+        projectType,
+        templateMeta: {
+          ...getTemplateMetaDefaults(projectType),
+          ...(sample.templateMeta ?? {}),
+          ...(selectedTemplateId ? { selectedTemplateId } : {}),
+        },
+      },
+      assets: [],
+      previewKey: Date.now(),
+    });
   },
 
   setAssets: (assets) => set({ assets }),
@@ -72,6 +102,39 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   addAsset: (asset) =>
     set((s) => ({
       assets: [...s.assets.filter((a) => a.configField !== asset.configField), asset],
+      config: s.config
+        ? (() => {
+            const nextConfig: SiteConfig = { ...s.config };
+            if (asset.configField === 'logoUrl') {
+              nextConfig.logoUrl = asset.previewUrl;
+              return nextConfig;
+            }
+            if (asset.configField === 'heroImageUrl') {
+              nextConfig.heroImageUrl = asset.previewUrl;
+              return nextConfig;
+            }
+            if (asset.configField.startsWith('galleryImages.')) {
+              const parts = asset.configField.split('.');
+              const index = Number(parts[1]);
+              const currentGallery =
+                nextConfig.galleryImages && nextConfig.galleryImages.length > 0
+                  ? [...nextConfig.galleryImages]
+                  : nextConfig.projectType === 'mini-site'
+                    ? [...DEFAULT_MINI_SITE_GALLERY]
+                    : [];
+              if (!Number.isNaN(index) && index >= 0) {
+                if (index < currentGallery.length) {
+                  currentGallery[index] = asset.previewUrl;
+                } else {
+                  currentGallery.push(asset.previewUrl);
+                }
+                nextConfig.galleryImages = currentGallery.filter(Boolean);
+              }
+              return nextConfig;
+            }
+            return nextConfig;
+          })()
+        : s.config,
       previewKey: Date.now(),
     })),
 

@@ -177,21 +177,21 @@ export function AppLayout() {
             >
               <Button
                 component={RouterLink}
-                to="/templates"
+                to="/create-project"
                 sx={{
                   ...textBtnSx,
                   display: { xs: 'inline-flex', lg: 'none' },
                   fontSize: '0.85rem',
                 }}
               >
-                Templates
+                Create Project
               </Button>
               <IconButton onClick={toggleMode} color="inherit" sx={iconHoverSx} aria-label="Toggle theme">
                 {isDark ? <LightMode /> : <DarkMode />}
               </IconButton>
               {user && (
-                <Button component={RouterLink} to="/dashboard/my-websites" sx={textBtnSx}>
-                  My Websites
+                <Button component={RouterLink} to="/dashboard/my-projects" sx={textBtnSx}>
+                  My Projects
                 </Button>
               )}
               {user ? (

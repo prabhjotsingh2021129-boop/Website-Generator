@@ -57,20 +57,20 @@ export function HowItWorksSection() {
   const steps = [
     {
       step: '01',
-      title: 'Select a Template',
-      desc: 'Browse our curated collection of high-converting, industry-specific templates tailored for local businesses.',
+      title: 'Choose Project Type',
+      desc: 'Start by selecting what you want to build: Business Card, Mini Site, or Full Website.',
       color: '#4f46e5'
     },
     {
       step: '02',
       title: 'Customize Details',
-      desc: 'Fill in the business information and watch the template instantly adapt to your brand colors.',
+      desc: 'Fill business details once and adapt your selected template with branding, contact info, and media.',
       color: '#ec4899'
     },
     {
       step: '03',
-      title: 'Download & Deploy',
-      desc: 'Get the full React source code ZIP instantly. Ready to host on Vercel, Netlify, or any server.',
+      title: 'Preview, Publish, Deploy',
+      desc: 'Preview instantly, share quickly, and export production-ready source for deployment anytime.',
       color: '#10b981'
     }
   ];
@@ -83,7 +83,7 @@ export function HowItWorksSection() {
             How it works
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
-            The absolute fastest way to go from idea to production-ready website.
+            The fastest path from business details to complete digital presence.
           </Typography>
         </Box>
 

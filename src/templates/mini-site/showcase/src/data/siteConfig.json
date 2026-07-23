@@ -1,0 +1,22 @@
+{
+  "businessType": "beauty_salon",
+  "businessName": "Glow Studio Beauty Salon",
+  "ownerName": "Neha Arora",
+  "tagline": "Premium beauty and wellness experiences",
+  "phone": "+91 99999 99999",
+  "whatsapp": "+91 99999 99999",
+  "email": "hello@glowstudio.in",
+  "address": "SCO 21, Model Town Extension, Ludhiana",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Glow Studio offers bridal, skincare, and complete beauty packages delivered by experienced artists.",
+  "services": [
+    { "title": "Bridal Makeup", "description": "Premium bridal packages", "price": "₹15000+" },
+    { "title": "Hair Styling", "description": "Modern cuts and occasion styling", "price": "₹899+" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  },
+  "showPrabhjotCredit": true
+}

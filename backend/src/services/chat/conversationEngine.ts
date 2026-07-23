@@ -1,8 +1,15 @@
 import {
   businessTypePrompt,
   resolveBusinessType,
+  resolveProjectType,
+  projectTypePrompt,
+  type ChatProjectTypeId,
   type WhatsappBusinessTypeId,
 } from '../../data/businessTypes.js';
+import {
+  resolveTemplateForProjectType,
+  templatePromptForProjectType,
+} from '../../data/projectTemplateChoices.js';
 import {
   buildConfigFromAnswers,
   type WhatsappAnswers,
@@ -11,6 +18,8 @@ import { buildPreviewUrl, createPreviewToken } from './previewUtils.js';
 
 export type ConversationStep =
   | 'business_type'
+  | 'project_type'
+  | 'template_choice'
   | 'business_name'
   | 'owner_name'
   | 'phone'
@@ -47,7 +56,7 @@ function bold(text: string, useMarkdown: boolean): string {
 export function welcomeMessage(useMarkdown: boolean): string {
   const restart = bold('restart', useMarkdown);
   return (
-    `Welcome to SiteGen Pro! I will help you build a website preview in a few quick questions.\n\n` +
+    `Welcome to SiteGen Pro! I will help you build your business presence in a few quick questions.\n\n` +
     `Reply ${restart} anytime to start over.`
   );
 }
@@ -64,8 +73,8 @@ export function processConversationMessage(
   const lower = text.toLowerCase();
   if (lower === 'restart' || lower === 'start') {
     return {
-      reply: `${welcomeMessage(useMarkdown)}\n\n${businessTypePrompt()}`,
-      nextStep: 'business_type',
+      reply: `${welcomeMessage(useMarkdown)}\n\n${projectTypePrompt()}`,
+      nextStep: 'project_type',
       answers: {},
       configData: null,
       previewToken: null,
@@ -74,10 +83,17 @@ export function processConversationMessage(
   }
 
   if (!ctx.hasWelcomed) {
-    const typeOnFirst = ctx.step === 'business_type' ? resolveBusinessType(text) : null;
+    const typeOnFirst =
+      ctx.step === 'project_type'
+        ? resolveProjectType(text)
+        : ctx.step === 'business_type'
+          ? resolveBusinessType(text)
+          : null;
     if (!typeOnFirst) {
       return {
-        reply: `${welcomeMessage(useMarkdown)}\n\n${businessTypePrompt()}`,
+        reply: `${welcomeMessage(useMarkdown)}\n\n${
+          ctx.step === 'project_type' ? projectTypePrompt() : businessTypePrompt()
+        }`,
         nextStep: ctx.step,
         answers,
         setHasWelcomed: true,
@@ -88,13 +104,46 @@ export function processConversationMessage(
   }
 
   switch (ctx.step) {
+    case 'project_type':
     case 'business_type': {
-      const type = resolveBusinessType(text);
+      const type = ctx.step === 'project_type' ? resolveProjectType(text) : resolveBusinessType(text);
       if (!type) {
-        reply = `I didn't recognize that type.\n\n${businessTypePrompt()}`;
+        reply = `I didn't recognize that type.\n\n${
+          ctx.step === 'project_type' ? projectTypePrompt() : businessTypePrompt()
+        }`;
         break;
       }
-      answers.businessType = type;
+      answers.projectType = type;
+      if (ctx.step === 'business_type') {
+        (answers as Record<string, unknown>).businessType = type;
+        nextStep = 'business_name';
+        reply = `Great! What is your ${bold('business name', useMarkdown)}?`;
+        break;
+      }
+
+      if (type === 'website') {
+        nextStep = 'business_type';
+        reply = `Great! ${businessTypePrompt()}`;
+        break;
+      }
+
+      nextStep = 'template_choice';
+      reply = `Great! ${templatePromptForProjectType(type as ChatProjectTypeId)}`;
+      break;
+    }
+    case 'template_choice': {
+      const projectType = answers.projectType;
+      if (projectType !== 'business-card' && projectType !== 'mini-site') {
+        nextStep = 'project_type';
+        reply = `Please choose a valid project type first.\n\n${projectTypePrompt()}`;
+        break;
+      }
+      const templateId = resolveTemplateForProjectType(projectType, text);
+      if (!templateId) {
+        reply = `I didn't recognize that template.\n\n${templatePromptForProjectType(projectType)}`;
+        break;
+      }
+      answers.templateId = templateId;
       nextStep = 'business_name';
       reply = `Great! What is your ${bold('business name', useMarkdown)}?`;
       break;
@@ -146,18 +195,20 @@ export function processConversationMessage(
       }
       answers.address = text;
       const configData = buildConfigFromAnswers(answers);
-      if (!configData || !answers.businessType) {
+      const configBusinessType = String((configData as { businessType?: string })?.businessType ?? '');
+      const activeType = answers.projectType ?? (answers as Record<string, string | undefined>).businessType;
+      if (!configData || !activeType || !configBusinessType) {
         return {
           reply: `Something went wrong. Reply ${bold('restart', useMarkdown)} to try again.`,
-          nextStep: 'business_type',
+          nextStep: 'project_type',
           answers: {},
         };
       }
       const token = createPreviewToken();
-      const previewUrl = buildPreviewUrl(answers.businessType, token);
+      const previewUrl = buildPreviewUrl(configBusinessType, token, activeType, answers.templateId);
       reply =
         `Your website preview is ready!\n\n` +
-        `${answers.businessName} (${answers.businessType})\n` +
+        `${answers.businessName} (${activeType})\n` +
         `${previewUrl}\n\n` +
         `Open the link to view your site. Reply ${bold('restart', useMarkdown)} to build another.`;
       return {
@@ -172,8 +223,8 @@ export function processConversationMessage(
     case 'done': {
       reply =
         `You already have a preview. Reply ${bold('restart', useMarkdown)} to create a new website.\n\n` +
-        (ctx.previewToken && answers.businessType
-          ? buildPreviewUrl(answers.businessType as WhatsappBusinessTypeId, ctx.previewToken)
+        (ctx.previewToken && answers.projectType
+          ? buildPreviewUrl('salon', ctx.previewToken, answers.projectType as WhatsappBusinessTypeId)
           : '');
       break;
     }

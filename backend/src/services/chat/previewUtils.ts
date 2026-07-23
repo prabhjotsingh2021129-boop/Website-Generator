@@ -5,7 +5,14 @@ export function createPreviewToken(): string {
   return crypto.randomBytes(16).toString('hex');
 }
 
-export function buildPreviewUrl(businessType: string, token: string): string {
+export function buildPreviewUrl(
+  businessType: string,
+  token: string,
+  projectType?: string,
+  templateId?: string,
+): string {
   const base = env.primaryFrontendUrl.replace(/\/$/, '');
-  return `${base}/preview/${businessType}?t=${token}`;
+  const projectTypeQuery = projectType ? `&projectType=${encodeURIComponent(projectType)}` : '';
+  const templateQuery = templateId ? `&templateId=${encodeURIComponent(templateId)}` : '';
+  return `${base}/preview/${businessType}?t=${token}${projectTypeQuery}${templateQuery}`;
 }

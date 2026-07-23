@@ -62,7 +62,7 @@ export function DownloadPanel({
 
   let fileTree: string[] = [];
   try {
-    fileTree = getZipFileTree(config.businessType);
+    fileTree = getZipFileTree(config);
   } catch (e) {
     const err = getFriendlyError(e, 'download');
     return <InlineErrorBox error={err} onRetry={() => window.location.reload()} />;

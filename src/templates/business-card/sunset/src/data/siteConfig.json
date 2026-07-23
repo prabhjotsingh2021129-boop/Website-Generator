@@ -1,0 +1,17 @@
+{
+  "businessType": "salon",
+  "businessName": "Sunset Horizon Media",
+  "ownerName": "Maya Lin",
+  "tagline": "Chief Creative Strategist",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "maya@sunsetmedia.co",
+  "address": "99 Studio Lane, Creative Hub",
+  "city": "Ludhiana",
+  "about": "Crafting vibrant brand identities, high-converting digital visiting cards, social content strategy, and interactive profile applications.",
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

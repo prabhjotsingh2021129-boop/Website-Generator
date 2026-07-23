@@ -1,0 +1,22 @@
+{
+  "businessType": "salon",
+  "businessName": "Urban Bloom Studio",
+  "ownerName": "Aman Singh",
+  "tagline": "Modern salon services for your daily style",
+  "phone": "+91 98765 43210",
+  "whatsapp": "+91 98765 43210",
+  "email": "contact@urbanbloom.in",
+  "address": "123 Main Market Road",
+  "city": "Ludhiana",
+  "timings": [{ "day": "Mon-Sat", "open": "10:00 AM", "close": "8:00 PM" }],
+  "about": "Urban Bloom Studio delivers premium grooming, skincare, and styling in a comfortable modern environment.",
+  "services": [
+    { "title": "Haircut & Styling", "description": "Professional styling for daily and occasion looks", "price": "₹499" },
+    { "title": "Hair Spa", "description": "Rejuvenating treatment for healthy hair", "price": "₹799" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com"
+  },
+  "showPrabhjotCredit": true
+}

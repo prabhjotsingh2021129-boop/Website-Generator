@@ -1,0 +1,23 @@
+{
+  "businessType": "salon",
+  "businessName": "Apex Corporate Solutions",
+  "ownerName": "Marcus Vance",
+  "tagline": "Enterprise Strategy & Digital Growth",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "contact@apexcorporate.com",
+  "address": "100 Financial Center, Tower B",
+  "city": "Ludhiana",
+  "about": "Providing enterprise-level digital transformation, strategic consulting, digital business cards, and scalable tech infrastructure for modern businesses.",
+  "services": [
+    { "title": "Corporate Digital Cards", "description": "NFC & QR digital contact solutions for high-performing teams.", "price": "₹1999" },
+    { "title": "Enterprise Websites", "description": "High-converting web applications engineered for speed and security.", "price": "₹14999" },
+    { "title": "Digital Growth Marketing", "description": "Omnichannel lead funnels, SEO, and performance advertising.", "price": "₹9999" },
+    { "title": "Custom API Integrations", "description": "Seamless CRM, WhatsApp API, and payment gateway automation.", "price": "₹4999" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

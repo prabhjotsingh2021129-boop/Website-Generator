@@ -1,0 +1,23 @@
+{
+  "businessType": "salon",
+  "businessName": "Crown & Co Luxury Boutique",
+  "ownerName": "Julian Sterling",
+  "tagline": "Exclusive Luxury Atelier & Private Styling",
+  "phone": "+91 98155 44551",
+  "whatsapp": "+91 98155 44551",
+  "email": "concierge@crownandco.com",
+  "address": "15 Royal Boulevard, Executive Wing",
+  "city": "Ludhiana",
+  "about": "Curating high-end personal styling, VIP bespoke care, private digital profile solutions, and luxury brand management.",
+  "services": [
+    { "title": "Bespoke Personal Styling", "description": "Private wardrobe, grooming, and luxury brand image curation.", "price": "₹9999" },
+    { "title": "Gold NFC Digital Card", "description": "24k gold-finish metallic NFC contact card with smart digital profile.", "price": "₹2999" },
+    { "title": "VIP Digital Atelier Site", "description": "Exclusive mini site designed with dark gold luxury aesthetics.", "price": "₹4999" },
+    { "title": "Private Event Concierge", "description": "High-end corporate & luxury lifestyle concierge services.", "price": "₹14999" }
+  ],
+  "social": {
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "youtube": "https://youtube.com"
+  }
+}

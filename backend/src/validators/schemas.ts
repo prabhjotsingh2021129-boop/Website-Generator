@@ -4,19 +4,31 @@ export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 
 export const createProjectSchema = z.object({
   title: z.string().optional(),
-  businessName: z.string().min(2),
-  businessType: z.string().min(2),
-  configData: z.record(z.unknown()),
+  type: z.enum(['business-card', 'mini-site', 'website']).optional(),
+  slug: z.string().min(2).optional(),
+  template: z.string().min(2).optional(),
+  projectName: z.string().min(2).optional(),
+  data: z.record(z.unknown()).optional(),
+  businessName: z.string().min(2).optional(),
+  businessType: z.string().min(2).optional(),
+  configData: z.record(z.unknown()).optional(),
   latestPreviewMeta: z.record(z.unknown()).optional(),
 });
 
 export const updateProjectSchema = z.object({
   title: z.string().optional(),
+  type: z.enum(['business-card', 'mini-site', 'website']).optional(),
+  slug: z.string().min(2).optional(),
+  template: z.string().min(2).optional(),
+  projectName: z.string().min(2).optional(),
+  data: z.record(z.unknown()).optional(),
   businessName: z.string().min(2).optional(),
   businessType: z.string().min(2).optional(),
   configData: z.record(z.unknown()).optional(),
   latestPreviewMeta: z.record(z.unknown()).optional(),
   status: z.enum(['draft', 'ready']).optional(),
+  published: z.boolean().optional(),
+  paymentStatus: z.enum(['pending', 'paid', 'failed', 'refunded']).optional(),
 });
 
 export const paginationSchema = z.object({

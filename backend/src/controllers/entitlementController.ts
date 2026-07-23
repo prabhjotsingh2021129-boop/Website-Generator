@@ -54,11 +54,12 @@ export async function generateZip(req: Request, res: Response) {
   if (!access.allowed) throw new HttpError(402, 'Entitlement expired or missing');
 
   const version = project.currentVersion;
+  const projectData = project.data ?? project.configData;
   const savedVersion = await upsertLatestZipVersion({
     projectId: String(project._id),
     userId: String(user._id),
     version,
-    configData: project.configData,
+    configData: projectData,
   });
 
   res.json({
@@ -109,7 +110,11 @@ export async function myWebsites(req: Request, res: Response) {
 
       return {
         id: project._id,
-        title: project.title || project.businessName,
+        title: project.title || project.projectName || project.businessName,
+        projectName: project.projectName || project.businessName,
+        projectType: project.type || 'website',
+        template: project.template || project.businessType,
+        slug: project.slug,
         businessName: project.businessName,
         businessType: project.businessType,
         updatedAt: project.updatedAt,
@@ -125,5 +130,26 @@ export async function myWebsites(req: Request, res: Response) {
   );
 
   res.json({ items });
+}
+
+export async function myProjects(req: Request, res: Response) {
+  return myWebsites(req, res);
+}
+
+export async function publishProject(req: Request, res: Response) {
+  const user = await getCurrentUser(req);
+  const projectId = String(req.params.id);
+  const project = await requireOwnedProject(projectId, String(user._id));
+  project.published = true;
+  project.status = 'ready';
+  await project.save();
+  res.json({ ok: true, published: true, projectId, route: `/project/${project.slug ?? project._id}` });
+}
+
+export async function renewProject(req: Request, res: Response) {
+  const user = await getCurrentUser(req);
+  const projectId = String(req.params.id);
+  await requireOwnedProject(projectId, String(user._id));
+  res.json({ ok: true, projectId, action: 'renew', message: 'Create a checkout order to renew this project.' });
 }
 
