@@ -7,14 +7,14 @@ export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 type ProjectDocLike = Record<string, unknown> & {
   type?: ProjectType;
-  projectName?: string;
-  businessName?: string;
-  title?: string;
-  template?: string;
-  businessType?: string;
+  projectName?: string | null;
+  businessName?: string | null;
+  title?: string | null;
+  template?: string | null;
+  businessType?: string | null;
   data?: unknown;
   configData?: unknown;
-  slug?: string;
+  slug?: string | null;
 };
 
 export function toSlug(input: string): string {
