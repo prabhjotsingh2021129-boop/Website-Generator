@@ -38,11 +38,25 @@ export const paginationSchema = z.object({
 
 export const createOrderSchema = z.object({
   projectId: objectIdSchema,
+  durationYears: z.union([z.literal(1), z.literal(2), z.literal(5)]).default(1),
 });
 
 export const verifyClientPaymentSchema = z.object({
   razorpayOrderId: z.string().min(1),
   razorpayPaymentId: z.string().min(1),
   razorpaySignature: z.string().min(1),
+});
+
+export const submitContactSchema = z.object({
+  name: z.string().min(2).max(100),
+  email: z.string().email(),
+  phone: z
+    .string()
+    .min(7)
+    .max(20)
+    .regex(/^[+\d\s\-()]+$/, 'Invalid phone number format'),
+  businessType: z.string().min(2).max(100),
+  subject: z.string().min(2).max(160),
+  message: z.string().min(5).max(4000),
 });
 

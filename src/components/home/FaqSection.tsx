@@ -6,23 +6,23 @@ import RemoveIcon from '@mui/icons-material/Remove';
 const FAQS = [
   {
     question: 'Do I need to know how to code?',
-    answer: 'Not at all! SiteGen Pro is designed for absolute beginners and marketing agencies alike. Just fill out a simple form, and our engine generates a complete, production-ready React website for you instantly.'
+    answer: 'Not at all! SiteGen Pro is designed for absolute beginners and marketing agencies alike. Just fill out a simple form, choose your template, and our engine generates a live, publication-ready website instantly.'
   },
   {
-    question: 'Can I connect my own domain?',
-    answer: 'Yes! When you download the source code, you get a fully functional React application. You can deploy it to platforms like Vercel, Netlify, or your own hosting in one click and attach any custom domain.'
+    question: 'How does live publishing work?',
+    answer: 'Once you customize your business profile, select your plan duration (1 Year, 2 Years, or 5 Years) and complete checkout via Razorpay. Your project immediately goes live on a custom link (e.g., sitegenpro.com/site/your-business-slug).'
   },
   {
     question: 'Is the generated website mobile-friendly?',
     answer: 'Absolutely. Every single template is built with a mobile-first approach using Material UI. Your website will look stunning and function perfectly on smartphones, tablets, and desktop computers.'
   },
   {
-    question: 'What do I get when I download the source code?',
-    answer: 'You receive a complete, uncompiled React (Vite) project. It includes all the components, routing, theme configurations, and optimized assets. You have 100% ownership and can edit the code however you like.'
+    question: 'What plan durations are available and how does billing work?',
+    answer: 'You can choose between 1 Year, 2 Years, or 5 Years of live access for your digital business card, mini site, or full website. Payments are one-time per project via Razorpay with zero recurring monthly subscription traps.'
   },
   {
-    question: 'Can I change the colors and branding?',
-    answer: 'Yes! During the builder step, you can select your custom primary and secondary brand colors. The entire website template will intelligently adapt to your color scheme, including buttons, backgrounds, and text highlights.'
+    question: 'Can I edit my business site after publishing?',
+    answer: 'Yes! You can update your business info, phone number, services list, gallery images, or UPI payment QR anytime from your My Projects dashboard. Re-publishing updates your live site instantly.'
   }
 ];
 

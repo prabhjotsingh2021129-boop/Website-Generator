@@ -1,6 +1,7 @@
 import { ProjectModel } from '../models/Project.js';
 import { ProjectVersionModel } from '../models/ProjectVersion.js';
 import { HttpError } from '../utils/httpError.js';
+import { env } from '../config/env.js';
 
 export const PROJECT_TYPES = ['business-card', 'mini-site', 'website'] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
@@ -15,6 +16,9 @@ type ProjectDocLike = Record<string, unknown> & {
   data?: unknown;
   configData?: unknown;
   slug?: string | null;
+  _id?: string;
+  published?: boolean;
+  paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
 };
 
 export function toSlug(input: string): string {
@@ -24,6 +28,22 @@ export function toSlug(input: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 64);
+}
+
+export async function createUniqueProjectSlug(baseInput: string, excludeProjectId?: string): Promise<string> {
+  const base = toSlug(baseInput) || 'project';
+  let candidate = base;
+  let attempt = 1;
+
+  while (true) {
+    const existing = await ProjectModel.findOne({
+      slug: candidate,
+      ...(excludeProjectId ? { _id: { $ne: excludeProjectId } } : {}),
+    }).select('_id');
+    if (!existing) return candidate;
+    attempt += 1;
+    candidate = `${base}-${attempt}`.slice(0, 64);
+  }
 }
 
 export function normalizeProjectDoc(project: ProjectDocLike) {
@@ -44,7 +64,16 @@ export function normalizeProjectDoc(project: ProjectDocLike) {
     businessName: project.businessName ?? projectName,
     businessType: project.businessType ?? template,
     configData: project.configData ?? data,
+    liveUrl:
+      project.published && project.paymentStatus === 'paid'
+        ? buildPublicProjectUrl(String(project.slug ?? project._id ?? slug))
+        : null,
   };
+}
+
+export function buildPublicProjectUrl(slugOrId: string): string {
+  const base = env.primaryFrontendUrl.replace(/\/+$/, '');
+  return `${base}/site/${slugOrId}`;
 }
 
 export async function requireOwnedProject(projectId: string, userId: string) {

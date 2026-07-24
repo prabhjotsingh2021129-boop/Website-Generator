@@ -5,6 +5,7 @@ import { validateBody, validateQuery } from '../middleware/validate.js';
 import {
   createProject,
   deleteProject,
+  getPublicProjectBySlug,
   getProject,
   listProjects,
   updateProject,
@@ -17,6 +18,7 @@ import {
 
 export const projectRoutes = Router();
 
+projectRoutes.get('/public/projects/:slug', asyncHandler(getPublicProjectBySlug));
 projectRoutes.post('/projects', requireAuth, validateBody(createProjectSchema), asyncHandler(createProject));
 projectRoutes.put('/projects/:id', requireAuth, validateBody(updateProjectSchema), asyncHandler(updateProject));
 projectRoutes.get('/projects/:id', requireAuth, asyncHandler(getProject));

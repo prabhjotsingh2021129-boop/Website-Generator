@@ -1,10 +1,13 @@
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
+import LanguageIcon from '@mui/icons-material/Language';
+import LayersIcon from '@mui/icons-material/Layers';
 import PaletteIcon from '@mui/icons-material/Palette';
 import SmartphoneIcon from '@mui/icons-material/Smartphone';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
-import { Box, Container, Typography, useTheme } from '@mui/material';
-import { useParams } from 'react-router-dom';
+import { Box, Container, Typography, useTheme, Tab, Tabs } from '@mui/material';
+import { useNavigate, useParams } from 'react-router-dom';
 import { BusinessTypeGrid } from '@/components/business/BusinessTypeGrid';
 import { ProjectTemplateGrid } from '@/components/templates/ProjectTemplateGrid';
 import type { ProjectType } from '@/types/project';
@@ -19,6 +22,7 @@ const METRICS = [
 export function TemplatesPage() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const navigate = useNavigate();
   const { projectType } = useParams<{ projectType?: string }>();
   const resolvedProjectType: ProjectType = (
     projectType === 'business-card' || projectType === 'mini-site' || projectType === 'website'
@@ -40,6 +44,10 @@ export function TemplatesPage() {
         ? 'Pick a single-page mini website style with digital solutions grid, bank payment QR, and lead forms.'
         : 'Choose a business category below to start building your multi-page full website.';
 
+  const handleTabChange = (_: React.SyntheticEvent, newValue: string) => {
+    navigate(`/templates/${newValue}`);
+  };
+
   return (
     <Box
       sx={{
@@ -55,7 +63,7 @@ export function TemplatesPage() {
         color: '#ffffff',
       }}
     >
-      <Container maxWidth="lg" sx={{ textAlign: 'center', mb: { xs: 5, md: 7 }, position: 'relative', zIndex: 1 }}>
+      <Container maxWidth="lg" sx={{ textAlign: 'center', mb: { xs: 5, md: 6 }, position: 'relative', zIndex: 1 }}>
         {/* Top Glowing Badge */}
         <Box
           sx={{
@@ -112,6 +120,80 @@ export function TemplatesPage() {
           {subtitle}
         </Typography>
 
+        {/* Project Type Selector Tabs */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4, mb: 1 }}>
+          <Tabs
+            value={resolvedProjectType}
+            onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{
+              bgcolor: 'rgba(255, 255, 255, 0.05)',
+              p: 0.75,
+              borderRadius: '16px',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              '& .MuiTabs-indicator': {
+                bgcolor: '#4f46e5',
+                height: '100%',
+                borderRadius: '12px',
+                zIndex: 0,
+              },
+            }}
+          >
+            <Tab
+              icon={<CreditCardIcon sx={{ fontSize: 18 }} />}
+              iconPosition="start"
+              label="Digital Business Cards"
+              value="business-card"
+              sx={{
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                textTransform: 'none',
+                zIndex: 1,
+                px: 2.5,
+                py: 1,
+                minHeight: 44,
+                borderRadius: '12px',
+                color: resolvedProjectType === 'business-card' ? '#ffffff !important' : '#94a3b8',
+              }}
+            />
+            <Tab
+              icon={<LanguageIcon sx={{ fontSize: 18 }} />}
+              iconPosition="start"
+              label="Mini Websites"
+              value="mini-site"
+              sx={{
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                textTransform: 'none',
+                zIndex: 1,
+                px: 2.5,
+                py: 1,
+                minHeight: 44,
+                borderRadius: '12px',
+                color: resolvedProjectType === 'mini-site' ? '#ffffff !important' : '#94a3b8',
+              }}
+            />
+            <Tab
+              icon={<LayersIcon sx={{ fontSize: 18 }} />}
+              iconPosition="start"
+              label="Full Websites"
+              value="website"
+              sx={{
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                textTransform: 'none',
+                zIndex: 1,
+                px: 2.5,
+                py: 1,
+                minHeight: 44,
+                borderRadius: '12px',
+                color: resolvedProjectType === 'website' ? '#ffffff !important' : '#94a3b8',
+              }}
+            />
+          </Tabs>
+        </Box>
+
         {/* Quick Metrics Bar */}
         <Box
           sx={{
@@ -119,8 +201,8 @@ export function TemplatesPage() {
             flexWrap: 'wrap',
             justifyContent: 'center',
             gap: { xs: 1.5, sm: 2.5 },
-            mt: 3.5,
-            pt: 3,
+            mt: 3,
+            pt: 2.5,
             borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >

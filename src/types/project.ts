@@ -11,6 +11,7 @@ export interface ProjectRecord {
   slug?: string;
   status: ProjectStatus;
   published?: boolean;
+  liveUrl?: string | null;
   paymentStatus?: PaymentStatus;
   data: Record<string, unknown>;
   configData: Record<string, unknown>;

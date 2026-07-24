@@ -3,7 +3,11 @@ import dayjs from 'dayjs';
 import { DownloadLogModel } from '../models/DownloadLog.js';
 import { ProjectModel } from '../models/Project.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
-import { requireOwnedProject, latestProjectVersion } from '../services/projectService.js';
+import {
+  buildPublicProjectUrl,
+  latestProjectVersion,
+  requireOwnedProject,
+} from '../services/projectService.js';
 import {
   getLatestEntitlement,
   requireActiveEntitlement,
@@ -113,11 +117,18 @@ export async function myWebsites(req: Request, res: Response) {
         title: project.title || project.projectName || project.businessName,
         projectName: project.projectName || project.businessName,
         projectType: project.type || 'website',
+        status: project.status || 'draft',
+        paymentStatus: project.paymentStatus || 'pending',
         template: project.template || project.businessType,
         slug: project.slug,
         businessName: project.businessName,
         businessType: project.businessType,
         updatedAt: project.updatedAt,
+        published: project.published,
+        liveUrl:
+          project.published && project.paymentStatus === 'paid'
+            ? buildPublicProjectUrl(project.slug || String(project._id))
+            : null,
         entitlement: entitlement
           ? {
               status: entitlement.status,
@@ -140,10 +151,19 @@ export async function publishProject(req: Request, res: Response) {
   const user = await getCurrentUser(req);
   const projectId = String(req.params.id);
   const project = await requireOwnedProject(projectId, String(user._id));
+  if (project.paymentStatus !== 'paid') {
+    throw new HttpError(402, 'Payment required before publishing');
+  }
   project.published = true;
   project.status = 'ready';
   await project.save();
-  res.json({ ok: true, published: true, projectId, route: `/project/${project.slug ?? project._id}` });
+  res.json({
+    ok: true,
+    published: true,
+    projectId,
+    route: `/site/${project.slug ?? project._id}`,
+    liveUrl: buildPublicProjectUrl(project.slug || String(project._id)),
+  });
 }
 
 export async function renewProject(req: Request, res: Response) {

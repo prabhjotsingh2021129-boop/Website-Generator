@@ -38,6 +38,10 @@ const envSchema = z.object({
   /** Telegram Bot API (optional — free, no per-message cost) */
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
+  TELEGRAM_ADMIN_CHAT_ID: z.string().optional(),
+  CONTACT_TO_EMAIL: z.string().email().optional(),
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PHONE: z.string().optional(),
 });
 
 const fallbackEnv = {
@@ -63,6 +67,10 @@ const fallbackEnv = {
   WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET,
   TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
   TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
+  TELEGRAM_ADMIN_CHAT_ID: process.env.TELEGRAM_ADMIN_CHAT_ID,
+  CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL,
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+  ADMIN_PHONE: process.env.ADMIN_PHONE,
 };
 
 const parsed = envSchema.parse(fallbackEnv);

@@ -47,7 +47,9 @@ export const generateZipLimiter = rateLimit({
 
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  // Builder/edit flows can trigger many API calls in a short window.
+  // Keep protection, but avoid blocking normal authenticated usage.
+  max: process.env.NODE_ENV === 'development' ? 2000 : 600,
   message: { error: 'Too many requests. Please slow down.' },
   standardHeaders: true,
   legacyHeaders: false,
