@@ -60,7 +60,7 @@ export function AppFooter() {
             </Typography>
             <Button 
               component={RouterLink}
-              to="/"
+              to="/create-project"
               variant="contained" 
               size="large"
               sx={{ 
@@ -96,27 +96,27 @@ export function AppFooter() {
               <Grid item xs={6} sm={3}>
                 <Stack spacing={2.5}>
                   <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Product</Typography>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Features</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Templates</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Pricing</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Showcase</Link>
+                  <Link component={RouterLink} to="/features" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Features</Link>
+                  <Link component={RouterLink} to="/create-project" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Create Project</Link>
+                  <Link component={RouterLink} to="/pricing" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Pricing</Link>
+                  <Link component={RouterLink} to="/showcase" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Showcase</Link>
                 </Stack>
               </Grid>
               <Grid item xs={6} sm={3}>
                 <Stack spacing={2.5}>
                   <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Company</Typography>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>About Us</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Contact</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Privacy Policy</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Terms of Service</Link>
+                  <Link component={RouterLink} to="/about" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>About Us</Link>
+                  <Link component={RouterLink} to="/contact" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Contact</Link>
+                  <Link component={RouterLink} to="/privacy" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Privacy Policy</Link>
+                  <Link component={RouterLink} to="/terms" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Terms of Service</Link>
                 </Stack>
               </Grid>
               <Grid item xs={12} sm={3}>
                 <Stack spacing={2.5}>
                   <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Resources</Typography>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Help Center</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Documentation</Link>
-                  <Link href="#" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>API Status</Link>
+                  <Link component={RouterLink} to="/help" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Help Center</Link>
+                  <Link component={RouterLink} to="/docs" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Documentation</Link>
+                  <Link component={RouterLink} to="/api-status" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>API Status</Link>
                 </Stack>
               </Grid>
             </Grid>

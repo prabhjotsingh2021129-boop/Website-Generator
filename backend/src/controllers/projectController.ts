@@ -1,15 +1,18 @@
 import type { Request, Response } from 'express';
 import { ProjectModel } from '../models/Project.js';
 import { ProjectVersionModel } from '../models/ProjectVersion.js';
+import { EntitlementModel } from '../models/Entitlement.js';
 import { paginationSchema } from '../validators/schemas.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
 import { HttpError } from '../utils/httpError.js';
 import {
+  createUniqueProjectSlug,
   normalizeProjectDoc,
   requireOwnedProject,
   saveProjectVersion,
   toSlug,
 } from '../services/projectService.js';
+import { getEntitlementStatus } from '../services/entitlement/entitlementService.js';
 
 async function getCurrentUserId(req: Request) {
   if (!req.auth) throw new HttpError(401, 'Unauthorized');
@@ -39,10 +42,12 @@ export async function createProject(req: Request, res: Response) {
     throw new HttpError(400, 'projectName/template/data (or businessName/businessType/configData) required');
   }
 
+  const slug = await createUniqueProjectSlug(payload.slug ?? toSlug(projectName));
+
   const project = await ProjectModel.create({
     userId,
     type: payload.type ?? 'website',
-    slug: payload.slug ?? toSlug(projectName),
+    slug,
     template,
     projectName,
     data,
@@ -80,7 +85,9 @@ export async function updateProject(req: Request, res: Response) {
   };
 
   if (payload.type !== undefined) project.type = payload.type;
-  if (payload.slug !== undefined) project.slug = payload.slug;
+  if (payload.slug !== undefined) {
+    project.slug = await createUniqueProjectSlug(payload.slug, String(project._id));
+  }
   if (payload.template !== undefined) project.template = payload.template;
   if (payload.projectName !== undefined) project.projectName = payload.projectName;
   if (payload.data !== undefined) project.data = payload.data;
@@ -145,5 +152,31 @@ export async function deleteProject(req: Request, res: Response) {
   await ProjectModel.deleteOne({ _id: projectId });
   await ProjectVersionModel.deleteMany({ projectId });
   res.status(204).send();
+}
+
+export async function getPublicProjectBySlug(req: Request, res: Response) {
+  const slug = String(req.params.slug);
+  const project = await ProjectModel.findOne({
+    slug,
+    published: true,
+    paymentStatus: 'paid',
+  });
+  if (!project) throw new HttpError(404, 'Published project not found');
+  const entitlement = await EntitlementModel.findOne({ projectId: project._id }).sort({ validUntil: -1 });
+  if (!entitlement) {
+    throw new HttpError(402, 'Project entitlement missing or expired');
+  }
+  const entitlementStatus = getEntitlementStatus(entitlement.validUntil, entitlement.status);
+  if (entitlementStatus !== entitlement.status) {
+    entitlement.status = entitlementStatus as 'active' | 'expired' | 'revoked';
+    await entitlement.save();
+  }
+  if (entitlementStatus !== 'active') {
+    throw new HttpError(402, 'Project entitlement expired');
+  }
+  res.json({
+    project: normalizeProjectDoc(project.toObject()),
+    configData: project.data ?? project.configData,
+  });
 }
 

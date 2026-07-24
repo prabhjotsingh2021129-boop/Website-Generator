@@ -5,6 +5,8 @@ import { paymentRoutes } from './paymentRoutes.js';
 import { entitlementRoutes } from './entitlementRoutes.js';
 import { whatsappRoutes } from './whatsappRoutes.js';
 import { telegramRoutes } from './telegramRoutes.js';
+import { adminRoutes } from './adminRoutes.js';
+import { contactRoutes } from './contactRoutes.js';
 
 export const apiRouter = Router();
 
@@ -14,4 +16,6 @@ apiRouter.use(paymentRoutes);
 apiRouter.use(entitlementRoutes);
 apiRouter.use(whatsappRoutes);
 apiRouter.use(telegramRoutes);
+apiRouter.use(adminRoutes);
+apiRouter.use(contactRoutes);
 

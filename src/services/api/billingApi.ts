@@ -1,6 +1,6 @@
 import { apiClient } from './client';
 import type { SiteConfig } from '@/types/siteConfig';
-import type { ProjectRecord, ProjectType } from '@/types/project';
+import type { PaymentStatus, ProjectRecord, ProjectStatus, ProjectType } from '@/types/project';
 
 export type ProjectSummary = ProjectRecord;
 
@@ -18,10 +18,14 @@ type DashboardProjectApiItem = Record<string, unknown> & {
   businessName?: string;
   projectType?: ProjectType;
   type?: ProjectType;
+  status?: ProjectStatus;
+  paymentStatus?: PaymentStatus;
   template?: string;
   businessType?: string;
   slug?: string;
   updatedAt?: string;
+  published?: boolean;
+  liveUrl?: string | null;
   entitlement?: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
 };
 
@@ -68,16 +72,42 @@ export async function updateProjectFromConfig(projectId: string, config: SiteCon
   return data.project as ProjectSummary;
 }
 
+export async function saveProjectDraftFromConfig(projectId: string, config: SiteConfig) {
+  const { data } = await apiClient.put(`/projects/${projectId}`, {
+    type: config.projectType ?? 'website',
+    template: config.businessType,
+    projectName: config.businessName,
+    data: config,
+    latestPreviewMeta: {
+      city: config.city,
+      primaryColor: config.primaryColor,
+    },
+    status: 'draft',
+    published: false,
+    title: config.businessName,
+    businessName: config.businessName,
+    businessType: config.businessType,
+    configData: config,
+  });
+  return data.project as ProjectSummary;
+}
+
 export async function getProjectById(projectId: string) {
   const { data } = await apiClient.get(`/projects/${projectId}`);
   return data.project as ProjectSummary & { configData: SiteConfig; data: SiteConfig };
 }
 
-export async function createCheckoutOrder(projectId: string) {
-  const { data } = await apiClient.post('/checkout/create-order', { projectId });
+export async function createCheckoutOrder(projectId: string, durationYears: 1 | 2 | 5) {
+  const { data } = await apiClient.post('/checkout/create-order', { projectId, durationYears });
   return data as {
     order: { _id: string };
     razorpay: { keyId: string; orderId: string; amount: number; currency: string };
+    plan: {
+      projectType: ProjectType;
+      durationYears: 1 | 2 | 5;
+      amount: number;
+      currency: string;
+    };
   };
 }
 
@@ -107,7 +137,7 @@ export async function getDownloadUrl(projectId: string) {
 
 export async function publishProject(projectId: string) {
   const { data } = await apiClient.post(`/projects/${projectId}/publish`);
-  return data as { ok: boolean; route: string };
+  return data as { ok: boolean; route: string; liveUrl: string };
 }
 
 export async function renewProject(projectId: string) {
@@ -126,22 +156,30 @@ export async function getMyProjects() {
       title: item.title ?? item.projectName ?? item.businessName ?? 'Untitled Project',
       projectName: item.projectName ?? item.businessName ?? item.title ?? 'Untitled Project',
       projectType: (item.projectType ?? item.type ?? 'website') as ProjectType,
+      status: (item.status ?? 'draft') as ProjectStatus,
+      paymentStatus: (item.paymentStatus ?? 'pending') as PaymentStatus,
       template: item.template ?? item.businessType ?? 'salon',
       slug: item.slug,
       businessName: item.businessName ?? item.projectName ?? item.title ?? 'Untitled Project',
       businessType: item.businessType ?? item.template ?? 'salon',
       updatedAt: item.updatedAt ?? new Date(0).toISOString(),
+      published: Boolean(item.published),
+      liveUrl: typeof item.liveUrl === 'string' ? item.liveUrl : null,
       entitlement: item.entitlement ?? { status: 'expired', validUntil: null, daysLeft: 0 },
     })) as Array<{
       id: string;
       title: string;
       projectName: string;
       projectType: ProjectType;
+      status: ProjectStatus;
+      paymentStatus: PaymentStatus;
       template: string;
       slug?: string;
       businessName: string;
       businessType: string;
       updatedAt: string;
+      published: boolean;
+      liveUrl: string | null;
       entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
     }>;
 
@@ -158,15 +196,83 @@ export async function getMyProjects() {
 export const getMyWebsites = getMyProjects;
 
 export type DashboardProjectItem = {
-    id: string;
-    title: string;
-    projectName: string;
-    projectType: ProjectType;
-    template: string;
-    slug?: string;
-    businessName: string;
-    businessType: string;
-    updatedAt: string;
-    entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
+  id: string;
+  title: string;
+  projectName: string;
+  projectType: ProjectType;
+  status: ProjectStatus;
+  paymentStatus: PaymentStatus;
+  template: string;
+  slug?: string;
+  businessName: string;
+  businessType: string;
+  updatedAt: string;
+  published: boolean;
+  liveUrl: string | null;
+  entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
+};
+
+export async function getPublicProjectBySlug(slug: string) {
+  const { data } = await apiClient.get(`/public/projects/${encodeURIComponent(slug)}`);
+  return data as {
+    project: ProjectSummary & { liveUrl?: string | null };
+    configData: SiteConfig;
   };
+}
+
+export type AdminProjectRow = {
+  id: string;
+  projectName: string;
+  type: ProjectType;
+  template: string;
+  paymentStatus: PaymentStatus;
+  published: boolean;
+  status: ProjectStatus;
+  updatedAt: string;
+};
+
+export type AdminUserProjectsRow = {
+  id: string;
+  firebaseUid: string;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  lastLoginAt: string | null;
+  projectCount: number;
+  paymentSummary: Record<PaymentStatus, number>;
+  projects: AdminProjectRow[];
+};
+
+export type AdminUsersProjectsResponse = {
+  items: AdminUserProjectsRow[];
+  totals: {
+    users: number;
+    projects: number;
+    paidProjects: number;
+  };
+};
+
+export async function getAdminUsersProjects() {
+  const { data } = await apiClient.get('/admin/users-projects');
+  return data as AdminUsersProjectsResponse;
+}
+
+export async function adminUnpublishProject(projectId: string) {
+  const { data } = await apiClient.post(`/admin/projects/${projectId}/unpublish`);
+  return data as { ok: boolean; project: AdminProjectRow };
+}
+
+export async function adminUpdateProject(
+  projectId: string,
+  payload: {
+    projectName?: string;
+    template?: string;
+    status?: ProjectStatus;
+    paymentStatus?: PaymentStatus;
+    published?: boolean;
+  },
+) {
+  const { data } = await apiClient.patch(`/admin/projects/${projectId}`, payload);
+  return data as { ok: boolean; project: AdminProjectRow };
+}
 

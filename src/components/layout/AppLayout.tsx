@@ -15,6 +15,21 @@ import { TelegramFab } from '@/components/telegram/TelegramFab';
 const NAVBAR_HEIGHT = 72;
 const NAV_TRANSITION = '0.5s cubic-bezier(0.4, 0, 0.2, 1)';
 
+function normalizeEmail(value?: string | null): string {
+  return (value ?? '').trim().toLowerCase();
+}
+
+function normalizePhone(value?: string | null): string {
+  return (value ?? '').replace(/\D/g, '');
+}
+
+function phoneMatches(actual?: string | null, expected?: string): boolean {
+  const a = normalizePhone(actual);
+  const e = normalizePhone(expected);
+  if (!a || !e) return false;
+  return a === e || a.endsWith(e) || e.endsWith(a);
+}
+
 export function AppLayout() {
   const { user, logout } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
@@ -60,6 +75,12 @@ export function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     if (!location.hash) return;
     const id = location.hash.replace('#', '');
     const timer = window.setTimeout(() => {
@@ -102,6 +123,15 @@ export function AppLayout() {
     transition: 'opacity 0.2s ease, background-color 0.2s ease',
     '&:hover': { opacity: 1, bgcolor: navTokens.hoverBg },
   };
+
+  const isAdminUser = useMemo(() => {
+    if (!user) return false;
+    const adminEmail = normalizeEmail(import.meta.env.VITE_ADMIN_EMAIL);
+    const adminPhone = normalizePhone(import.meta.env.VITE_ADMIN_PHONE);
+    const isEmailMatch = adminEmail && normalizeEmail(user.email) === adminEmail;
+    const isPhoneMatch = adminPhone && phoneMatches(user.phoneNumber, adminPhone);
+    return Boolean(isEmailMatch || isPhoneMatch);
+  }, [user]);
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
@@ -192,6 +222,11 @@ export function AppLayout() {
               {user && (
                 <Button component={RouterLink} to="/dashboard/my-projects" sx={textBtnSx}>
                   My Projects
+                </Button>
+              )}
+              {user && isAdminUser && (
+                <Button component={RouterLink} to="/admin" sx={textBtnSx}>
+                  Admin
                 </Button>
               )}
               {user ? (

@@ -3,13 +3,23 @@ import { OrderModel } from '../models/Order.js';
 import { PaymentModel } from '../models/Payment.js';
 import { ProjectModel } from '../models/Project.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
-import { requireOwnedProject } from '../services/projectService.js';
+import {
+  createUniqueProjectSlug,
+  normalizeProjectDoc,
+  requireOwnedProject,
+  toSlug,
+} from '../services/projectService.js';
 import { createOrRefreshEntitlement } from '../services/entitlement/entitlementService.js';
 import {
   getRazorpayClient,
   verifyRazorpaySignature,
   verifyWebhookSignature,
 } from '../services/payments/razorpayService.js';
+import {
+  getDurationYearsFromOrderLike,
+  getProjectPlanAmountInPaise,
+  normalizePlanDurationYears,
+} from '../services/payments/pricingService.js';
 import { HttpError } from '../utils/httpError.js';
 import { env } from '../config/env.js';
 
@@ -22,11 +32,12 @@ async function currentUser(req: Request) {
 
 export async function createCheckoutOrder(req: Request, res: Response) {
   const user = await currentUser(req);
-  const { projectId } = req.body as { projectId: string };
+  const { projectId, durationYears } = req.body as { projectId: string; durationYears?: number };
   const project = await requireOwnedProject(projectId, String(user._id));
   const projectType = project.type ?? 'website';
+  const normalizedDurationYears = normalizePlanDurationYears(durationYears);
 
-  const amount = env.PRICE_PROJECT_DOWNLOAD_INR * 100;
+  const amount = getProjectPlanAmountInPaise(projectType, normalizedDurationYears);
   const currency = 'INR';
   const compactReceipt = `p${projectId.slice(-8)}${Date.now().toString().slice(-8)}`;
   const razorpayOrder = await getRazorpayClient().orders.create({
@@ -34,10 +45,11 @@ export async function createCheckoutOrder(req: Request, res: Response) {
     currency,
     receipt: compactReceipt,
     notes: {
-      purpose: `${projectType}_download_90d`,
+      purpose: `${projectType}_publish_${normalizedDurationYears}y`,
       projectId,
       userId: String(user._id),
       projectType,
+      durationYears: normalizedDurationYears,
     },
   });
 
@@ -48,7 +60,7 @@ export async function createCheckoutOrder(req: Request, res: Response) {
     currency,
     status: 'created',
     razorpayOrderId: razorpayOrder.id,
-    purpose: `${projectType}_download_90d`,
+    purpose: `${projectType}_publish_${normalizedDurationYears}y`,
     notes: razorpayOrder.notes,
   });
 
@@ -59,6 +71,12 @@ export async function createCheckoutOrder(req: Request, res: Response) {
       orderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
+    },
+    plan: {
+      projectType,
+      durationYears: normalizedDurationYears,
+      amount,
+      currency,
     },
   });
 }
@@ -100,6 +118,10 @@ export async function verifyClientPayment(req: Request, res: Response) {
 
   if (order.status !== 'paid') {
     const project = await ProjectModel.findById(order.projectId);
+    const slug = await createUniqueProjectSlug(
+      project?.slug ?? toSlug(project?.projectName ?? project?.businessName ?? 'project'),
+      String(order.projectId),
+    );
     order.status = 'paid';
     await order.save();
     await createOrRefreshEntitlement({
@@ -108,11 +130,27 @@ export async function verifyClientPayment(req: Request, res: Response) {
       orderId: String(order._id),
       paidAt: new Date(),
       projectType: project?.type ?? 'website',
+      durationYears: getDurationYearsFromOrderLike(order),
     });
-    await ProjectModel.updateOne({ _id: order.projectId }, { $set: { paymentStatus: 'paid' } });
+    await ProjectModel.updateOne(
+      { _id: order.projectId },
+      {
+        $set: {
+          paymentStatus: 'paid',
+          published: true,
+          status: 'ready',
+          slug,
+        },
+      },
+    );
   }
 
-  res.json({ ok: true, status: 'paid' });
+  const updatedProject = await ProjectModel.findById(order.projectId);
+  res.json({
+    ok: true,
+    status: 'paid',
+    project: updatedProject ? normalizeProjectDoc(updatedProject.toObject()) : null,
+  });
 }
 
 export async function handleWebhook(req: Request, res: Response) {
@@ -181,8 +219,24 @@ export async function handleWebhook(req: Request, res: Response) {
     orderId: String(order._id),
     paidAt: paymentEntity.created_at ? new Date(paymentEntity.created_at * 1000) : new Date(),
     projectType: (await ProjectModel.findById(order.projectId))?.type ?? 'website',
+    durationYears: getDurationYearsFromOrderLike(order),
   });
-  await ProjectModel.updateOne({ _id: order.projectId }, { $set: { paymentStatus: 'paid' } });
+  const project = await ProjectModel.findById(order.projectId);
+  const slug = await createUniqueProjectSlug(
+    project?.slug ?? toSlug(project?.projectName ?? project?.businessName ?? 'project'),
+    String(order.projectId),
+  );
+  await ProjectModel.updateOne(
+    { _id: order.projectId },
+    {
+      $set: {
+        paymentStatus: 'paid',
+        published: true,
+        status: 'ready',
+        slug,
+      },
+    },
+  );
 
   return res.json({ ok: true });
 }

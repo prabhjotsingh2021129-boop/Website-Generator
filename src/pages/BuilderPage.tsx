@@ -156,8 +156,8 @@ export function BuilderPage() {
               {meta?.label ?? businessType} Builder
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.05rem' }}>
-              Enter your customer&apos;s business details below, preview the site, then download
-              the ZIP
+              Enter your customer&apos;s business details below, preview the site, then publish and
+              share the live link.
             </Typography>
           </Box>
           <ToggleButtonGroup
@@ -188,8 +188,12 @@ export function BuilderPage() {
           />
           <Box sx={{ mt: 2 }}>
             <DownloadPanel
-              onSuccess={() =>
-                setSnack({ open: true, message: 'ZIP downloaded successfully!', severity: 'success' })
+              onSuccess={(message) =>
+                setSnack({
+                  open: true,
+                  message: message ?? 'Project published successfully!',
+                  severity: 'success',
+                })
               }
               onError={(msg) => setSnack({ open: true, message: msg, severity: 'error' })}
             />

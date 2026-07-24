@@ -8,12 +8,15 @@ import {
   DialogContent,
   DialogTitle,
   Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from '@mui/material';
 import {
   createCheckoutOrder,
   verifyClientPayment,
 } from '@/services/api/billingApi';
+import type { ProjectType } from '@/types/project';
 import { ActionableErrorAlert } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 import { pollUntilEntitlementActive } from '@/utils/pollEntitlement';
@@ -26,6 +29,12 @@ interface RazorpayInstance {
 interface RazorpayWindow extends Window {
   Razorpay: new (options: Record<string, unknown>) => RazorpayInstance;
 }
+
+const PLAN_PRICES_INR: Record<ProjectType, Record<1 | 2 | 5, number>> = {
+  'business-card': { 1: 300, 2: 500, 5: 1000 },
+  'mini-site': { 1: 500, 2: 800, 5: 2000 },
+  website: { 1: 1000, 2: 1800, 5: 3500 },
+};
 
 async function loadRazorpayScript() {
   if ((window as unknown as RazorpayWindow).Razorpay) return;
@@ -41,22 +50,28 @@ async function loadRazorpayScript() {
 export function PaymentDialog({
   open,
   projectId,
+  projectType,
   businessName,
   onClose,
   onPaid,
 }: {
   open: boolean;
   projectId: string;
+  projectType: ProjectType;
   businessName: string;
   onClose: () => void;
   onPaid: () => Promise<void> | void;
 }) {
+  const [durationYears, setDurationYears] = useState<1 | 2 | 5>(1);
   const [phase, setPhase] = useState<'idle' | 'checkout' | 'activating' | 'success'>('idle');
   const [friendlyError, setFriendlyError] = useState<FriendlyError | null>(null);
-  const planLabel = useMemo(
-    () => 'One-time payment • Unlimited re-download for 90 days',
-    [],
-  );
+  const [amountInr, setAmountInr] = useState<number | null>(null);
+  const planLabel = useMemo(() => {
+    const selectedPrice = PLAN_PRICES_INR[projectType][durationYears];
+    if (selectedPrice > 0) return `One-time payment • ${durationYears} year plan • INR ${selectedPrice}`;
+    if (!amountInr) return `One-time payment • ${durationYears} year plan`;
+    return `One-time payment • ${durationYears} year plan • INR ${amountInr}`;
+  }, [amountInr, durationYears, projectType]);
 
   const completeAfterPayment = async (payload: {
     razorpayOrderId: string;
@@ -82,7 +97,8 @@ export function PaymentDialog({
     setPhase('checkout');
     try {
       await loadRazorpayScript();
-      const order = await createCheckoutOrder(projectId);
+      const order = await createCheckoutOrder(projectId, durationYears);
+      setAmountInr(Math.round(order.razorpay.amount / 100));
       const RazorpayCtor = (window as unknown as RazorpayWindow).Razorpay;
       const razorpay = new RazorpayCtor({
         key: order.razorpay.keyId,
@@ -139,20 +155,37 @@ export function PaymentDialog({
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Unlock source download</DialogTitle>
+      <DialogTitle>Unlock live publish</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
+          <Typography variant="subtitle2" fontWeight={700}>
+            Select plan duration
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            value={durationYears}
+            onChange={(_, value: 1 | 2 | 5 | null) => {
+              if (value) setDurationYears(value);
+            }}
+            disabled={busy}
+            size="small"
+          >
+            <ToggleButton value={1}>1 year</ToggleButton>
+            <ToggleButton value={2}>2 years</ToggleButton>
+            <ToggleButton value={5}>5 years</ToggleButton>
+          </ToggleButtonGroup>
           <Typography variant="body2">{planLabel}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Payment unlocks this project only. You can regenerate and download anytime for 90 days.
+            Payment unlocks this project only. Live link stays active for selected plan duration.
           </Typography>
           {phase === 'activating' && (
             <Alert severity="info">
-              Payment received. Activating your download access…
+              Payment received. Publishing your live site…
             </Alert>
           )}
           {phase === 'success' && (
-            <Alert severity="success">Success! Starting your download…</Alert>
+            <Alert severity="success">Success! Your live link is being prepared…</Alert>
           )}
           {friendlyError && (
             <ActionableErrorAlert

@@ -3,16 +3,17 @@ import {
   Box,
   Button,
   CircularProgress,
-  List,
-  ListItem,
   Paper,
+  Stack,
+  TextField,
   Typography,
   useTheme,
 } from '@mui/material';
-import DownloadIcon from '@mui/icons-material/Download';
+import LaunchIcon from '@mui/icons-material/Launch';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import DownloadIcon from '@mui/icons-material/Download';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { useSiteStore } from '@/state/useSiteStore';
-import { buildAndDownloadZip, getZipFileTree } from '@/services/zipBuilder';
 import { siteFormSchema } from '@/schemas/siteFormSchema';
 import { useAuth } from '@/features/auth/AuthContext';
 import { AuthModal } from '@/features/auth/AuthModal';
@@ -21,27 +22,21 @@ import { InlineErrorBox } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 import {
   createProjectFromConfig,
-  generateZip,
-  getDownloadUrl,
   getEntitlement,
+  getProjectById,
+  publishProject,
+  saveProjectDraftFromConfig,
   updateProjectFromConfig,
 } from '@/services/api/billingApi';
-
-const INSTALL_INSTRUCTIONS = `npm install
-npm run dev
-
-# Production build:
-npm run build`;
 
 export function DownloadPanel({
   onSuccess,
   onError,
 }: {
-  onSuccess: () => void;
+  onSuccess: (message?: string) => void;
   onError: (msg: string) => void;
 }) {
   const config = useSiteStore((s) => s.config);
-  const assets = useSiteStore((s) => s.assets);
   const serverProjectId = useSiteStore((s) => s.serverProjectId);
   const setServerProjectId = useSiteStore((s) => s.setServerProjectId);
   const { user } = useAuth();
@@ -52,29 +47,43 @@ export function DownloadPanel({
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [projectIdForPayment, setProjectIdForPayment] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<FriendlyError | null>(null);
+  const [liveUrl, setLiveUrl] = useState<string | null>(null);
 
   if (!config) return null;
 
-  const performClientDownload = async (projectId: string) => {
-    await getDownloadUrl(projectId);
-    await buildAndDownloadZip({ config, assets });
+  const qrImageUrl = liveUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data=${encodeURIComponent(
+        liveUrl,
+      )}`
+    : null;
+
+  const handlePublished = async (projectId: string) => {
+    const published = await publishProject(projectId);
+    const publishedLiveUrl =
+      published.liveUrl ??
+      (published.route ? new URL(published.route, window.location.origin).toString() : null);
+    if (publishedLiveUrl) {
+      setLiveUrl(publishedLiveUrl);
+      onSuccess('Project published successfully! Live link is ready.');
+      return;
+    }
+    const latest = await getProjectById(projectId);
+    const url = latest.liveUrl ?? `${window.location.origin}/site/${latest.slug ?? latest._id}`;
+    setLiveUrl(url);
+    if (url) {
+      onSuccess('Project published successfully! Live link is ready.');
+      return;
+    }
+    throw new Error('Project published but live URL is missing.');
   };
 
-  let fileTree: string[] = [];
-  try {
-    fileTree = getZipFileTree(config);
-  } catch (e) {
-    const err = getFriendlyError(e, 'download');
-    return <InlineErrorBox error={err} onRetry={() => window.location.reload()} />;
-  }
-
-  const runDownloadFlow = async () => {
+  const runPublishFlow = async () => {
     const parsed = siteFormSchema.safeParse(config);
     if (!parsed.success) {
       const err: FriendlyError = {
         category: 'download',
         title: 'Form incomplete',
-        message: 'Fix required fields in the form (business name, phone, address, etc.) before downloading.',
+        message: 'Fix required fields in the form (business name, phone, address, etc.) before publishing.',
         canRetry: false,
       };
       setDownloadError(err);
@@ -89,6 +98,7 @@ export function DownloadPanel({
 
     setLoading(true);
     setDownloadError(null);
+    setLiveUrl(null);
     try {
       let projectId = serverProjectId;
       if (!projectId) {
@@ -106,18 +116,46 @@ export function DownloadPanel({
         return;
       }
 
-      try {
-        await generateZip(projectId);
-      } catch (e) {
-        const err = getFriendlyError(e, 'generation');
-        setDownloadError(err);
-        onError(err.message);
-        return;
-      }
-      await performClientDownload(projectId);
-      onSuccess();
+      await handlePublished(projectId);
     } catch (e) {
-      const err = getFriendlyError(e, 'download');
+      const err = getFriendlyError(e, 'server');
+      setDownloadError(err);
+      onError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveAsDraft = async () => {
+    const parsed = siteFormSchema.safeParse(config);
+    if (!parsed.success) {
+      const err: FriendlyError = {
+        category: 'download',
+        title: 'Form incomplete',
+        message: 'Add required business details before saving this project as draft.',
+        canRetry: false,
+      };
+      setDownloadError(err);
+      onError(err.message);
+      return;
+    }
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    setLoading(true);
+    setDownloadError(null);
+    try {
+      let projectId = serverProjectId;
+      if (!projectId) {
+        const project = await createProjectFromConfig(config);
+        projectId = project._id;
+        setServerProjectId(projectId);
+      }
+      await saveProjectDraftFromConfig(projectId, config);
+      onSuccess('Project saved as draft. You can publish and pay later from My Projects.');
+    } catch (e) {
+      const err = getFriendlyError(e, 'server');
       setDownloadError(err);
       onError(err.message);
     } finally {
@@ -139,13 +177,13 @@ export function DownloadPanel({
           Ready to Deploy?
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4, lineHeight: 1.6 }}>
-          Login and complete a one-time payment to unlock 90 days of unlimited ZIP downloads for this project.
+          Login and complete one-time payment to publish this project and get a live shareable link.
         </Typography>
         {downloadError && (
           <Box sx={{ mb: 3 }}>
             <InlineErrorBox
               error={downloadError}
-              onRetry={() => void runDownloadFlow()}
+              onRetry={() => void runPublishFlow()}
             />
           </Box>
         )}
@@ -153,8 +191,8 @@ export function DownloadPanel({
           variant="contained"
           size="large"
           fullWidth
-          startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <DownloadIcon />}
-          onClick={() => void runDownloadFlow()}
+          startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <LaunchIcon />}
+          onClick={() => void runPublishFlow()}
           disabled={loading}
           sx={{ 
             py: 1.5,
@@ -166,67 +204,148 @@ export function DownloadPanel({
             '&:hover': { background: 'linear-gradient(45deg, #2563eb, #7c3aed)' }
           }}
         >
-          Download Source Code
+          Publish & Get Live Link
         </Button>
         <Button
-          sx={{ mt: 2, py: 1, borderRadius: 8, fontWeight: 600 }}
+          variant="outlined"
+          size="large"
           fullWidth
-          startIcon={<ContentCopyIcon />}
-          onClick={() => navigator.clipboard.writeText(INSTALL_INSTRUCTIONS)}
+          onClick={() => void saveAsDraft()}
+          disabled={loading}
+          sx={{ mt: 1.5, py: 1.3, borderRadius: 8, fontWeight: 700 }}
         >
-          Copy install instructions
+          Save as Draft
         </Button>
-        <Box sx={{ mt: 4 }}>
-          <Typography variant="subtitle2" fontWeight={700} color="text.primary" gutterBottom>
-            ZIP includes:
-          </Typography>
-          <List dense sx={{ 
-            maxHeight: 180, 
-            overflow: 'auto', 
-            bgcolor: isDark ? 'rgba(0,0,0,0.2)' : '#f8fafc', 
-            borderRadius: 3,
-            border: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.05)',
-            p: 2
-          }}>
-            {fileTree.slice(0, 30).map((f) => (
-              <ListItem key={f} sx={{ py: 0.5, px: 0 }}>
-                <Typography variant="body2" fontFamily="monospace" sx={{ color: isDark ? 'text.secondary' : '#475569', fontSize: '0.85rem' }}>
-                  {f}
-                </Typography>
-              </ListItem>
-            ))}
-          </List>
-        </Box>
+        {liveUrl && (
+          <Box
+            sx={{
+              mt: 3,
+              p: 2,
+              borderRadius: 3,
+              border: '1px solid',
+              borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(22, 163, 74, 0.35)',
+              bgcolor: isDark ? 'rgba(22, 163, 74, 0.12)' : 'rgba(22, 163, 74, 0.08)',
+            }}
+          >
+            <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+              Live link ready
+            </Typography>
+            <TextField value={liveUrl} fullWidth size="small" InputProps={{ readOnly: true }} />
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1.5 }}>
+              <Button
+                fullWidth
+                startIcon={<ContentCopyIcon />}
+                onClick={() => {
+                  void navigator.clipboard.writeText(liveUrl);
+                  onSuccess('Live link copied to clipboard.');
+                }}
+              >
+                Copy Link
+              </Button>
+              <Button
+                fullWidth
+                variant="contained"
+                color="success"
+                startIcon={<LaunchIcon />}
+                href={liveUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open Live Site
+              </Button>
+            </Stack>
+            {qrImageUrl && (
+              <Box
+                sx={{
+                  mt: 2,
+                  borderRadius: 2,
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+                  p: 2,
+                  bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.7)',
+                }}
+              >
+                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+                  <QrCode2Icon fontSize="small" />
+                  <Typography variant="subtitle2" fontWeight={700}>
+                    QR for Business Card
+                  </Typography>
+                </Stack>
+                <Box
+                  component="img"
+                  src={qrImageUrl}
+                  alt="Business card QR"
+                  sx={{
+                    width: 180,
+                    height: 180,
+                    borderRadius: 1,
+                    bgcolor: '#fff',
+                    p: 1,
+                    border: '1px solid rgba(0,0,0,0.12)',
+                  }}
+                />
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 1.5 }}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<DownloadIcon />}
+                    onClick={async () => {
+                      try {
+                        const response = await fetch(qrImageUrl);
+                        const blob = await response.blob();
+                        const objectUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = objectUrl;
+                        link.download = `${(config.businessName || 'business-card')
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')}-qr.png`;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        URL.revokeObjectURL(objectUrl);
+                        onSuccess('QR downloaded successfully.');
+                      } catch {
+                        window.open(qrImageUrl, '_blank', 'noopener,noreferrer');
+                      }
+                    }}
+                  >
+                    Download QR
+                  </Button>
+                  <Button
+                    fullWidth
+                    startIcon={<LaunchIcon />}
+                    onClick={() => window.open(qrImageUrl, '_blank', 'noopener,noreferrer')}
+                  >
+                    Open QR
+                  </Button>
+                </Stack>
+              </Box>
+            )}
+          </Box>
+        )}
       </Paper>
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
         onSuccess={() => {
           setAuthOpen(false);
-          setTimeout(() => void runDownloadFlow(), 300);
+          setTimeout(() => void runPublishFlow(), 300);
         }}
       />
       {projectIdForPayment && config && (
         <PaymentDialog
           open={paymentOpen}
           projectId={projectIdForPayment}
+          projectType={config.projectType ?? 'website'}
           businessName={config.businessName}
           onClose={() => setPaymentOpen(false)}
           onPaid={async () => {
             try {
-              await generateZip(projectIdForPayment);
-            } catch (e) {
-              const err = getFriendlyError(e, 'generation');
-              setDownloadError(err);
-              onError(err.message);
-              throw e;
-            }
-            try {
-              await performClientDownload(projectIdForPayment);
+              await handlePublished(projectIdForPayment);
+              setPaymentOpen(false);
               setDownloadError(null);
-              onSuccess();
             } catch (e) {
-              const err = getFriendlyError(e, 'download');
+              const err = getFriendlyError(e, 'server');
               setDownloadError(err);
               onError(err.message);
               throw e;
