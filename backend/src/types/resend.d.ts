@@ -7,6 +7,7 @@ declare module 'resend' {
         to: string;
         subject: string;
         html: string;
+        replyTo?: string;
       }) => Promise<{ data?: { id: string }; error?: { message: string } | null }>;
     };
   }

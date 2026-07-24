@@ -16,7 +16,7 @@ type ProjectDocLike = Record<string, unknown> & {
   data?: unknown;
   configData?: unknown;
   slug?: string | null;
-  _id?: string;
+  _id?: string | { toString(): string };
   published?: boolean;
   paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
 };
