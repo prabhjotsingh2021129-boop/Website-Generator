@@ -37,7 +37,7 @@ export async function createCheckoutOrder(req: Request, res: Response) {
   const projectType = project.type ?? 'website';
   const normalizedDurationYears = normalizePlanDurationYears(durationYears);
 
-  const amount = getProjectPlanAmountInPaise(projectType, normalizedDurationYears);
+  const amount = await getProjectPlanAmountInPaise(projectType, normalizedDurationYears);
   const currency = 'INR';
   const compactReceipt = `p${projectId.slice(-8)}${Date.now().toString().slice(-8)}`;
   const razorpayOrder = await getRazorpayClient().orders.create({

@@ -257,6 +257,18 @@ export async function getAdminUsersProjects() {
   return data as AdminUsersProjectsResponse;
 }
 
+export type AdminPricingMatrixInr = Record<ProjectType, Record<1 | 2 | 5, number>>;
+
+export async function getAdminPricing() {
+  const { data } = await apiClient.get('/admin/pricing');
+  return data as { matrixInr: AdminPricingMatrixInr };
+}
+
+export async function updateAdminPricing(matrixInr: AdminPricingMatrixInr) {
+  const { data } = await apiClient.put('/admin/pricing', { matrixInr });
+  return data as { ok: boolean; matrixInr: AdminPricingMatrixInr };
+}
+
 export async function adminUnpublishProject(projectId: string) {
   const { data } = await apiClient.post(`/admin/projects/${projectId}/unpublish`);
   return data as { ok: boolean; project: AdminProjectRow };

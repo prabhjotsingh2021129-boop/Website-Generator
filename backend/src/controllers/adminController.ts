@@ -3,6 +3,11 @@ import { Types } from 'mongoose';
 import { UserModel } from '../models/User.js';
 import { ProjectModel } from '../models/Project.js';
 import { HttpError } from '../utils/httpError.js';
+import {
+  getProjectPlanPriceMatrixInr,
+  setProjectPlanPriceMatrixInr,
+  type PriceMatrixInr,
+} from '../services/payments/pricingService.js';
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
@@ -149,4 +154,16 @@ export async function adminUpdateProject(req: Request, res: Response) {
     ok: true,
     project: toAdminProjectRow(project.toObject() as unknown as Record<string, unknown>),
   });
+}
+
+export async function adminGetPricing(_req: Request, res: Response) {
+  const matrixInr = await getProjectPlanPriceMatrixInr();
+  res.json({ matrixInr });
+}
+
+export async function adminUpdatePricing(req: Request, res: Response) {
+  const body = req.body as { matrixInr?: PriceMatrixInr };
+  if (!body?.matrixInr) throw new HttpError(400, 'matrixInr is required');
+  const matrixInr = await setProjectPlanPriceMatrixInr(body.matrixInr);
+  res.json({ ok: true, matrixInr });
 }

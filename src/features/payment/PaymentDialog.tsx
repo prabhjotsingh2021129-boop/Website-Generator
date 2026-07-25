@@ -16,7 +16,6 @@ import {
   createCheckoutOrder,
   verifyClientPayment,
 } from '@/services/api/billingApi';
-import type { ProjectType } from '@/types/project';
 import { ActionableErrorAlert } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 import { pollUntilEntitlementActive } from '@/utils/pollEntitlement';
@@ -29,12 +28,6 @@ interface RazorpayInstance {
 interface RazorpayWindow extends Window {
   Razorpay: new (options: Record<string, unknown>) => RazorpayInstance;
 }
-
-const PLAN_PRICES_INR: Record<ProjectType, Record<1 | 2 | 5, number>> = {
-  'business-card': { 1: 300, 2: 500, 5: 1000 },
-  'mini-site': { 1: 500, 2: 800, 5: 2000 },
-  website: { 1: 1000, 2: 1800, 5: 3500 },
-};
 
 async function loadRazorpayScript() {
   if ((window as unknown as RazorpayWindow).Razorpay) return;
@@ -50,14 +43,12 @@ async function loadRazorpayScript() {
 export function PaymentDialog({
   open,
   projectId,
-  projectType,
   businessName,
   onClose,
   onPaid,
 }: {
   open: boolean;
   projectId: string;
-  projectType: ProjectType;
   businessName: string;
   onClose: () => void;
   onPaid: () => Promise<void> | void;
@@ -67,11 +58,9 @@ export function PaymentDialog({
   const [friendlyError, setFriendlyError] = useState<FriendlyError | null>(null);
   const [amountInr, setAmountInr] = useState<number | null>(null);
   const planLabel = useMemo(() => {
-    const selectedPrice = PLAN_PRICES_INR[projectType][durationYears];
-    if (selectedPrice > 0) return `One-time payment • ${durationYears} year plan • INR ${selectedPrice}`;
-    if (!amountInr) return `One-time payment • ${durationYears} year plan`;
+    if (!amountInr) return `One-time payment • ${durationYears} year plan • Amount calculated at checkout`;
     return `One-time payment • ${durationYears} year plan • INR ${amountInr}`;
-  }, [amountInr, durationYears, projectType]);
+  }, [amountInr, durationYears]);
 
   const completeAfterPayment = async (payload: {
     razorpayOrderId: string;
