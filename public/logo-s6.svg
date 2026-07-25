@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="s6-g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="s6-g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+    <linearGradient id="s6-g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <filter id="s6-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#8b5cf6" flood-opacity="0.6" />
+    </filter>
+  </defs>
+  <!-- TRANSPARENT BACKGROUND -->
+  <!-- Layer 1 Top Card (vCard) -->
+  <rect x="35" y="10" width="50" height="26" rx="7" fill="url(#s6-g1)" opacity="0.9" filter="url(#s6-glow)" transform="rotate(-6 60 23)" />
+  <!-- Layer 2 Middle Card (Mini-Site) -->
+  <rect x="15" y="37" width="50" height="26" rx="7" fill="url(#s6-g2)" opacity="0.9" filter="url(#s6-glow)" transform="rotate(6 40 50)" />
+  <!-- Layer 3 Bottom Card (Full Website) -->
+  <rect x="35" y="64" width="50" height="26" rx="7" fill="url(#s6-g3)" opacity="0.9" filter="url(#s6-glow)" transform="rotate(-6 60 77)" />
+</svg>

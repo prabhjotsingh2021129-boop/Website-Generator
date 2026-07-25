@@ -122,11 +122,11 @@ export function BuilderPage() {
   }
 
   return (
-    <Container maxWidth={false} sx={{ py: 2, px: { xs: 2, md: 3 } }}>
+    <Container maxWidth={false} sx={{ py: { xs: 2, md: 3 }, px: { xs: 1.5, sm: 2, md: 3 } }}>
       <Box sx={{ 
-        mb: 4, 
-        p: { xs: 3, md: 4 }, 
-        borderRadius: 6, 
+        mb: { xs: 2.5, md: 4 }, 
+        p: { xs: 2.5, sm: 3, md: 4 }, 
+        borderRadius: { xs: '18px', sm: '24px' }, 
         bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
         border: '1px solid',
         borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
@@ -138,10 +138,9 @@ export function BuilderPage() {
         <Box sx={{ position: 'absolute', top: '-50%', right: '-10%', width: 300, height: 300, bgcolor: 'rgba(79,70,229,0.04)', borderRadius: '50%', filter: 'blur(40px)' }} />
         
         <Stack
-          direction="row"
+          direction={{ xs: 'column', md: 'row' }}
           justifyContent="space-between"
-          alignItems="center"
-          flexWrap="wrap"
+          alignItems={{ xs: 'stretch', md: 'center' }}
           gap={2}
           sx={{ position: 'relative', zIndex: 1 }}
         >
@@ -150,25 +149,49 @@ export function BuilderPage() {
               background: isDark ? 'linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%)' : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              mb: 1,
+              mb: 0.5,
+              fontSize: { xs: '1.45rem', sm: '2rem', md: '2.4rem' },
               letterSpacing: '-0.02em'
             }}>
               {meta?.label ?? businessType} Builder
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.05rem' }}>
-              Enter your customer&apos;s business details below, preview the site, then publish and
-              share the live link.
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.88rem', sm: '1rem' }, lineHeight: 1.5 }}>
+              Enter your customer&apos;s business details below, preview the site, then publish and share the live link.
             </Typography>
           </Box>
+
           <ToggleButtonGroup
             exclusive
             value={mobileView}
             onChange={(_, v) => v && setMobileView(v)}
             size="small"
-            sx={{ display: { md: 'none' } }}
+            sx={{
+              display: { xs: 'flex', md: 'none' },
+              width: '100%',
+              bgcolor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              p: 0.5,
+              borderRadius: '999px',
+              border: '1px solid',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+              '& .MuiToggleButton-root': {
+                flex: 1,
+                borderRadius: '999px !important',
+                border: 'none',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                textTransform: 'none',
+                py: 0.8,
+                color: isDark ? 'rgba(255,255,255,0.7)' : 'text.secondary',
+                '&.Mui-selected': {
+                  bgcolor: '#4f46e5 !important',
+                  color: '#ffffff !important',
+                  boxShadow: '0 4px 12px rgba(79,70,229,0.3)',
+                },
+              },
+            }}
           >
-            <ToggleButton value="form">Details form</ToggleButton>
-            <ToggleButton value="preview">Preview</ToggleButton>
+            <ToggleButton value="form">Edit Details Form</ToggleButton>
+            <ToggleButton value="preview">Live Website Preview</ToggleButton>
           </ToggleButtonGroup>
         </Stack>
       </Box>

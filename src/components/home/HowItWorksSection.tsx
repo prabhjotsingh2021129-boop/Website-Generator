@@ -76,28 +76,28 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <Box id="how-it-works" component="section" sx={{ py: { xs: 8, md: 12 }, position: 'relative', scrollMarginTop: 88 }}>
+    <Box id="how-it-works" component="section" sx={{ py: { xs: 5, md: 12 }, position: 'relative', scrollMarginTop: 88 }}>
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        <Box textAlign="center" mb={10}>
-          <Typography variant="h3" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary' }}>
+        <Box textAlign="center" mb={{ xs: 4, md: 10 }}>
+          <Typography variant="h3" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', fontSize: { xs: '1.75rem', sm: '2.5rem', md: '3.2rem' } }}>
             How it works
           </Typography>
-          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
+          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, fontSize: { xs: '0.95rem', sm: '1.25rem' } }}>
             The fastest path from business details to complete digital presence.
           </Typography>
         </Box>
 
-        <Grid container spacing={8} alignItems="flex-start">
+        <Grid container spacing={{ xs: 4, md: 8 }} alignItems="flex-start">
           
           {/* Left Column: Scrollable Steps */}
           <Grid item xs={12} md={5}>
-            <Stack spacing={0} sx={{ position: 'relative', pb: '30vh' }}>
+            <Stack spacing={0} sx={{ position: 'relative', pb: { xs: 2, md: '30vh' } }}>
               {/* Connecting line behind steps */}
               <Box sx={{ 
                 position: 'absolute', 
-                left: '28px', 
+                left: { xs: '20px', sm: '28px' }, 
                 top: '60px', 
-                bottom: '40vh', 
+                bottom: { xs: '20px', md: '40vh' }, 
                 width: '2px', 
                 bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
                 zIndex: 0
@@ -122,26 +122,27 @@ export function HowItWorksSection() {
                   }}
                   sx={{ 
                     display: 'flex', 
-                    gap: 3, 
+                    gap: { xs: 2, sm: 3 }, 
                     position: 'relative', 
                     zIndex: 1,
-                    p: 4,
-                    minHeight: '40vh', // Forces scrolling distance
-                    opacity: activeStep === i ? 1 : 0.4,
+                    p: { xs: 2, sm: 3, md: 4 },
+                    mb: { xs: 2, md: 0 },
+                    minHeight: { xs: 'auto', md: '40vh' },
+                    opacity: { xs: 1, md: activeStep === i ? 1 : 0.4 },
                     transform: activeStep === i ? 'translateX(10px)' : 'translateX(0)',
                     transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
                   }}
                 >
                   <Box sx={{ 
-                    width: 56, 
-                    height: 56, 
+                    width: { xs: 44, sm: 56 }, 
+                    height: { xs: 44, sm: 56 }, 
                     borderRadius: '50%', 
                     bgcolor: activeStep === i ? item.color : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'),
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center', 
                     fontWeight: 800, 
-                    fontSize: '1.25rem',
+                    fontSize: { xs: '1rem', sm: '1.25rem' },
                     color: activeStep === i ? '#fff' : 'text.secondary',
                     boxShadow: activeStep === i ? `0 0 30px ${item.color}60` : 'none',
                     flexShrink: 0,
@@ -150,10 +151,10 @@ export function HowItWorksSection() {
                     {item.step}
                   </Box>
                   <Box pt={0.5}>
-                    <Typography variant="h5" fontWeight={800} gutterBottom sx={{ color: 'text.primary' }}>
+                    <Typography variant="h5" fontWeight={800} gutterBottom sx={{ color: 'text.primary', fontSize: { xs: '1.2rem', sm: '1.5rem' } }}>
                       {item.title}
                     </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.6, fontSize: { xs: '0.9rem', sm: '1rem' } }}>
                       {item.desc}
                     </Typography>
                   </Box>
@@ -163,11 +164,11 @@ export function HowItWorksSection() {
           </Grid>
 
           {/* Right Column: Sticky Animated Playing Element */}
-          <Grid item xs={12} md={7} sx={{ position: { md: 'sticky' }, top: { md: 120 } }}>
+          <Grid item xs={12} md={7} sx={{ position: { md: 'sticky' }, top: { md: 120 }, mt: { xs: 2, md: 0 } }}>
             <Box sx={{
               position: 'relative',
               width: '100%',
-              aspectRatio: '4/3',
+              aspectRatio: { xs: '16/11', sm: '4/3' },
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'

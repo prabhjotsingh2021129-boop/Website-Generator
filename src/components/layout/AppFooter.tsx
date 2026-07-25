@@ -12,13 +12,13 @@ export function AppFooter() {
     <Box 
       component="footer" 
       sx={{ 
-        pt: { xs: 8, md: 10 },
+        pt: { xs: 4, sm: 6, md: 10 },
         pb: 4,
         mt: 'auto',
-        bgcolor: '#020617', // Very deep slate
+        bgcolor: '#020617', // Always deep dark slate
         color: '#f8fafc',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'hidden',
       }}
     >
       {/* Top subtle gradient border */}
@@ -33,9 +33,9 @@ export function AppFooter() {
         {/* Premium Footer CTA Box */}
         <Box sx={{ 
           textAlign: 'center', 
-          mb: { xs: 10, md: 12 }, 
-          p: { xs: 5, md: 8 }, 
-          borderRadius: 6, 
+          mb: { xs: 5, sm: 8, md: 12 }, 
+          p: { xs: 2.5, sm: 5, md: 8 }, 
+          borderRadius: { xs: 4, sm: 6 }, 
           position: 'relative',
           overflow: 'hidden',
           bgcolor: 'rgba(255,255,255,0.02)',
@@ -51,11 +51,11 @@ export function AppFooter() {
           }} />
 
           <Box sx={{ position: 'relative', zIndex: 1 }}>
-            <AutoAwesomeIcon sx={{ fontSize: 48, color: 'primary.main', mb: 2, opacity: 0.8 }} />
-            <Typography variant="h2" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em', fontSize: { xs: '2.5rem', md: '3.5rem' } }}>
+            <AutoAwesomeIcon sx={{ fontSize: { xs: 36, sm: 48 }, color: 'primary.main', mb: 1.5, opacity: 0.9 }} />
+            <Typography variant="h2" fontWeight={900} gutterBottom sx={{ color: '#ffffff', letterSpacing: '-0.02em', fontSize: { xs: '1.65rem', sm: '2.5rem', md: '3.5rem' }, lineHeight: 1.2 }}>
               Ready to launch your <Box component="span" sx={{ background: 'linear-gradient(45deg, #4f46e5, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>business presence?</Box>
             </Typography>
-            <Typography variant="h6" color="rgba(255,255,255,0.7)" paragraph sx={{ mb: 5, fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
+            <Typography variant="h6" paragraph sx={{ color: 'rgba(255,255,255,0.7)', mb: { xs: 3, sm: 4, md: 5 }, fontWeight: 400, maxWidth: 600, mx: 'auto', fontSize: { xs: '0.9rem', sm: '1.1rem' } }}>
               Create digital business cards, mini sites, and full websites from one platform. No credit card required.
             </Typography>
             <Button 
@@ -64,15 +64,17 @@ export function AppFooter() {
               variant="contained" 
               size="large"
               sx={{ 
-                px: 6, 
-                py: 2,
+                px: { xs: 4, sm: 6 }, 
+                py: { xs: 1.5, sm: 2 },
                 borderRadius: 8, 
                 fontWeight: 800, 
-                fontSize: '1.1rem',
+                fontSize: { xs: '0.95rem', sm: '1.1rem' },
+                width: { xs: '100%', sm: 'auto' },
                 background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
-                boxShadow: '0 10px 30px -10px rgba(236, 72, 153, 0.6)',
+                color: '#ffffff',
+                boxShadow: '0 10px 30px -10px rgba(236, 72, 153, 0.5)',
                 transition: 'all 0.3s ease',
-                '&:hover': { transform: 'translateY(-3px) scale(1.02)', boxShadow: '0 15px 40px -10px rgba(236, 72, 153, 0.8)' }
+                '&:hover': { transform: 'translateY(-3px) scale(1.02)', boxShadow: '0 15px 40px -10px rgba(236, 72, 153, 0.7)' }
               }}
             >
               Start Creating for Free
@@ -81,42 +83,42 @@ export function AppFooter() {
         </Box>
 
         {/* Links Grid */}
-        <Grid container spacing={{ xs: 6, md: 4 }} justifyContent="space-between" sx={{ mb: 6 }}>
+        <Grid container spacing={{ xs: 4, md: 4 }} justifyContent="space-between" sx={{ mb: 6 }}>
           <Grid item xs={12} md={4}>
             <Stack spacing={2} alignItems={{ xs: 'center', md: 'flex-start' }} textAlign={{ xs: 'center', md: 'left' }}>
-              <SiteGenLogo size={44} showWordmark wordmarkSx={{ fontSize: '1.75rem' }} />
-              <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.7, maxWidth: 320 }}>
+              <SiteGenLogo size={36} showWordmark wordmarkSx={{ fontSize: { xs: '1.35rem', md: '1.75rem' } }} />
+              <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, maxWidth: 320, fontSize: { xs: '0.85rem', md: '0.95rem' } }}>
                 The fastest way to build, preview, and deploy business cards, mini sites, and full websites for local businesses and agencies.
               </Typography>
             </Stack>
           </Grid>
 
           <Grid item xs={12} md={8}>
-            <Grid container spacing={4} justifyContent={{ xs: 'center', md: 'flex-end' }} textAlign={{ xs: 'center', sm: 'left' }}>
+            <Grid container spacing={{ xs: 3, sm: 4 }} justifyContent={{ xs: 'center', md: 'flex-end' }} textAlign={{ xs: 'left', sm: 'left' }}>
               <Grid item xs={6} sm={3}>
-                <Stack spacing={2.5}>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Product</Typography>
-                  <Link component={RouterLink} to="/features" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Features</Link>
-                  <Link component={RouterLink} to="/create-project" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Create Project</Link>
-                  <Link component={RouterLink} to="/pricing" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Pricing</Link>
-                  <Link component={RouterLink} to="/showcase" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Showcase</Link>
+                <Stack spacing={2}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase', fontSize: '0.78rem' }}>Product</Typography>
+                  <Link component={RouterLink} to="/features" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Features</Link>
+                  <Link component={RouterLink} to="/create-project" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Create Project</Link>
+                  <Link component={RouterLink} to="/pricing" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Pricing</Link>
+                  <Link component={RouterLink} to="/showcase" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Showcase</Link>
                 </Stack>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Stack spacing={2.5}>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Company</Typography>
-                  <Link component={RouterLink} to="/about" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>About Us</Link>
-                  <Link component={RouterLink} to="/contact" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Contact</Link>
-                  <Link component={RouterLink} to="/privacy" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Privacy Policy</Link>
-                  <Link component={RouterLink} to="/terms" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Terms of Service</Link>
+                <Stack spacing={2}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase', fontSize: '0.78rem' }}>Company</Typography>
+                  <Link component={RouterLink} to="/about" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>About Us</Link>
+                  <Link component={RouterLink} to="/contact" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Contact</Link>
+                  <Link component={RouterLink} to="/privacy" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Privacy Policy</Link>
+                  <Link component={RouterLink} to="/terms" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Terms of Service</Link>
                 </Stack>
               </Grid>
               <Grid item xs={12} sm={3}>
-                <Stack spacing={2.5}>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Resources</Typography>
-                  <Link component={RouterLink} to="/help" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Help Center</Link>
-                  <Link component={RouterLink} to="/docs" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Documentation</Link>
-                  <Link component={RouterLink} to="/api-status" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>API Status</Link>
+                <Stack spacing={2}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#fff', letterSpacing: '0.1em', textTransform: 'uppercase', fontSize: '0.78rem' }}>Resources</Typography>
+                  <Link component={RouterLink} to="/help" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Help Center</Link>
+                  <Link component={RouterLink} to="/docs" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>Documentation</Link>
+                  <Link component={RouterLink} to="/api-status" sx={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '0.88rem', transition: 'all 0.2s', '&:hover': { color: '#fff', transform: 'translateX(4px)' } }}>API Status</Link>
                 </Stack>
               </Grid>
             </Grid>
@@ -125,7 +127,7 @@ export function AppFooter() {
         
         {/* Bottom Bar */}
         <Box sx={{ mt: 4, pt: 4, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: 'center', gap: 3 }}>
-          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>
+          <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 500, textAlign: { xs: 'center', sm: 'left' } }}>
             © {new Date().getFullYear()} SiteGen Pro. All rights reserved.
           </Typography>
           <Stack direction="row" spacing={2}>

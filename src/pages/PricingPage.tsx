@@ -122,10 +122,10 @@ export function PricingPage() {
   ];
 
   return (
-    <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'background.default' }}>
-      <Container maxWidth="lg">
+    <Box sx={{ py: { xs: 4, sm: 6, md: 10 }, bgcolor: 'background.default', overflowX: 'hidden' }}>
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: { xs: 6, md: 8 } }}>
+        <Box sx={{ textAlign: 'center', mb: { xs: 4, sm: 6, md: 8 } }}>
           <Chip
             icon={<AutoAwesomeIcon sx={{ fontSize: 16 }} />}
             label="Transparent Pricing"
@@ -145,8 +145,9 @@ export function PricingPage() {
             fontWeight={900}
             gutterBottom
             sx={{
-              fontSize: { xs: '2.2rem', sm: '3rem', md: '3.75rem' },
+              fontSize: { xs: '1.75rem', sm: '2.8rem', md: '3.75rem' },
               letterSpacing: '-0.03em',
+              lineHeight: 1.2,
             }}
           >
             Simple, Honest Pricing
@@ -154,76 +155,80 @@ export function PricingPage() {
           <Typography
             variant="h6"
             color="text.secondary"
-            sx={{ maxWidth: 680, mx: 'auto', fontWeight: 400, fontSize: { xs: '1rem', sm: '1.2rem' } }}
+            sx={{ maxWidth: 680, mx: 'auto', fontWeight: 400, fontSize: { xs: '0.88rem', sm: '1.05rem', md: '1.2rem' } }}
           >
             Choose your project format and plan duration. Pay once per project with zero hidden fees.
           </Typography>
 
           {/* Duration Toggle Buttons */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 3, sm: 4 }, maxWidth: '100%', overflowX: 'auto' }}>
             <ToggleButtonGroup
               exclusive
               value={selectedDuration}
               onChange={(_, val: 1 | 2 | 5 | null) => val && setSelectedDuration(val)}
               sx={{
                 bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-                p: 0.75,
+                p: 0.5,
                 borderRadius: '16px',
                 border: '1px solid',
                 borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                maxWidth: '100%',
               }}
             >
               <ToggleButton
                 value={1}
                 sx={{
-                  px: 3,
-                  py: 1,
+                  px: { xs: 1.5, sm: 3 },
+                  py: { xs: 0.8, sm: 1 },
                   fontWeight: 800,
-                  fontSize: '0.92rem',
+                  fontSize: { xs: '0.75rem', sm: '0.92rem' },
                   borderRadius: '12px !important',
                   textTransform: 'none',
+                  whiteSpace: 'nowrap',
                   color: selectedDuration === 1 ? '#ffffff !important' : 'text.secondary',
                   bgcolor: selectedDuration === 1 ? '#4f46e5 !important' : 'transparent',
                 }}
               >
-                1 Year Plan
+                1 Year
               </ToggleButton>
               <ToggleButton
                 value={2}
                 sx={{
-                  px: 3,
-                  py: 1,
+                  px: { xs: 1.5, sm: 3 },
+                  py: { xs: 0.8, sm: 1 },
                   fontWeight: 800,
-                  fontSize: '0.92rem',
+                  fontSize: { xs: '0.75rem', sm: '0.92rem' },
                   borderRadius: '12px !important',
                   textTransform: 'none',
+                  whiteSpace: 'nowrap',
                   color: selectedDuration === 2 ? '#ffffff !important' : 'text.secondary',
                   bgcolor: selectedDuration === 2 ? '#4f46e5 !important' : 'transparent',
                 }}
               >
-                2 Years Plan (Save More)
+                2 Years <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, ml: 0.5 }}>(Save More)</Box>
               </ToggleButton>
               <ToggleButton
                 value={5}
                 sx={{
-                  px: 3,
-                  py: 1,
+                  px: { xs: 1.5, sm: 3 },
+                  py: { xs: 0.8, sm: 1 },
                   fontWeight: 800,
-                  fontSize: '0.92rem',
+                  fontSize: { xs: '0.75rem', sm: '0.92rem' },
                   borderRadius: '12px !important',
                   textTransform: 'none',
+                  whiteSpace: 'nowrap',
                   color: selectedDuration === 5 ? '#ffffff !important' : 'text.secondary',
                   bgcolor: selectedDuration === 5 ? '#4f46e5 !important' : 'transparent',
                 }}
               >
-                5 Years Plan (Best Value)
+                5 Years <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, ml: 0.5 }}>(Best Value)</Box>
               </ToggleButton>
             </ToggleButtonGroup>
           </Box>
         </Box>
 
         {/* Pricing Cards Grid */}
-        <Grid container spacing={4} alignItems="stretch" sx={{ mb: 10 }}>
+        <Grid container spacing={{ xs: 3, md: 4 }} alignItems="stretch" sx={{ mb: { xs: 6, md: 10 } }}>
           {pricingData.map((plan) => {
             const currentPrice = plan.prices[selectedDuration];
             const currentSavings = plan.savings[selectedDuration];
@@ -236,8 +241,8 @@ export function PricingPage() {
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
-                    borderRadius: 6,
-                    p: 1.5,
+                    borderRadius: { xs: 4, sm: 6 },
+                    p: { xs: 0.5, sm: 1.5 },
                     position: 'relative',
                     bgcolor: isDark
                       ? plan.popular
@@ -257,29 +262,11 @@ export function PricingPage() {
                       : 'none',
                     transition: 'transform 0.3s ease',
                     '&:hover': {
-                      transform: 'translateY(-6px)',
+                      transform: { md: 'translateY(-6px)' },
                     },
                   }}
                 >
-                  {plan.popular && (
-                    <Chip
-                      icon={<StarIcon sx={{ fontSize: 16, color: '#fff !important' }} />}
-                      label="Most Popular Choice"
-                      sx={{
-                        position: 'absolute',
-                        top: -16,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        bgcolor: 'linear-gradient(45deg, #0284c7, #38bdf8)',
-                        color: '#fff',
-                        fontWeight: 800,
-                        px: 1,
-                        boxShadow: '0 4px 14px rgba(56,189,248,0.4)',
-                      }}
-                    />
-                  )}
-
-                  <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <CardContent sx={{ p: { xs: 2, sm: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
                       <Box
                         sx={{
@@ -287,41 +274,43 @@ export function PricingPage() {
                           borderRadius: 3,
                           bgcolor: 'rgba(255,255,255,0.05)',
                           display: 'inline-flex',
+                          flexShrink: 0,
                         }}
                       >
                         {plan.icon}
                       </Box>
                       <Box>
-                        <Typography variant="h5" fontWeight={800} sx={{ letterSpacing: '-0.01em' }}>
+                        <Typography variant="h5" fontWeight={800} sx={{ letterSpacing: '-0.01em', fontSize: { xs: '1.15rem', sm: '1.35rem', md: '1.5rem' } }}>
                           {plan.title}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: { xs: '0.72rem', sm: '0.75rem' } }}>
                           {plan.subtitle}
                         </Typography>
                       </Box>
                     </Stack>
 
-                    <Typography variant="body2" color="text.secondary" sx={{ minHeight: 40, my: 2 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ minHeight: { sm: 40 }, my: 1.5, fontSize: { xs: '0.82rem', sm: '0.88rem' } }}>
                       {plan.description}
                     </Typography>
 
                     {/* Price Block */}
-                    <Box sx={{ mb: 3, p: 2, borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}>
-                      <Stack direction="row" alignItems="baseline" spacing={1}>
-                        <Typography variant="h3" fontWeight={900} sx={{ letterSpacing: '-0.03em', color: plan.accentColor }}>
-                          ₹{currentPrice}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" fontWeight={700}>
-                          / {selectedDuration} {selectedDuration === 1 ? 'Year' : 'Years'}
-                        </Typography>
+                    <Box sx={{ mb: 2.5, p: { xs: 1.5, sm: 2 }, borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}>
+                      <Stack direction="row" alignItems="baseline" justifyContent="space-between" flexWrap="wrap" gap={0.5}>
+                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8 }}>
+                          <Typography variant="h3" fontWeight={900} sx={{ letterSpacing: '-0.03em', color: plan.accentColor, fontSize: { xs: '1.85rem', sm: '2.4rem', md: '3rem' } }}>
+                            ₹{currentPrice}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ fontSize: { xs: '0.75rem', sm: '0.85rem' } }}>
+                            / {selectedDuration} {selectedDuration === 1 ? 'Year' : 'Years'}
+                          </Typography>
+                        </Box>
                         {currentSavings && (
                           <Chip
                             label={currentSavings}
                             size="small"
                             sx={{
-                              ml: 'auto',
                               fontWeight: 800,
-                              fontSize: '0.7rem',
+                              fontSize: '0.68rem',
                               bgcolor: 'rgba(16, 185, 129, 0.15)',
                               color: '#10b981',
                             }}
@@ -331,11 +320,11 @@ export function PricingPage() {
                     </Box>
 
                     {/* Feature List */}
-                    <Stack spacing={1.8} sx={{ mb: 4, flex: 1 }}>
+                    <Stack spacing={1.5} sx={{ mb: 3, flex: 1 }}>
                       {plan.features.map((feat) => (
-                        <Stack direction="row" spacing={1.5} alignItems="center" key={feat}>
-                          <CheckIcon sx={{ color: '#10b981', fontSize: 18 }} />
-                          <Typography variant="body2" fontWeight={500}>
+                        <Stack direction="row" spacing={1.2} alignItems="center" key={feat}>
+                          <CheckIcon sx={{ color: '#10b981', fontSize: 18, flexShrink: 0 }} />
+                          <Typography variant="body2" fontWeight={500} sx={{ fontSize: { xs: '0.8rem', sm: '0.86rem' } }}>
                             {feat}
                           </Typography>
                         </Stack>
@@ -350,10 +339,11 @@ export function PricingPage() {
                       fullWidth
                       endIcon={<ArrowForwardIcon />}
                       sx={{
-                        py: 1.5,
+                        py: 1.3,
                         borderRadius: 8,
                         fontWeight: 800,
-                        fontSize: '1rem',
+                        fontSize: { xs: '0.88rem', sm: '1rem' },
+                        textTransform: 'none',
                         background: plan.popular
                           ? 'linear-gradient(45deg, #0284c7, #38bdf8)'
                           : 'linear-gradient(45deg, #4f46e5, #ec4899)',
@@ -370,54 +360,54 @@ export function PricingPage() {
         </Grid>
 
         {/* FULL PRICING MATRIX TABLE */}
-        <Box sx={{ mb: 10 }}>
-          <Typography variant="h4" fontWeight={900} textAlign="center" gutterBottom sx={{ mb: 4, letterSpacing: '-0.02em' }}>
+        <Box sx={{ mb: { xs: 6, md: 10 } }}>
+          <Typography variant="h4" fontWeight={900} textAlign="center" gutterBottom sx={{ mb: 3, letterSpacing: '-0.02em', fontSize: { xs: '1.4rem', sm: '1.8rem', md: '2.1rem' } }}>
             Complete Pricing Matrix Breakdown
           </Typography>
           <TableContainer
             component={Paper}
             elevation={0}
             sx={{
-              borderRadius: 6,
+              borderRadius: { xs: 4, sm: 6 },
               bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
               border: '1px solid',
               borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-              overflow: 'hidden',
+              overflowX: 'auto',
             }}
           >
-            <Table>
+            <Table sx={{ minWidth: 620 }}>
               <TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 800, fontSize: '0.95rem' }}>Project Format</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>1 Year Plan</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>2 Years Plan</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>5 Years Plan</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>Best Value Savings</TableCell>
+                  <TableCell sx={{ fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.95rem' } }}>Project Format</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.95rem' } }}>1 Year Plan</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.95rem' } }}>2 Years Plan</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.95rem' } }}>5 Years Plan</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 800, fontSize: { xs: '0.8rem', sm: '0.95rem' } }}>Best Value Savings</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {pricingData.map((p) => (
                   <TableRow key={p.id} hover>
-                    <TableCell sx={{ fontWeight: 800, py: 2.5 }}>
+                    <TableCell sx={{ fontWeight: 800, py: 2 }}>
                       <Stack direction="row" spacing={1.5} alignItems="center">
                         {p.icon}
                         <Box>
-                          <Typography variant="subtitle2" fontWeight={800}>
+                          <Typography variant="subtitle2" fontWeight={800} sx={{ fontSize: { xs: '0.82rem', sm: '0.92rem' } }}>
                             {p.title}
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
                             {p.subtitle}
                           </Typography>
                         </Box>
                       </Stack>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography variant="subtitle1" fontWeight={900}>
+                      <Typography variant="subtitle1" fontWeight={900} sx={{ fontSize: { xs: '0.88rem', sm: '1rem' } }}>
                         ₹{p.prices[1]}
                       </Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography variant="subtitle1" fontWeight={900}>
+                      <Typography variant="subtitle1" fontWeight={900} sx={{ fontSize: { xs: '0.88rem', sm: '1rem' } }}>
                         ₹{p.prices[2]}
                       </Typography>
                       {p.savings[2] && (
@@ -425,7 +415,7 @@ export function PricingPage() {
                       )}
                     </TableCell>
                     <TableCell align="center">
-                      <Typography variant="subtitle1" fontWeight={900} sx={{ color: p.accentColor }}>
+                      <Typography variant="subtitle1" fontWeight={900} sx={{ color: p.accentColor, fontSize: { xs: '0.88rem', sm: '1rem' } }}>
                         ₹{p.prices[5]}
                       </Typography>
                       {p.savings[5] && (
@@ -437,7 +427,7 @@ export function PricingPage() {
                         label="Up to 33% OFF"
                         size="small"
                         color="secondary"
-                        sx={{ fontWeight: 800 }}
+                        sx={{ fontWeight: 800, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}
                       />
                     </TableCell>
                   </TableRow>
@@ -451,24 +441,24 @@ export function PricingPage() {
         <Box
           sx={{
             textAlign: 'center',
-            p: 4,
-            borderRadius: 5,
+            p: { xs: 2.5, sm: 4 },
+            borderRadius: { xs: 4, sm: 5 },
             bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
             border: '1px solid',
             borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
-            mb: 10,
+            mb: { xs: 6, md: 10 },
           }}
         >
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4} justifyContent="center" alignItems="center">
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 2, sm: 4 }} justifyContent="center" alignItems="center">
             <Stack direction="row" spacing={1.5} alignItems="center">
               <SecurityIcon sx={{ color: '#4f46e5' }} />
-              <Typography variant="body2" fontWeight={700}>
+              <Typography variant="body2" fontWeight={700} sx={{ fontSize: { xs: '0.8rem', sm: '0.88rem' } }}>
                 256-bit Encrypted Razorpay Checkout
               </Typography>
             </Stack>
             <Stack direction="row" spacing={1.5} alignItems="center">
               <StarIcon sx={{ color: '#f59e0b' }} />
-              <Typography variant="body2" fontWeight={700}>
+              <Typography variant="body2" fontWeight={700} sx={{ fontSize: { xs: '0.8rem', sm: '0.88rem' } }}>
                 Try Free Preview Before Buying
               </Typography>
             </Stack>
@@ -477,10 +467,10 @@ export function PricingPage() {
 
         {/* FAQ Accordion */}
         <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-          <Typography variant="h4" fontWeight={900} textAlign="center" gutterBottom sx={{ mb: 4, letterSpacing: '-0.02em' }}>
+          <Typography variant="h4" fontWeight={900} textAlign="center" gutterBottom sx={{ mb: 3, letterSpacing: '-0.02em', fontSize: { xs: '1.4rem', sm: '1.8rem', md: '2.1rem' } }}>
             Frequently Asked Questions
           </Typography>
-          <Stack spacing={2}>
+          <Stack spacing={1.5}>
             {faqs.map((faq, index) => (
               <Accordion
                 key={index}
@@ -494,12 +484,12 @@ export function PricingPage() {
                 }}
               >
                 <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Typography variant="subtitle1" fontWeight={700}>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ fontSize: { xs: '0.88rem', sm: '1rem' } }}>
                     {faq.q}
                   </Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7, fontSize: { xs: '0.82rem', sm: '0.88rem' } }}>
                     {faq.a}
                   </Typography>
                 </AccordionDetails>

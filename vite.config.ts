@@ -13,5 +13,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Allow public tunnel hosts for device/demo testing.
+    allowedHosts: ['.ngrok-free.app', 'localhost', '127.0.0.1'],
   },
 });
