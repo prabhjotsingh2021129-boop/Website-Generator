@@ -336,7 +336,6 @@ export function DownloadPanel({
         <PaymentDialog
           open={paymentOpen}
           projectId={projectIdForPayment}
-          projectType={config.projectType ?? 'website'}
           businessName={config.businessName}
           onClose={() => setPaymentOpen(false)}
           onPaid={async () => {

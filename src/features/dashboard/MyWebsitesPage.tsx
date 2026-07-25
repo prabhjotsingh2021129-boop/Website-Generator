@@ -950,7 +950,6 @@ export function MyWebsitesPage() {
           <PaymentDialog
             open
             projectId={renewingItem.id}
-            projectType={renewingItem.projectType}
             businessName={renewingItem.businessName || renewingItem.projectName}
             onClose={() => setRenewingItem(null)}
             onPaid={async () => {

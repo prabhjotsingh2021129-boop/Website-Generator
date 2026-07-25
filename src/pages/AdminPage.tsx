@@ -36,12 +36,16 @@ import LayersIcon from '@mui/icons-material/Layers';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import PeopleIcon from '@mui/icons-material/People';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import SaveIcon from '@mui/icons-material/Save';
 import SearchIcon from '@mui/icons-material/Search';
 
 import {
   adminUnpublishProject,
   adminUpdateProject,
+  getAdminPricing,
   getAdminUsersProjects,
+  updateAdminPricing,
+  type AdminPricingMatrixInr,
   type AdminProjectRow,
   type AdminUsersProjectsResponse,
   type AdminUserProjectsRow,
@@ -88,6 +92,8 @@ export function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<FriendlyError | null>(null);
   const [data, setData] = useState<AdminUsersProjectsResponse | null>(null);
+  const [pricing, setPricing] = useState<AdminPricingMatrixInr | null>(null);
+  const [savingPricing, setSavingPricing] = useState(false);
   const [actionLoadingProjectId, setActionLoadingProjectId] = useState<string | null>(null);
   const [editState, setEditState] = useState<{
     open: boolean;
@@ -126,9 +132,47 @@ export function AdminPage() {
       });
   };
 
+  const fetchPricing = () => {
+    getAdminPricing()
+      .then((res) => setPricing(res.matrixInr))
+      .catch((e) => setError(getFriendlyError(e, 'server')));
+  };
+
   useEffect(() => {
     fetchAdminData();
+    fetchPricing();
   }, []);
+
+  const handlePricingCellChange = (
+    projectType: 'business-card' | 'mini-site' | 'website',
+    duration: 1 | 2 | 5,
+    value: string,
+  ) => {
+    const parsed = Number(value);
+    setPricing((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        [projectType]: {
+          ...prev[projectType],
+          [duration]: Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 1,
+        },
+      };
+    });
+  };
+
+  const savePricing = async () => {
+    if (!pricing) return;
+    setSavingPricing(true);
+    try {
+      const res = await updateAdminPricing(pricing);
+      setPricing(res.matrixInr);
+    } catch (e) {
+      setError(getFriendlyError(e, 'server'));
+    } finally {
+      setSavingPricing(false);
+    }
+  };
 
   const rows = useMemo<AdminUserProjectsRow[]>(() => data?.items ?? [], [data]);
 
@@ -481,6 +525,61 @@ export function AdminPage() {
             </Paper>
           </Grid>
         </Grid>
+
+        <Paper
+          elevation={0}
+          sx={{
+            p: 3,
+            mb: 4,
+            borderRadius: 5,
+            bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
+            border: '1px solid',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+          }}
+        >
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            justifyContent="space-between"
+            alignItems={{ xs: 'flex-start', md: 'center' }}
+            gap={2}
+            sx={{ mb: 2 }}
+          >
+            <Box>
+              <Typography variant="h6" fontWeight={800}>
+                Pricing Control (INR)
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Update checkout amount for each project type and duration. Useful for live testing (e.g. set Rs.1).
+              </Typography>
+            </Box>
+            <Button
+              variant="contained"
+              startIcon={<SaveIcon />}
+              onClick={() => void savePricing()}
+              disabled={!pricing || savingPricing}
+            >
+              {savingPricing ? 'Saving...' : 'Save Pricing'}
+            </Button>
+          </Stack>
+          {pricing && (
+            <Grid container spacing={1.5}>
+              {(['business-card', 'mini-site', 'website'] as const).map((projectType) =>
+                ([1, 2, 5] as const).map((years) => (
+                  <Grid item xs={12} sm={6} md={4} key={`${projectType}-${years}`}>
+                    <TextField
+                      type="number"
+                      label={`${projectType} • ${years} year`}
+                      value={pricing[projectType][years]}
+                      onChange={(e) => handlePricingCellChange(projectType, years, e.target.value)}
+                      inputProps={{ min: 1 }}
+                      fullWidth
+                    />
+                  </Grid>
+                )),
+              )}
+            </Grid>
+          )}
+        </Paper>
 
         {/* SEARCH & FILTER CONTROLS */}
         <Paper
