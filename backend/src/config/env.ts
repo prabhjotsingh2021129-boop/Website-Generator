@@ -92,7 +92,10 @@ function buildCorsOrigins(): string[] {
 export const env = {
   ...parsed,
   corsOrigins: buildCorsOrigins(),
-  /** First configured frontend origin. */
-  primaryFrontendUrl: parseOriginList(parsed.CORS_ORIGINS ?? parsed.FRONTEND_URL)[0],
+  /**
+   * Canonical frontend origin used for generating public links.
+   * Always prefer FRONTEND_URL; CORS_ORIGINS is an allowlist and may include legacy domains.
+   */
+  primaryFrontendUrl: parsed.FRONTEND_URL.trim().replace(/\/+$/, ''),
 };
 
