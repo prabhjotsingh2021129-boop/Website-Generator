@@ -31,18 +31,28 @@ export function ShowcaseSection() {
             mb: 3
           }} 
         />
-        <Typography variant="h2" fontWeight={800} sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, lineHeight: 1.1 }}>
+        <Typography variant="h2" fontWeight={800} sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, lineHeight: 1.15, fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3rem' } }}>
           You've probably visited a SiteGen Pro site. You just didn't know it was us.
         </Typography>
 
-        {/* Categories (Static visual representation for the mockup) */}
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 6 }}>
+        {/* Categories (Horizontally scrollable on mobile) */}
+        <Box sx={{
+          display: 'flex',
+          gap: 1,
+          mt: 4,
+          overflowX: 'auto',
+          pb: 1,
+          flexWrap: { xs: 'nowrap', md: 'wrap' },
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' }
+        }}>
           {categories.map((cat, i) => (
             <Chip 
               key={cat} 
               label={cat} 
               sx={{ 
                 fontWeight: 700, 
+                flexShrink: 0,
                 bgcolor: i === 0 ? 'primary.main' : 'background.paper', 
                 color: i === 0 ? '#fff' : 'text.primary',
                 boxShadow: i === 0 ? '0 4px 12px rgba(79, 70, 229, 0.2)' : 'none',

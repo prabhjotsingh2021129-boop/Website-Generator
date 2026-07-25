@@ -1,7 +1,38 @@
 import { useState, useEffect, useMemo } from 'react';
-import { AppBar, Box, Toolbar, Container, Button, Stack, IconButton } from '@mui/material';
-import { LightMode, DarkMode } from '@mui/icons-material';
-import { Outlet, Link as RouterLink, useLocation } from 'react-router-dom';
+import {
+  AppBar,
+  Box,
+  Toolbar,
+  Container,
+  Button,
+  Stack,
+  IconButton,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Avatar,
+  Typography,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  Divider,
+  Badge,
+  Chip,
+} from '@mui/material';
+import {
+  LightMode,
+  DarkMode,
+  Menu as MenuIcon,
+  Close as CloseIcon,
+  KeyboardArrowDown as ArrowDownIcon,
+  FolderSpecial as FolderIcon,
+  AddCircleOutline as AddCircleIcon,
+  AdminPanelSettings as AdminIcon,
+  Logout as LogoutIcon,
+} from '@mui/icons-material';
+import { Outlet, Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthContext';
 import { AuthModal } from '@/features/auth/AuthModal';
 import { AppFooter } from './AppFooter';
@@ -32,7 +63,10 @@ function phoneMatches(actual?: string | null, expected?: string): boolean {
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [authOpen, setAuthOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuAnchor, setUserMenuAnchor] = useState<null | HTMLElement>(null);
   const location = useLocation();
   const isHome = location.pathname === '/';
   const [pastHero, setPastHero] = useState(!isHome);
@@ -53,7 +87,6 @@ export function AppLayout() {
         setPastHero(false);
         return;
       }
-      // Solid nav once the hero has fully cleared the sticky bar
       setPastHero(hero.getBoundingClientRect().bottom <= NAVBAR_HEIGHT);
     };
 
@@ -115,15 +148,6 @@ export function AppLayout() {
     '&:hover': { opacity: 1, bgcolor: navTokens.hoverBg },
   };
 
-  const textBtnSx = {
-    fontWeight: 600,
-    opacity: 0.9,
-    color: 'inherit',
-    textTransform: 'none' as const,
-    transition: 'opacity 0.2s ease, background-color 0.2s ease',
-    '&:hover': { opacity: 1, bgcolor: navTokens.hoverBg },
-  };
-
   const isAdminUser = useMemo(() => {
     if (!user) return false;
     const adminEmail = normalizeEmail(import.meta.env.VITE_ADMIN_EMAIL);
@@ -132,6 +156,22 @@ export function AppLayout() {
     const isPhoneMatch = adminPhone && phoneMatches(user.phoneNumber, adminPhone);
     return Boolean(isEmailMatch || isPhoneMatch);
   }, [user]);
+
+  const userDisplayName = useMemo(() => {
+    if (!user) return '';
+    if (user.email) return user.email.split('@')[0];
+    if (user.phoneNumber) return user.phoneNumber;
+    return 'User';
+  }, [user]);
+
+  const userFullIdentifier = useMemo(() => {
+    if (!user) return '';
+    return user.email || user.phoneNumber || 'Logged in user';
+  }, [user]);
+
+  const userInitial = useMemo(() => {
+    return userDisplayName.charAt(0).toUpperCase() || 'U';
+  }, [userDisplayName]);
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
@@ -142,7 +182,7 @@ export function AppLayout() {
           bgcolor: 'transparent',
           color: navTokens.color,
           boxShadow: navTokens.shadow,
-          zIndex: (t) => t.zIndex.drawer + 1,
+          zIndex: (t) => t.zIndex.appBar,
           transition: `color ${NAV_TRANSITION}, box-shadow ${NAV_TRANSITION}`,
           '&::before': {
             content: '""',
@@ -171,10 +211,10 @@ export function AppLayout() {
           },
         }}
       >
-        <Container maxWidth="xl">
+        <Container maxWidth={false} sx={{ px: { xs: 2, sm: 3, md: 4, lg: 5 } }}>
           <Toolbar disableGutters sx={{ height: 72, gap: 2 }}>
             <SiteGenLogo
-              size={38}
+              size={44}
               showWordmark
               asLink
               wordmarkSx={atHeroTop && isDark ? { filter: 'brightness(1.12)' } : undefined}
@@ -202,40 +242,107 @@ export function AppLayout() {
 
             <Stack
               direction="row"
-              spacing={{ xs: 1, sm: 1.5 }}
+              spacing={{ xs: 0.5, sm: 1.5 }}
               sx={{ ml: { xs: 'auto', lg: 0 }, alignItems: 'center' }}
             >
-              <Button
-                component={RouterLink}
-                to="/create-project"
-                sx={{
-                  ...textBtnSx,
-                  display: { xs: 'inline-flex', lg: 'none' },
-                  fontSize: '0.85rem',
-                }}
-              >
-                Create Project
-              </Button>
               <IconButton onClick={toggleMode} color="inherit" sx={iconHoverSx} aria-label="Toggle theme">
                 {isDark ? <LightMode /> : <DarkMode />}
               </IconButton>
-              {user && (
-                <Button component={RouterLink} to="/dashboard/my-projects" sx={textBtnSx}>
-                  My Projects
-                </Button>
-              )}
-              {user && isAdminUser && (
-                <Button component={RouterLink} to="/admin" sx={textBtnSx}>
-                  Admin
-                </Button>
-              )}
+
+              <IconButton
+                onClick={() => setMobileMenuOpen(true)}
+                color="inherit"
+                sx={{
+                  ...iconHoverSx,
+                  display: { xs: 'inline-flex', lg: 'none' },
+                }}
+                aria-label="Open mobile menu"
+              >
+                <MenuIcon />
+              </IconButton>
+
               {user ? (
-                <Button onClick={() => void logout()} sx={textBtnSx}>
-                  Logout
-                </Button>
+                /* USER PROFILE CHIP (Desktop & Tablet) */
+                <Box
+                  onClick={(e) => setUserMenuAnchor(e.currentTarget)}
+                  sx={{
+                    display: { xs: 'none', sm: 'flex' },
+                    alignItems: 'center',
+                    gap: 1.2,
+                    pl: 0.8,
+                    pr: 1.5,
+                    py: 0.6,
+                    borderRadius: '999px',
+                    border: '1px solid',
+                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+                    bgcolor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+                    backdropFilter: 'blur(12px)',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    boxShadow: isDark ? '0 4px 14px rgba(0,0,0,0.3)' : '0 4px 14px rgba(0,0,0,0.06)',
+                    '&:hover': {
+                      borderColor: '#4f46e5',
+                      bgcolor: isDark ? 'rgba(255,255,255,0.1)' : '#ffffff',
+                      transform: 'translateY(-1px)',
+                    },
+                  }}
+                >
+                  <Badge
+                    overlap="circular"
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    variant="dot"
+                    sx={{
+                      '& .MuiBadge-badge': {
+                        bgcolor: '#10b981',
+                        boxShadow: `0 0 0 2px ${isDark ? '#0c0e12' : '#ffffff'}`,
+                      },
+                    }}
+                  >
+                    <Avatar
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        fontSize: '0.88rem',
+                        fontWeight: 800,
+                        background: 'linear-gradient(135deg, #4f46e5 0%, #a855f7 100%)',
+                        color: '#ffffff',
+                        boxShadow: '0 2px 8px rgba(79, 70, 229, 0.4)',
+                      }}
+                    >
+                      {userInitial}
+                    </Avatar>
+                  </Badge>
+                  <Box sx={{ minWidth: 0, maxWidth: 140 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 800,
+                        fontSize: '0.82rem',
+                        lineHeight: 1.2,
+                        color: navTokens.color,
+                      }}
+                      noWrap
+                    >
+                      {userDisplayName}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        display: 'block',
+                        fontSize: '0.66rem',
+                        color: isAdminUser ? '#ec4899' : '#10b981',
+                        fontWeight: 700,
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      {isAdminUser ? 'Super Admin' : 'Pro Account'}
+                    </Typography>
+                  </Box>
+                  <ArrowDownIcon sx={{ fontSize: 18, color: 'text.secondary', ml: -0.5 }} />
+                </Box>
               ) : (
                 <>
-                  <Button onClick={() => setAuthOpen(true)} sx={{ ...textBtnSx, display: { xs: 'none', sm: 'inline-flex' } }}>
+                  <Button onClick={() => setAuthOpen(true)} sx={{ fontWeight: 600, color: 'inherit', textTransform: 'none', display: { xs: 'none', sm: 'inline-flex' } }}>
                     Sign In
                   </Button>
                   <Button
@@ -244,9 +351,10 @@ export function AppLayout() {
                     sx={{
                       ...brandGradientCtaSx,
                       borderRadius: '999px',
-                      px: { xs: 2.5, sm: 3 },
-                      py: 1,
-                      fontSize: { xs: '0.85rem', sm: '0.95rem' },
+                      px: { xs: 2, sm: 3 },
+                      py: 0.8,
+                      fontSize: { xs: '0.82rem', sm: '0.95rem' },
+                      display: { xs: 'none', sm: 'inline-flex' },
                     }}
                   >
                     Get Started
@@ -257,6 +365,297 @@ export function AppLayout() {
           </Toolbar>
         </Container>
       </AppBar>
+
+      {/* USER PROFILE DROPDOWN MENU */}
+      <Menu
+        anchorEl={userMenuAnchor}
+        open={Boolean(userMenuAnchor)}
+        onClose={() => setUserMenuAnchor(null)}
+        PaperProps={{
+          sx: {
+            mt: 1.5,
+            width: 260,
+            borderRadius: 4,
+            bgcolor: isDark ? '#0c0e12' : '#ffffff',
+            color: isDark ? '#ffffff' : '#0f172a',
+            border: '1px solid',
+            borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
+            boxShadow: isDark
+              ? '0 20px 40px -10px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05)'
+              : '0 20px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)',
+            p: 1,
+          },
+        }}
+        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+      >
+        {/* User Card Header inside Dropdown */}
+        <Box sx={{ p: 1.5, mb: 1, borderRadius: 3, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' }}>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Avatar
+              sx={{
+                width: 40,
+                height: 40,
+                fontWeight: 800,
+                background: 'linear-gradient(135deg, #4f46e5 0%, #a855f7 100%)',
+                color: '#ffffff',
+                boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+              }}
+            >
+              {userInitial}
+            </Avatar>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography variant="subtitle2" fontWeight={800} noWrap sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                {userDisplayName}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', fontSize: '0.72rem' }}>
+                {userFullIdentifier}
+              </Typography>
+              <Chip
+                label={isAdminUser ? 'SUPER ADMIN' : 'PRO ACCOUNT'}
+                size="small"
+                sx={{
+                  mt: 0.5,
+                  height: 18,
+                  fontSize: '0.62rem',
+                  fontWeight: 800,
+                  bgcolor: isAdminUser ? 'rgba(236,72,153,0.15)' : 'rgba(16,185,129,0.15)',
+                  color: isAdminUser ? '#ec4899' : '#10b981',
+                  border: '1px solid',
+                  borderColor: isAdminUser ? 'rgba(236,72,153,0.3)' : 'rgba(16,185,129,0.3)',
+                }}
+              />
+            </Box>
+          </Stack>
+        </Box>
+
+        <MenuItem
+          onClick={() => {
+            setUserMenuAnchor(null);
+            navigate('/dashboard/my-projects');
+          }}
+          sx={{ borderRadius: 2, py: 1 }}
+        >
+          <ListItemIcon sx={{ color: '#4f46e5', minWidth: 32 }}>
+            <FolderIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="My Projects" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.88rem' }} />
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            setUserMenuAnchor(null);
+            navigate('/create-project');
+          }}
+          sx={{ borderRadius: 2, py: 1 }}
+        >
+          <ListItemIcon sx={{ color: '#ec4899', minWidth: 32 }}>
+            <AddCircleIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Create New Project" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.88rem' }} />
+        </MenuItem>
+
+        {isAdminUser && (
+          <MenuItem
+            onClick={() => {
+              setUserMenuAnchor(null);
+              navigate('/admin');
+            }}
+            sx={{ borderRadius: 2, py: 1 }}
+          >
+            <ListItemIcon sx={{ color: '#f59e0b', minWidth: 32 }}>
+              <AdminIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Admin Console" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.88rem' }} />
+          </MenuItem>
+        )}
+
+        <Divider sx={{ my: 1 }} />
+
+        <MenuItem
+          onClick={() => {
+            setUserMenuAnchor(null);
+            void logout();
+          }}
+          sx={{ borderRadius: 2, py: 1, color: '#ef4444' }}
+        >
+          <ListItemIcon sx={{ color: '#ef4444', minWidth: 32 }}>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Sign Out" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.88rem' }} />
+        </MenuItem>
+      </Menu>
+
+      {/* MOBILE NAVIGATION DRAWER */}
+      <Drawer
+        anchor="right"
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        PaperProps={{
+          sx: {
+            width: 290,
+            bgcolor: isDark ? '#0c0e12' : '#ffffff',
+            color: isDark ? '#ffffff' : '#0f172a',
+            p: 2.5,
+          },
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2.5 }}>
+          <SiteGenLogo size={32} showWordmark />
+          <IconButton
+            onClick={() => setMobileMenuOpen(false)}
+            color="inherit"
+            sx={{
+              bgcolor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+              '&:hover': {
+                bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
+              },
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+
+        {/* User Card in Mobile Drawer */}
+        {user && (
+          <Box
+            sx={{
+              p: 2,
+              mb: 2.5,
+              borderRadius: 4,
+              bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+              border: '1px solid',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+            }}
+          >
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Badge
+                overlap="circular"
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                variant="dot"
+                sx={{
+                  '& .MuiBadge-badge': {
+                    bgcolor: '#10b981',
+                    boxShadow: `0 0 0 2px ${isDark ? '#0c0e12' : '#ffffff'}`,
+                  },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    fontWeight: 800,
+                    background: 'linear-gradient(135deg, #4f46e5 0%, #a855f7 100%)',
+                    color: '#ffffff',
+                    boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+                  }}
+                >
+                  {userInitial}
+                </Avatar>
+              </Badge>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography variant="subtitle2" fontWeight={800} noWrap sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                  {userDisplayName}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', fontSize: '0.72rem', mt: 0.2 }}>
+                  {userFullIdentifier}
+                </Typography>
+                <Chip
+                  label={isAdminUser ? 'SUPER ADMIN' : 'PRO ACCOUNT'}
+                  size="small"
+                  sx={{
+                    mt: 0.5,
+                    height: 18,
+                    fontSize: '0.62rem',
+                    fontWeight: 800,
+                    bgcolor: isAdminUser ? 'rgba(236,72,153,0.15)' : 'rgba(16,185,129,0.15)',
+                    color: isAdminUser ? '#ec4899' : '#10b981',
+                    border: '1px solid',
+                    borderColor: isAdminUser ? 'rgba(236,72,153,0.3)' : 'rgba(16,185,129,0.3)',
+                  }}
+                />
+              </Box>
+            </Stack>
+          </Box>
+        )}
+        <List disablePadding>
+          <ListItem disablePadding>
+            <ListItemButton
+              component={RouterLink}
+              to="/create-project"
+              onClick={() => setMobileMenuOpen(false)}
+              sx={{ borderRadius: 3, my: 0.5, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5' }}
+            >
+              <ListItemText primary="Create Project" primaryTypographyProps={{ fontWeight: 800 }} />
+            </ListItemButton>
+          </ListItem>
+
+          {MAIN_NAV_LINKS.map((item) => (
+            <ListItem disablePadding key={item.to}>
+              <ListItemButton
+                component={RouterLink}
+                to={item.to}
+                onClick={() => setMobileMenuOpen(false)}
+                sx={{ borderRadius: 3, my: 0.25 }}
+              >
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: 600 }} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+
+          {user && (
+            <ListItem disablePadding>
+              <ListItemButton
+                component={RouterLink}
+                to="/dashboard/my-projects"
+                onClick={() => setMobileMenuOpen(false)}
+                sx={{ borderRadius: 3, my: 0.25 }}
+              >
+                <ListItemText primary="My Projects" primaryTypographyProps={{ fontWeight: 700 }} />
+              </ListItemButton>
+            </ListItem>
+          )}
+
+          {user && isAdminUser && (
+            <ListItem disablePadding>
+              <ListItemButton
+                component={RouterLink}
+                to="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                sx={{ borderRadius: 3, my: 0.25 }}
+              >
+                <ListItemText primary="Admin Control" primaryTypographyProps={{ fontWeight: 700 }} />
+              </ListItemButton>
+            </ListItem>
+          )}
+
+          {user ? (
+            <ListItem disablePadding>
+              <ListItemButton
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void logout();
+                }}
+                sx={{ borderRadius: 3, my: 0.5, color: '#ef4444' }}
+              >
+                <ListItemText primary="Logout" primaryTypographyProps={{ fontWeight: 700 }} />
+              </ListItemButton>
+            </ListItem>
+          ) : (
+            <ListItem disablePadding>
+              <ListItemButton
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAuthOpen(true);
+                }}
+                sx={{ borderRadius: 3, my: 0.5 }}
+              >
+                <ListItemText primary="Sign In" primaryTypographyProps={{ fontWeight: 700 }} />
+              </ListItemButton>
+            </ListItem>
+          )}
+        </List>
+      </Drawer>
       <Box component="main" sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Outlet />
       </Box>

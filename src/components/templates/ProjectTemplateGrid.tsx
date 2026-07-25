@@ -11,6 +11,7 @@ import {
   Grid,
   IconButton,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { getSampleConfig } from '@/data/sampleData';
@@ -149,6 +150,8 @@ export function ProjectTemplateGrid({ projectType }: { projectType: ProjectType 
   const setBusinessType = useSiteStore((s) => s.setBusinessType);
   const setConfig = useSiteStore((s) => s.setConfig);
   const options = PROJECT_TEMPLATE_OPTIONS[projectType] || [];
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
 
   const [previewTemplate, setPreviewTemplate] = useState<ProjectTemplateOption | null>(null);
 
@@ -207,17 +210,21 @@ export function ProjectTemplateGrid({ projectType }: { projectType: ProjectType 
                   display: 'flex',
                   flexDirection: 'column',
                   borderRadius: '24px',
-                  bgcolor: 'rgba(15, 23, 42, 0.65)',
-                  backdropFilter: 'blur(16px)',
-                  border: `1px solid ${themeStyle.borderColor}`,
+                  bgcolor: isDark ? 'rgba(15, 23, 42, 0.65)' : '#ffffff',
+                  backdropFilter: isDark ? 'blur(16px)' : 'none',
+                  border: isDark ? `1px solid ${themeStyle.borderColor}` : '1px solid rgba(0, 0, 0, 0.08)',
                   overflow: 'hidden',
                   position: 'relative',
-                  boxShadow: `0 20px 40px -15px ${themeStyle.bgGlow}`,
+                  boxShadow: isDark
+                    ? `0 20px 40px -15px ${themeStyle.bgGlow}`
+                    : '0 10px 30px -5px rgba(0, 0, 0, 0.06)',
                   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   '&:hover': {
                     transform: 'translateY(-6px)',
-                    borderColor: '#ffffff',
-                    boxShadow: `0 30px 60px -12px ${themeStyle.bgGlow}`,
+                    borderColor: isDark ? '#ffffff' : themeStyle.badgeColor,
+                    boxShadow: isDark
+                      ? `0 30px 60px -12px ${themeStyle.bgGlow}`
+                      : `0 20px 40px -10px ${themeStyle.bgGlow}`,
                   },
                 }}
               >
@@ -265,7 +272,7 @@ export function ProjectTemplateGrid({ projectType }: { projectType: ProjectType 
                   {/* Description */}
                   <Typography
                     sx={{
-                      color: '#cbd5e1',
+                      color: isDark ? '#cbd5e1' : '#475569',
                       fontSize: '0.9rem',
                       lineHeight: 1.6,
                       mb: 2.5,
@@ -283,14 +290,14 @@ export function ProjectTemplateGrid({ projectType }: { projectType: ProjectType 
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 0.6,
-                          bgcolor: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(79, 70, 229, 0.06)',
+                          border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(79, 70, 229, 0.15)',
                           borderRadius: '8px',
                           px: 1.2,
                           py: 0.4,
                           fontSize: '0.74rem',
                           fontWeight: 600,
-                          color: '#e2e8f0',
+                          color: isDark ? '#e2e8f0' : '#4338ca',
                         }}
                       >
                         <Box
@@ -323,12 +330,12 @@ export function ProjectTemplateGrid({ projectType }: { projectType: ProjectType 
                           fontWeight: 700,
                           fontSize: '0.82rem',
                           textTransform: 'none',
-                          borderColor: 'rgba(255, 255, 255, 0.2)',
-                          color: '#ffffff',
-                          bgcolor: 'rgba(255, 255, 255, 0.05)',
+                          borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.15)',
+                          color: isDark ? '#ffffff' : '#334155',
+                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#ffffff',
                           '&:hover': {
                             borderColor: themeStyle.badgeColor,
-                            bgcolor: 'rgba(255, 255, 255, 0.12)',
+                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(79, 70, 229, 0.05)',
                           },
                         }}
                       >

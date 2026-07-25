@@ -40,15 +40,15 @@ export function ChatSimulationSection() {
       overflow: 'hidden' 
     }}>
       <Container maxWidth="lg">
-        <Grid container spacing={8} alignItems="center">
+        <Grid container spacing={{ xs: 4, md: 8 }} alignItems="center">
           
           {/* Left Column: Text */}
           <Grid item xs={12} md={6}>
-            <Typography variant="h2" fontWeight={900} sx={{ color: 'text.primary', letterSpacing: '-0.04em', lineHeight: 1.1 }}>
+            <Typography variant="h2" fontWeight={900} sx={{ color: 'text.primary', letterSpacing: '-0.04em', lineHeight: 1.15, fontSize: { xs: '1.85rem', sm: '2.5rem', md: '3rem' } }}>
               Unlimited Edits.<br/>
               Just let us know
             </Typography>
-            <Typography variant="h6" sx={{ mt: 4, color: 'text.secondary', fontWeight: 400, maxWidth: 400, lineHeight: 1.6 }}>
+            <Typography variant="h6" sx={{ mt: { xs: 2, md: 4 }, color: 'text.secondary', fontWeight: 400, maxWidth: 400, lineHeight: 1.6, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
               Want to add a promo? Update a photo? Change your hours? Just send us a message and consider it done.
             </Typography>
           </Grid>
@@ -60,7 +60,7 @@ export function ChatSimulationSection() {
               width: '100%', 
               maxWidth: 420, 
               mx: 'auto',
-              height: 540,
+              height: { xs: 460, sm: 540 },
               bgcolor: isLight ? '#ffffff' : 'background.paper', 
               borderRadius: 3, 
               border: '1px solid',

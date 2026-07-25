@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="s6c-g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+    <linearGradient id="s6c-g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+    <linearGradient id="s6c-g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <filter id="s6c-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#ec4899" flood-opacity="0.6" />
+    </filter>
+  </defs>
+  <!-- TRANSPARENT BACKGROUND -->
+  <!-- Browser Card 1 (Top arm of S) -->
+  <g filter="url(#s6c-glow)">
+    <rect x="34" y="10" width="56" height="28" rx="8" fill="url(#s6c-g1)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.5" />
+    <circle cx="42" cy="18" r="2" fill="#ffffff" />
+    <circle cx="48" cy="18" r="2" fill="#ffffff" opacity="0.6" />
+    <circle cx="54" cy="18" r="2" fill="#ffffff" opacity="0.4" />
+    <line x1="34" y1="24" x2="90" y2="24" stroke="#ffffff" stroke-width="1" opacity="0.3" />
+  </g>
+
+  <!-- Browser Card 2 (Middle arm of S) -->
+  <g filter="url(#s6c-glow)">
+    <rect x="10" y="36" width="56" height="28" rx="8" fill="url(#s6c-g2)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.5" />
+    <circle cx="18" cy="44" r="2" fill="#ffffff" />
+    <circle cx="24" cy="44" r="2" fill="#ffffff" opacity="0.6" />
+    <circle cx="30" cy="44" r="2" fill="#ffffff" opacity="0.4" />
+    <line x1="10" y1="50" x2="66" y2="50" stroke="#ffffff" stroke-width="1" opacity="0.3" />
+  </g>
+
+  <!-- Browser Card 3 (Bottom arm of S) -->
+  <g filter="url(#s6c-glow)">
+    <rect x="34" y="62" width="56" height="28" rx="8" fill="url(#s6c-g3)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.5" />
+    <circle cx="42" cy="70" r="2" fill="#ffffff" />
+    <circle cx="48" cy="70" r="2" fill="#ffffff" opacity="0.6" />
+    <circle cx="54" cy="70" r="2" fill="#ffffff" opacity="0.4" />
+    <line x1="34" y1="76" x2="90" y2="76" stroke="#ffffff" stroke-width="1" opacity="0.3" />
+  </g>
+
+  <!-- AI Spark Accent -->
+  <path d="M 82 2 C 82 7, 85 10, 90 10 C 85 10, 82 13, 82 18 C 82 13, 79 10, 74 10 C 79 10, 82 7, 82 2 Z" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
+</svg>

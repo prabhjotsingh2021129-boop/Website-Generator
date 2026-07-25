@@ -14,11 +14,11 @@ export function ValueFlowSection() {
       backgroundSize: '24px 24px'
     }}>
       <Container maxWidth="lg">
-        <Box textAlign="center" mb={10}>
-          <Typography variant="h3" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, mx: 'auto' }}>
+        <Box textAlign="center" mb={{ xs: 4, md: 10 }}>
+          <Typography variant="h3" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', maxWidth: 800, mx: 'auto', fontSize: { xs: '1.65rem', sm: '2.4rem', md: '3.2rem' }, lineHeight: 1.25 }}>
             Your business needs more than one link in bio.
           </Typography>
-          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
+          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, fontSize: { xs: '0.95rem', sm: '1.25rem' } }}>
             Build a complete presence stack: digital card, mini site, and full website from one account.
           </Typography>
         </Box>

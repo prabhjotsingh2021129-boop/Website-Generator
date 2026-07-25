@@ -108,31 +108,24 @@ export function HeroSection() {
         transition: 'background-color 0.3s ease',
       }}
     >
-      {/* Layer 1: full-height scrolling cards (background) */}
+      {/* Layer 1: full-height scrolling cards (background - Desktop only) */}
       <Box
         aria-hidden
         sx={{
           position: 'absolute',
-          top: { xs: 120, md: -48 },
-          bottom: { xs: -80, md: -48 },
+          top: -48,
+          bottom: -48,
           right: 0,
-          width: { xs: '100%', md: '62%', lg: '58%' },
+          width: { md: '62%', lg: '58%' },
           zIndex: 0,
-          display: 'flex',
-          gap: { xs: 1.5, md: 2, lg: 2.5 },
-          px: { xs: 2, md: 0 },
-          pr: { md: 0 },
-          opacity: { xs: 0.5, md: 1 },
-          maskImage: {
-            xs: 'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-            md: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
-          },
-          WebkitMaskImage: {
-            xs: 'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-            md: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
-          },
-          WebkitMaskComposite: { md: 'source-in' },
-          maskComposite: { md: 'intersect' },
+          display: { xs: 'none', md: 'flex' },
+          gap: { md: 2, lg: 2.5 },
+          pr: 0,
+          opacity: 1,
+          maskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+          WebkitMaskComposite: 'source-in',
+          maskComposite: 'intersect',
         }}
       >
         <ScrollColumn items={COL1} animation={`${scrollUp} 40s linear infinite`} cardShadow={t.cardShadow} />
@@ -145,7 +138,7 @@ export function HeroSection() {
         />
       </Box>
 
-      {/* Layer 2: gradient veil over animation */}
+      {/* Layer 2: gradient veil over animation (Desktop only) */}
       <Box
         aria-hidden
         sx={{
@@ -153,10 +146,8 @@ export function HeroSection() {
           inset: 0,
           zIndex: 1,
           pointerEvents: 'none',
-          background: {
-            xs: t.mobileOverlayGradient,
-            md: t.overlayGradient,
-          },
+          display: { xs: 'none', md: 'block' },
+          background: t.overlayGradient,
           transition: 'background 0.3s ease',
         }}
       />
@@ -197,8 +188,8 @@ export function HeroSection() {
             component="h1"
             sx={{
               fontWeight: 800,
-              fontSize: { xs: '2.25rem', sm: '2.75rem', md: '3.25rem', lg: '3.5rem' },
-              lineHeight: 1.08,
+              fontSize: { xs: '1.85rem', sm: '2.5rem', md: '3.25rem', lg: '3.5rem' },
+              lineHeight: 1.12,
               letterSpacing: '-0.03em',
               mb: { xs: 2, md: 3 },
               color: t.headline,
@@ -213,7 +204,7 @@ export function HeroSection() {
           <Typography
             sx={{
               color: t.body,
-              fontSize: { xs: '1rem', md: '1.125rem' },
+              fontSize: { xs: '0.95rem', sm: '1.05rem', md: '1.125rem' },
               lineHeight: 1.65,
               mb: { xs: 3, md: 4 },
               maxWidth: 480,
@@ -230,6 +221,7 @@ export function HeroSection() {
               alignItems: 'stretch',
               gap: 1.5,
               maxWidth: 520,
+              width: '100%',
             }}
           >
             <Box
@@ -240,7 +232,7 @@ export function HeroSection() {
                 bgcolor: t.inputBg,
                 border: '1px solid',
                 borderColor: t.inputBorder,
-                borderRadius: '999px',
+                borderRadius: { xs: '16px', sm: '999px' },
                 px: 2.5,
                 py: 0.5,
                 minHeight: 52,
@@ -255,38 +247,78 @@ export function HeroSection() {
                 onKeyDown={(e) => e.key === 'Enter' && handleStart()}
                 sx={{
                   flex: 1,
-                  fontSize: '1rem',
+                  fontSize: { xs: '0.95rem', sm: '1rem' },
                   color: t.inputText,
                   '& input::placeholder': { color: t.inputPlaceholder, opacity: 1 },
                 }}
               />
             </Box>
-              <Button
-                variant="contained"
-                endIcon={<ArrowForwardIcon />}
-                onClick={handleStart}
-                sx={{
-                  ...brandGradientCtaSx,
-                  borderRadius: '999px',
-                  px: 4,
-                  py: 1.5,
-                  minHeight: 52,
-                  fontSize: '1rem',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Start
-              </Button>
+            <Button
+              variant="contained"
+              endIcon={<ArrowForwardIcon />}
+              onClick={handleStart}
+              sx={{
+                ...brandGradientCtaSx,
+                borderRadius: { xs: '16px', sm: '999px' },
+                px: 4,
+                py: 1.5,
+                minHeight: 52,
+                fontSize: '1rem',
+                whiteSpace: 'nowrap',
+                width: { xs: '100%', sm: 'auto' },
+              }}
+            >
+              Start
+            </Button>
           </Box>
 
           <Typography sx={{ mt: 2, color: t.finePrint, fontSize: '0.875rem' }}>
             Free start. Multi-project account. 30 seconds.
           </Typography>
+
+          {/* Mobile Format Badges Strip */}
+          <Box
+            sx={{
+              display: { xs: 'flex', md: 'none' },
+              gap: 1,
+              mt: 3,
+              pt: 2.5,
+              borderTop: '1px solid',
+              borderColor: t.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
+            }}
+          >
+            {[
+              { label: '📇 Digital vCards', desc: 'NFC & QR Ready' },
+              { label: '📱 Mini Sites', desc: '1-Page Business Showcase' },
+              { label: '🌐 Full Websites', desc: 'Multi-Page Builder' },
+            ].map((item, idx) => (
+              <Box
+                key={idx}
+                sx={{
+                  p: 1.2,
+                  px: 1.6,
+                  borderRadius: 3,
+                  bgcolor: t.isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
+                  border: '1px solid',
+                  borderColor: t.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
+                  boxShadow: t.isDark ? 'none' : '0 4px 12px rgba(0,0,0,0.04)',
+                  flexShrink: 0,
+                }}
+              >
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: t.headline, whiteSpace: 'nowrap' }}>
+                  {item.label}
+                </Typography>
+                <Typography sx={{ fontSize: '0.68rem', color: t.body, whiteSpace: 'nowrap', mt: 0.2 }}>
+                  {item.desc}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
         </Box>
       </Container>
-
-      {/* Spacer on mobile so cards peek below copy */}
-      <Box sx={{ display: { xs: 'block', md: 'none' }, height: 280 }} />
     </Box>
   );
 }

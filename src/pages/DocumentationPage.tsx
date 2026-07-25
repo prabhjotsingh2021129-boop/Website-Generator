@@ -703,7 +703,7 @@ export function DocumentationPage() {
   });
 
   return (
-    <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'background.default', position: 'relative', overflow: 'hidden' }}>
+    <Box sx={{ py: { xs: 4, sm: 6, md: 10 }, bgcolor: 'background.default', position: 'relative', overflowX: 'hidden' }}>
       {/* Ambient Radial Gradient Background Glow */}
       <Box
         sx={{
@@ -712,6 +712,7 @@ export function DocumentationPage() {
           left: '50%',
           transform: 'translateX(-50%)',
           width: 800,
+          maxWidth: '100vw',
           height: 400,
           background: 'radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(236, 72, 153, 0.08) 50%, transparent 70%)',
           filter: 'blur(60px)',
@@ -720,9 +721,9 @@ export function DocumentationPage() {
         }}
       />
 
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, px: { xs: 2, sm: 3 } }}>
         {/* Hero Title Section */}
-        <Box sx={{ textAlign: 'center', mb: { xs: 6, md: 8 } }}>
+        <Box sx={{ textAlign: 'center', mb: { xs: 4, sm: 6, md: 8 } }}>
           <Chip
             icon={<MenuBookIcon sx={{ fontSize: 16 }} />}
             label="Platform User Manual"
@@ -742,8 +743,9 @@ export function DocumentationPage() {
             fontWeight={900}
             gutterBottom
             sx={{
-              fontSize: { xs: '2.4rem', sm: '3.2rem', md: '4rem' },
+              fontSize: { xs: '1.75rem', sm: '2.8rem', md: '4rem' },
               letterSpacing: '-0.03em',
+              lineHeight: 1.2,
               background: 'linear-gradient(135deg, #4f46e5 0%, #ec4899 50%, #818cf8 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -754,7 +756,7 @@ export function DocumentationPage() {
           <Typography
             variant="h6"
             color="text.secondary"
-            sx={{ maxWidth: 700, mx: 'auto', fontWeight: 400, fontSize: { xs: '1rem', sm: '1.2rem' }, mb: 4 }}
+            sx={{ maxWidth: 700, mx: 'auto', fontWeight: 400, fontSize: { xs: '0.88rem', sm: '1.05rem', md: '1.2rem' }, mb: { xs: 3, sm: 4 } }}
           >
             Learn how to create, customize, publish live, and manage digital business cards, mini sites, and full websites.
           </Typography>
@@ -778,7 +780,8 @@ export function DocumentationPage() {
                   boxShadow: isDark ? '0 8px 30px rgba(0,0,0,0.4)' : '0 8px 30px rgba(0,0,0,0.06)',
                   border: '1px solid',
                   borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-                  px: 1,
+                  px: { xs: 0.5, sm: 1 },
+                  fontSize: { xs: '0.85rem', sm: '1rem' },
                 },
               }}
             />
@@ -786,26 +789,37 @@ export function DocumentationPage() {
         </Box>
 
         {/* MAIN DOCUMENTATION LAYOUT GRID */}
-        <Grid container spacing={4}>
+        <Grid container spacing={{ xs: 3, md: 4 }}>
           {/* Left Sidebar Index Card */}
           <Grid item xs={12} md={3.5}>
             <Paper
               elevation={0}
               sx={{
-                p: 2.5,
-                borderRadius: '20px',
+                p: { xs: 1.5, sm: 2.5 },
+                borderRadius: { xs: '16px', sm: '20px' },
                 bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
                 border: '1.5px solid',
                 borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
                 boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(0,0,0,0.05)',
                 position: { md: 'sticky' },
                 top: 90,
+                maxWidth: '100%',
               }}
             >
               <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ px: 1, letterSpacing: '0.08em' }}>
                 DOCUMENTATION INDEX
               </Typography>
-              <Stack spacing={1} sx={{ mt: 2 }}>
+              <Stack
+                direction={{ xs: 'row', md: 'column' }}
+                spacing={1}
+                sx={{
+                  mt: 1.5,
+                  overflowX: { xs: 'auto', md: 'visible' },
+                  pb: { xs: 1, md: 0 },
+                  scrollbarWidth: 'none',
+                  '&::-webkit-scrollbar': { display: 'none' },
+                }}
+              >
                 {docSections.map((sec) => {
                   const isActive = activeTab === sec.id;
                   return (
@@ -814,12 +828,14 @@ export function DocumentationPage() {
                       elevation={0}
                       onClick={() => setActiveTab(sec.id as typeof activeTab)}
                       sx={{
-                        p: 1.5,
+                        p: 1.2,
                         borderRadius: '14px',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        flexShrink: { xs: 0, md: 1 },
+                        whiteSpace: { xs: 'nowrap', md: 'normal' },
                         bgcolor: isActive
                           ? isDark
                             ? 'rgba(99, 102, 241, 0.2)'
@@ -833,16 +849,17 @@ export function DocumentationPage() {
                         },
                       }}
                     >
-                      <Stack direction="row" spacing={1.5} alignItems="center">
+                      <Stack direction="row" spacing={1.2} alignItems="center">
                         <Box
                           sx={{
-                            width: 32,
-                            height: 32,
+                            width: 30,
+                            height: 30,
                             borderRadius: '8px',
                             bgcolor: isActive ? 'rgba(99, 102, 241, 0.25)' : isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            flexShrink: 0,
                           }}
                         >
                           {sec.icon}
@@ -851,9 +868,9 @@ export function DocumentationPage() {
                           variant="body2"
                           fontWeight={isActive ? 800 : 600}
                           color={isActive ? (isDark ? '#ffffff' : '#0f172a') : 'text.secondary'}
-                          sx={{ fontSize: '0.88rem' }}
+                          sx={{ fontSize: { xs: '0.8rem', sm: '0.88rem' } }}
                         >
-                          {sec.title.split('. ')[1]}
+                          {sec.title.split('. ')[1] || sec.title}
                         </Typography>
                       </Stack>
 
@@ -864,6 +881,7 @@ export function DocumentationPage() {
                           height: 20,
                           fontSize: '0.65rem',
                           fontWeight: 800,
+                          ml: 1,
                           bgcolor: isActive ? '#4f46e5' : isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
                           color: isActive ? '#ffffff' : 'text.secondary',
                         }}
@@ -885,8 +903,8 @@ export function DocumentationPage() {
                     key={sec.id}
                     elevation={0}
                     sx={{
-                      p: { xs: 3.5, md: 5 },
-                      borderRadius: '24px',
+                      p: { xs: 2, sm: 3.5, md: 5 },
+                      borderRadius: { xs: '18px', sm: '24px' },
                       bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
                       border: '1.5px solid',
                       borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
@@ -894,12 +912,12 @@ export function DocumentationPage() {
                     }}
                   >
                     {/* Header Row */}
-                    <Stack direction="row" spacing={2.5} alignItems="center" sx={{ mb: 2 }}>
+                    <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
                       <Box
                         sx={{
-                          width: 52,
-                          height: 52,
-                          borderRadius: '16px',
+                          width: { xs: 42, sm: 52 },
+                          height: { xs: 42, sm: 52 },
+                          borderRadius: '14px',
                           background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(236, 72, 153, 0.2))',
                           display: 'flex',
                           alignItems: 'center',
@@ -912,16 +930,16 @@ export function DocumentationPage() {
                         {sec.icon}
                       </Box>
                       <Box>
-                        <Typography variant="h5" fontWeight={900} sx={{ letterSpacing: '-0.02em' }}>
+                        <Typography variant="h5" fontWeight={900} sx={{ letterSpacing: '-0.02em', fontSize: { xs: '1.1rem', sm: '1.35rem', md: '1.5rem' } }}>
                           {sec.title}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                        <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ fontSize: { xs: '0.78rem', sm: '0.88rem' } }}>
                           {sec.subtitle}
                         </Typography>
                       </Box>
                     </Stack>
 
-                    <Divider sx={{ my: 3, opacity: 0.5 }} />
+                    <Divider sx={{ my: 2.5, opacity: 0.5 }} />
 
                     {/* Section Body */}
                     {sec.content}
@@ -934,19 +952,19 @@ export function DocumentationPage() {
             <Paper
               elevation={0}
               sx={{
-                p: { xs: 4, md: 5 },
-                mt: 5,
-                borderRadius: '24px',
+                p: { xs: 3, sm: 4, md: 5 },
+                mt: { xs: 4, md: 5 },
+                borderRadius: { xs: '18px', sm: '24px' },
                 background: 'linear-gradient(135deg, rgba(79,70,229,0.18) 0%, rgba(236,72,153,0.18) 100%)',
                 border: '1.5px solid rgba(79,70,229,0.3)',
                 textAlign: 'center',
                 boxShadow: '0 20px 40px -10px rgba(79,70,229,0.2)',
               }}
             >
-              <Typography variant="h4" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em' }}>
+              <Typography variant="h4" fontWeight={900} gutterBottom sx={{ letterSpacing: '-0.02em', fontSize: { xs: '1.35rem', sm: '1.8rem', md: '2.1rem' } }}>
                 Ready to launch your business presence?
               </Typography>
-              <Typography variant="body1" color="text.secondary" paragraph sx={{ maxWidth: 540, mx: 'auto', mb: 4 }}>
+              <Typography variant="body1" color="text.secondary" paragraph sx={{ maxWidth: 540, mx: 'auto', mb: 3, fontSize: { xs: '0.84rem', sm: '0.95rem' } }}>
                 Choose from our high-converting business card, mini site, or website templates and get your live link instantly.
               </Typography>
               <Button
@@ -958,10 +976,12 @@ export function DocumentationPage() {
                 startIcon={<RocketLaunchIcon />}
                 sx={{
                   borderRadius: 8,
-                  px: 5,
-                  py: 1.8,
+                  px: { xs: 3, sm: 5 },
+                  py: 1.5,
+                  width: { xs: '100%', sm: 'auto' },
                   fontWeight: 800,
-                  fontSize: '1.05rem',
+                  fontSize: { xs: '0.92rem', sm: '1.05rem' },
+                  textTransform: 'none',
                   background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
                   boxShadow: '0 10px 30px -10px rgba(236, 72, 153, 0.6)',
                   '&:hover': {

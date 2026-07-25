@@ -76,7 +76,7 @@ export function FaqSection() {
       id="faq"
       component="section"
       sx={{
-      py: { xs: 8, md: 10 },
+      py: { xs: 5, md: 10 },
       scrollMarginTop: 88,
       bgcolor: 'background.paper',
       position: 'relative',
@@ -89,14 +89,16 @@ export function FaqSection() {
       <Box sx={{ position: 'absolute', bottom: '-10%', right: '-10%', width: 600, height: 600, background: 'radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
 
       <Container maxWidth="md" sx={{ position: 'relative', zIndex: 1 }}>
-        <Box textAlign="center" mb={8}>
+        <Box textAlign="center" mb={{ xs: 4, md: 8 }}>
           <Typography 
             variant="h3" 
             fontWeight={800} 
             gutterBottom 
             sx={{ 
               letterSpacing: '-0.02em', 
-              color: 'text.primary'
+              color: 'text.primary',
+              fontSize: { xs: '1.65rem', sm: '2.4rem', md: '3.2rem' },
+              lineHeight: 1.25,
             }}
           >
             Frequently asked{' '}
@@ -108,7 +110,7 @@ export function FaqSection() {
               questions
             </Box>
           </Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 400, mt: 1 }}>
+          <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 400, mt: 1, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
             Everything you need to know about the product and billing.
           </Typography>
         </Box>

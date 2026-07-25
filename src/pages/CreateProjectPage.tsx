@@ -17,6 +17,7 @@ import {
   Chip,
   Typography,
   Paper,
+  useTheme,
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -91,15 +92,20 @@ const METRICS = [
 ];
 
 export function CreateProjectPage() {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+
   return (
     <Box
       sx={{
         minHeight: 'calc(100vh - 70px)',
-        py: { xs: 4, md: 7 },
+        py: { xs: 3, sm: 5, md: 7 },
         px: { xs: 2, sm: 3 },
-        background:
-          'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.08), transparent 50%), #070a13',
-        color: '#ffffff',
+        background: isDark
+          ? 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.08), transparent 50%), #070a13'
+          : 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.05), transparent 50%), #f8fafc',
+        color: isDark ? '#ffffff' : '#0f172a',
+        transition: 'background-color 0.3s ease, color 0.3s ease',
       }}
     >
       <Container maxWidth="lg">
@@ -109,7 +115,7 @@ export function CreateProjectPage() {
             textAlign: 'center',
             maxWidth: 800,
             mx: 'auto',
-            mb: { xs: 4, md: 6 },
+            mb: { xs: 3, sm: 5, md: 6 },
           }}
         >
           {/* Top Glowing Tag */}
@@ -118,21 +124,21 @@ export function CreateProjectPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 0.8,
-              bgcolor: 'rgba(99, 102, 241, 0.14)',
-              border: '1px solid rgba(99, 102, 241, 0.35)',
-              color: '#a5b4fc',
-              px: 2,
+              bgcolor: isDark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.08)',
+              border: isDark ? '1px solid rgba(99, 102, 241, 0.35)' : '1px solid rgba(99, 102, 241, 0.25)',
+              color: isDark ? '#a5b4fc' : '#4f46e5',
+              px: { xs: 1.5, sm: 2 },
               py: 0.6,
               borderRadius: '999px',
-              fontSize: '0.78rem',
+              fontSize: { xs: '0.68rem', sm: '0.78rem' },
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              mb: 2.5,
+              mb: { xs: 2, md: 2.5 },
               boxShadow: '0 0 20px rgba(99, 102, 241, 0.2)',
             }}
           >
-            <AutoAwesomeIcon sx={{ fontSize: 16, color: '#818cf8' }} />
+            <AutoAwesomeIcon sx={{ fontSize: { xs: 14, sm: 16 }, color: '#818cf8' }} />
             CHOOSE YOUR DIGITAL PROJECT TYPE
           </Box>
 
@@ -141,11 +147,13 @@ export function CreateProjectPage() {
             variant="h3"
             sx={{
               fontWeight: 800,
-              fontSize: { xs: '2rem', sm: '2.75rem', md: '3.2rem' },
+              fontSize: { xs: '1.65rem', sm: '2.4rem', md: '3.2rem' },
               lineHeight: 1.2,
               letterSpacing: '-0.02em',
-              mb: 2,
-              background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%)',
+              mb: { xs: 1.5, md: 2 },
+              background: isDark
+                ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%)'
+                : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
             }}
@@ -155,24 +163,30 @@ export function CreateProjectPage() {
 
           <Typography
             sx={{
-              color: '#94a3b8',
-              fontSize: { xs: '0.95rem', md: '1.1rem' },
+              color: isDark ? '#94a3b8' : '#475569',
+              fontSize: { xs: '0.88rem', sm: '1rem', md: '1.1rem' },
               lineHeight: 1.6,
+              maxWidth: 640,
+              mx: 'auto',
             }}
           >
             Select a project layout tailored for your business needs. Launch in seconds with customizable themes, live preview, and instant sharing options.
           </Typography>
 
-          {/* Quick Metrics Bar */}
+          {/* Quick Metrics Bar (Scrollable on mobile) */}
           <Box
             sx={{
               display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: { xs: 1.5, sm: 3 },
-              mt: 3.5,
-              pt: 3,
-              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+              flexWrap: { xs: 'nowrap', sm: 'wrap' },
+              justifyContent: { xs: 'flex-start', sm: 'center' },
+              gap: { xs: 1, sm: 2 },
+              mt: { xs: 2.5, sm: 3.5 },
+              pt: { xs: 2, sm: 3 },
+              pb: { xs: 1, sm: 0 },
+              borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(0, 0, 0, 0.08)',
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
             }}
           >
             {METRICS.map((metric, idx) => (
@@ -181,16 +195,18 @@ export function CreateProjectPage() {
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1,
-                  bgcolor: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  gap: 0.8,
+                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                  border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(0, 0, 0, 0.08)',
+                  boxShadow: isDark ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.03)',
                   borderRadius: '999px',
-                  px: 2,
-                  py: 0.6,
+                  px: { xs: 1.5, sm: 2 },
+                  py: 0.5,
+                  flexShrink: 0,
                 }}
               >
                 {metric.icon}
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#cbd5e1' }}>
+                <Typography sx={{ fontSize: { xs: '0.72rem', sm: '0.78rem' }, fontWeight: 600, color: isDark ? '#cbd5e1' : '#334155', whiteSpace: 'nowrap' }}>
                   {metric.text}
                 </Typography>
               </Box>
@@ -199,7 +215,7 @@ export function CreateProjectPage() {
         </Box>
 
         {/* 3 PROJECT OPTIONS CARDS GRID */}
-        <Grid container spacing={3.5} sx={{ mb: 6 }}>
+        <Grid container spacing={{ xs: 2.5, md: 3.5 }} sx={{ mb: { xs: 4, md: 6 } }}>
           {projectOptions.map((option) => (
             <Grid item xs={12} md={4} key={option.id}>
               <Card
@@ -207,18 +223,22 @@ export function CreateProjectPage() {
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column',
-                  borderRadius: '24px',
-                  bgcolor: 'rgba(15, 23, 42, 0.65)',
-                  backdropFilter: 'blur(16px)',
-                  border: `1px solid ${option.borderColor}`,
+                  borderRadius: { xs: '20px', sm: '24px' },
+                  bgcolor: isDark ? 'rgba(15, 23, 42, 0.65)' : '#ffffff',
+                  backdropFilter: isDark ? 'blur(16px)' : 'none',
+                  border: isDark ? `1px solid ${option.borderColor}` : '1px solid rgba(0, 0, 0, 0.08)',
                   overflow: 'hidden',
                   position: 'relative',
-                  boxShadow: `0 20px 40px -15px ${option.bgGlow}`,
+                  boxShadow: isDark
+                    ? `0 20px 40px -15px ${option.bgGlow}`
+                    : '0 10px 30px -5px rgba(0, 0, 0, 0.06)',
                   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   '&:hover': {
-                    transform: 'translateY(-8px)',
-                    borderColor: '#ffffff',
-                    boxShadow: `0 30px 60px -12px ${option.bgGlow}`,
+                    transform: { md: 'translateY(-8px)' },
+                    borderColor: isDark ? '#ffffff' : option.borderColor,
+                    boxShadow: isDark
+                      ? `0 30px 60px -12px ${option.bgGlow}`
+                      : `0 20px 40px -10px ${option.bgGlow}`,
                     '& .card-banner-icon': {
                       transform: 'scale(1.1) rotate(-3deg)',
                     },
@@ -232,7 +252,7 @@ export function CreateProjectPage() {
                 {/* Header Banner Graphic Area */}
                 <Box
                   sx={{
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     position: 'relative',
                     background: option.accentGradient,
                     display: 'flex',
@@ -243,8 +263,8 @@ export function CreateProjectPage() {
                   <Box
                     className="card-banner-icon"
                     sx={{
-                      width: 60,
-                      height: 60,
+                      width: { xs: 50, sm: 60 },
+                      height: { xs: 50, sm: 60 },
                       borderRadius: '16px',
                       bgcolor: 'rgba(255, 255, 255, 0.2)',
                       backdropFilter: 'blur(8px)',
@@ -265,7 +285,7 @@ export function CreateProjectPage() {
                       bgcolor: 'rgba(255, 255, 255, 0.95)',
                       color: '#0f172a',
                       fontWeight: 800,
-                      fontSize: '0.68rem',
+                      fontSize: { xs: '0.64rem', sm: '0.68rem' },
                       letterSpacing: '0.06em',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
                     }}
@@ -273,13 +293,13 @@ export function CreateProjectPage() {
                 </Box>
 
                 {/* Card Main Body */}
-                <Box sx={{ p: 3.5, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                <Box sx={{ p: { xs: 2.5, sm: 3.5 }, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
                   {/* Subtitle */}
                   <Typography
                     sx={{
                       fontSize: '0.75rem',
                       fontWeight: 700,
-                      color: '#a5b4fc',
+                      color: isDark ? '#a5b4fc' : '#4f46e5',
                       letterSpacing: '0.08em',
                       textTransform: 'uppercase',
                       mb: 0.5,
@@ -293,9 +313,9 @@ export function CreateProjectPage() {
                     variant="h5"
                     sx={{
                       fontWeight: 800,
-                      color: '#ffffff',
+                      color: isDark ? '#ffffff' : '#0f172a',
                       mb: 1.5,
-                      fontSize: '1.4rem',
+                      fontSize: { xs: '1.25rem', sm: '1.4rem' },
                     }}
                   >
                     {option.title}
@@ -304,17 +324,17 @@ export function CreateProjectPage() {
                   {/* Description */}
                   <Typography
                     sx={{
-                      color: '#94a3b8',
-                      fontSize: '0.88rem',
+                      color: isDark ? '#94a3b8' : '#475569',
+                      fontSize: { xs: '0.84rem', sm: '0.88rem' },
                       lineHeight: 1.6,
-                      mb: 3,
+                      mb: 2.5,
                     }}
                   >
                     {option.description}
                   </Typography>
 
                   {/* Feature Chips */}
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 3 }}>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 2.5 }}>
                     {option.features.map((feat, fIdx) => (
                       <Box
                         key={fIdx}
@@ -322,14 +342,14 @@ export function CreateProjectPage() {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 0.6,
-                          bgcolor: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(79, 70, 229, 0.06)',
+                          border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(79, 70, 229, 0.15)',
                           borderRadius: '8px',
                           px: 1.2,
                           py: 0.4,
-                          fontSize: '0.74rem',
+                          fontSize: { xs: '0.7rem', sm: '0.74rem' },
                           fontWeight: 600,
-                          color: '#e2e8f0',
+                          color: isDark ? '#e2e8f0' : '#4338ca',
                         }}
                       >
                         <Box
@@ -353,15 +373,15 @@ export function CreateProjectPage() {
                     sx={{
                       p: 1.5,
                       borderRadius: '12px',
-                      bgcolor: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px dashed rgba(255, 255, 255, 0.12)',
-                      mb: 3,
+                      bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+                      border: isDark ? '1px dashed rgba(255, 255, 255, 0.12)' : '1px dashed rgba(0, 0, 0, 0.12)',
+                      mb: 2.5,
                     }}
                   >
-                    <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: '0.7rem', color: isDark ? '#64748b' : '#64748b', fontWeight: 600 }}>
                       BEST FOR:
                     </Typography>
-                    <Typography sx={{ fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 500, mt: 0.2 }}>
+                    <Typography sx={{ fontSize: { xs: '0.75rem', sm: '0.78rem' }, color: isDark ? '#cbd5e1' : '#334155', fontWeight: 500, mt: 0.2 }}>
                       {option.recommendedFor}
                     </Typography>
                   </Box>
@@ -375,19 +395,18 @@ export function CreateProjectPage() {
                     fullWidth
                     endIcon={<ArrowForwardIcon />}
                     sx={{
-                      py: 1.3,
+                      py: 1.2,
                       borderRadius: '14px',
                       fontWeight: 700,
-                      fontSize: '0.92rem',
+                      fontSize: { xs: '0.85rem', sm: '0.92rem' },
                       textTransform: 'none',
-                      bgcolor: 'rgba(255, 255, 255, 0.1)',
+                      background: option.accentGradient,
                       color: '#ffffff',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
-                      boxShadow: '0 4px 14px rgba(0, 0, 0, 0.2)',
+                      boxShadow: '0 4px 14px rgba(0, 0, 0, 0.12)',
                       transition: 'all 0.3s ease',
                     }}
                   >
-                    Create {option.title}
+                    Build {option.title}
                   </Button>
                 </Box>
               </Card>
@@ -399,27 +418,28 @@ export function CreateProjectPage() {
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: 'rgba(15, 23, 42, 0.5)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(16px)',
+            p: { xs: 2.5, sm: 4 },
+            borderRadius: { xs: '20px', sm: '24px' },
+            bgcolor: isDark ? 'rgba(15, 23, 42, 0.5)' : '#ffffff',
+            border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.08)',
+            boxShadow: isDark ? 'none' : '0 10px 30px rgba(0, 0, 0, 0.05)',
+            backdropFilter: isDark ? 'blur(16px)' : 'none',
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-            <HelpOutlineIcon sx={{ color: '#818cf8', fontSize: 26 }} />
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#ffffff' }}>
+            <HelpOutlineIcon sx={{ color: isDark ? '#818cf8' : '#4f46e5', fontSize: { xs: 22, sm: 26 } }} />
+            <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#ffffff' : '#0f172a', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
               Which option is right for your business?
             </Typography>
           </Box>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 2, md: 3 }}>
             <Grid item xs={12} md={4}>
               <Box sx={{ borderLeft: '3px solid #a855f7', pl: 2 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: '#ffffff', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.85rem', sm: '0.92rem' }, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>
                   Choose Digital Business Card if:
                 </Typography>
-                <Typography sx={{ fontSize: '0.84rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: { xs: '0.8rem', sm: '0.84rem' }, color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.5 }}>
                   You want an ultra-fast, single vCard link for networking, NFC tapping, or social bio links with quick call/WhatsApp buttons.
                 </Typography>
               </Box>
@@ -427,10 +447,10 @@ export function CreateProjectPage() {
 
             <Grid item xs={12} md={4}>
               <Box sx={{ borderLeft: '3px solid #38bdf8', pl: 2 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: '#ffffff', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.85rem', sm: '0.92rem' }, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>
                   Choose Mini Website if:
                 </Typography>
-                <Typography sx={{ fontSize: '0.84rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: { xs: '0.8rem', sm: '0.84rem' }, color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.5 }}>
                   You need a complete 1-page business showcase featuring your services grid, embedded Google Map, bank details with UPI QR, and lead quote form.
                 </Typography>
               </Box>
@@ -438,10 +458,10 @@ export function CreateProjectPage() {
 
             <Grid item xs={12} md={4}>
               <Box sx={{ borderLeft: '3px solid #f43f5e', pl: 2 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: '#ffffff', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.85rem', sm: '0.92rem' }, color: isDark ? '#ffffff' : '#0f172a', mb: 0.5 }}>
                   Choose Full Website if:
                 </Typography>
-                <Typography sx={{ fontSize: '0.84rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: { xs: '0.8rem', sm: '0.84rem' }, color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.5 }}>
                   You are building a multi-page corporate presence requiring extensive custom sections, multi-category catalogs, and complete drag-and-drop builder depth.
                 </Typography>
               </Box>

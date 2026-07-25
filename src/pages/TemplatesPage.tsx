@@ -58,33 +58,35 @@ export function TemplatesPage() {
         pb: { xs: 8, md: 12 },
         position: 'relative',
         overflow: 'hidden',
-        background:
-          'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.08), transparent 50%), #070a13',
-        color: '#ffffff',
+        background: isDark
+          ? 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.1), transparent 50%), #070a13'
+          : 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08), transparent 50%), radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.05), transparent 50%), #f8fafc',
+        color: isDark ? '#ffffff' : '#0f172a',
+        transition: 'background-color 0.3s ease, color 0.3s ease',
       }}
     >
-      <Container maxWidth="lg" sx={{ textAlign: 'center', mb: { xs: 5, md: 6 }, position: 'relative', zIndex: 1 }}>
+      <Container maxWidth="lg" sx={{ textAlign: 'center', mb: { xs: 4, md: 6 }, position: 'relative', zIndex: 1 }}>
         {/* Top Glowing Badge */}
         <Box
           sx={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 0.8,
-            bgcolor: 'rgba(99, 102, 241, 0.14)',
-            border: '1px solid rgba(99, 102, 241, 0.35)',
-            color: '#a5b4fc',
-            px: 2,
+            bgcolor: isDark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.08)',
+            border: isDark ? '1px solid rgba(99, 102, 241, 0.35)' : '1px solid rgba(99, 102, 241, 0.25)',
+            color: isDark ? '#a5b4fc' : '#4f46e5',
+            px: { xs: 1.5, sm: 2 },
             py: 0.6,
             borderRadius: '999px',
-            fontSize: '0.78rem',
+            fontSize: { xs: '0.68rem', sm: '0.78rem' },
             fontWeight: 700,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            mb: 2.5,
-            boxShadow: '0 0 20px rgba(99, 102, 241, 0.2)',
+            mb: { xs: 2, md: 2.5 },
+            boxShadow: isDark ? '0 0 20px rgba(99, 102, 241, 0.2)' : '0 4px 14px rgba(79, 70, 229, 0.12)',
           }}
         >
-          <AutoAwesomeIcon sx={{ fontSize: 16, color: '#818cf8' }} />
+          <AutoAwesomeIcon sx={{ fontSize: { xs: 14, sm: 16 }, color: isDark ? '#818cf8' : '#6366f1' }} />
           PREMIUM DESIGN COLLECTION
         </Box>
 
@@ -93,9 +95,9 @@ export function TemplatesPage() {
           variant="h3"
           sx={{
             fontWeight: 900,
-            fontSize: { xs: '2.2rem', sm: '3rem', md: '3.6rem' },
+            fontSize: { xs: '1.65rem', sm: '2.5rem', md: '3.6rem' },
             letterSpacing: '-0.03em',
-            mb: 2,
+            mb: 1.5,
             background: isDark
               ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%)'
               : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
@@ -112,26 +114,29 @@ export function TemplatesPage() {
             fontWeight: 400,
             maxWidth: '680px',
             mx: 'auto',
-            lineHeight: 1.65,
-            fontSize: { xs: '1rem', md: '1.15rem' },
-            color: '#94a3b8',
+            lineHeight: 1.6,
+            fontSize: { xs: '0.88rem', sm: '1.05rem', md: '1.15rem' },
+            color: isDark ? '#94a3b8' : '#475569',
           }}
         >
           {subtitle}
         </Typography>
 
         {/* Project Type Selector Tabs */}
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4, mb: 1 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 3, sm: 4 }, mb: 1, maxWidth: '100%' }}>
           <Tabs
             value={resolvedProjectType}
             onChange={handleTabChange}
             variant="scrollable"
             scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{
-              bgcolor: 'rgba(255, 255, 255, 0.05)',
-              p: 0.75,
+              maxWidth: '100%',
+              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#ffffff',
+              p: 0.5,
               borderRadius: '16px',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              border: isDark ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.08)',
+              boxShadow: isDark ? 'none' : '0 4px 20px rgba(0, 0, 0, 0.04)',
               '& .MuiTabs-indicator': {
                 bgcolor: '#4f46e5',
                 height: '100%',
@@ -141,69 +146,73 @@ export function TemplatesPage() {
             }}
           >
             <Tab
-              icon={<CreditCardIcon sx={{ fontSize: 18 }} />}
+              icon={<CreditCardIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
               iconPosition="start"
               label="Digital Business Cards"
               value="business-card"
               sx={{
                 fontWeight: 700,
-                fontSize: '0.9rem',
+                fontSize: { xs: '0.78rem', sm: '0.9rem' },
                 textTransform: 'none',
                 zIndex: 1,
-                px: 2.5,
-                py: 1,
-                minHeight: 44,
+                px: { xs: 1.5, sm: 2.5 },
+                py: 0.8,
+                minHeight: 40,
                 borderRadius: '12px',
-                color: resolvedProjectType === 'business-card' ? '#ffffff !important' : '#94a3b8',
+                color: resolvedProjectType === 'business-card' ? '#ffffff !important' : isDark ? '#94a3b8' : '#64748b',
               }}
             />
             <Tab
-              icon={<LanguageIcon sx={{ fontSize: 18 }} />}
+              icon={<LanguageIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
               iconPosition="start"
               label="Mini Websites"
               value="mini-site"
               sx={{
                 fontWeight: 700,
-                fontSize: '0.9rem',
+                fontSize: { xs: '0.78rem', sm: '0.9rem' },
                 textTransform: 'none',
                 zIndex: 1,
-                px: 2.5,
-                py: 1,
-                minHeight: 44,
+                px: { xs: 1.5, sm: 2.5 },
+                py: 0.8,
+                minHeight: 40,
                 borderRadius: '12px',
-                color: resolvedProjectType === 'mini-site' ? '#ffffff !important' : '#94a3b8',
+                color: resolvedProjectType === 'mini-site' ? '#ffffff !important' : isDark ? '#94a3b8' : '#64748b',
               }}
             />
             <Tab
-              icon={<LayersIcon sx={{ fontSize: 18 }} />}
+              icon={<LayersIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
               iconPosition="start"
               label="Full Websites"
               value="website"
               sx={{
                 fontWeight: 700,
-                fontSize: '0.9rem',
+                fontSize: { xs: '0.78rem', sm: '0.9rem' },
                 textTransform: 'none',
                 zIndex: 1,
-                px: 2.5,
-                py: 1,
-                minHeight: 44,
+                px: { xs: 1.5, sm: 2.5 },
+                py: 0.8,
+                minHeight: 40,
                 borderRadius: '12px',
-                color: resolvedProjectType === 'website' ? '#ffffff !important' : '#94a3b8',
+                color: resolvedProjectType === 'website' ? '#ffffff !important' : isDark ? '#94a3b8' : '#64748b',
               }}
             />
           </Tabs>
         </Box>
 
-        {/* Quick Metrics Bar */}
+        {/* Quick Metrics Bar (Scrollable on mobile) */}
         <Box
           sx={{
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: { xs: 1.5, sm: 2.5 },
-            mt: 3,
+            flexWrap: { xs: 'nowrap', sm: 'wrap' },
+            justifyContent: { xs: 'flex-start', sm: 'center' },
+            gap: { xs: 1, sm: 2.5 },
+            mt: { xs: 2.5, sm: 3 },
             pt: 2.5,
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            pb: { xs: 1, sm: 0 },
+            borderTop: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(0, 0, 0, 0.08)',
+            overflowX: 'auto',
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
           }}
         >
           {METRICS.map((metric, idx) => (
@@ -212,16 +221,18 @@ export function TemplatesPage() {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1,
-                bgcolor: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                gap: 0.8,
+                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(0, 0, 0, 0.08)',
+                boxShadow: isDark ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.03)',
                 borderRadius: '999px',
-                px: 2,
-                py: 0.6,
+                px: { xs: 1.5, sm: 2 },
+                py: 0.5,
+                flexShrink: 0,
               }}
             >
               {metric.icon}
-              <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#cbd5e1' }}>
+              <Typography sx={{ fontSize: { xs: '0.72rem', sm: '0.78rem' }, fontWeight: 600, color: isDark ? '#cbd5e1' : '#334155', whiteSpace: 'nowrap' }}>
                 {metric.text}
               </Typography>
             </Box>

@@ -37,14 +37,14 @@ export function HomePage() {
         {/* Soft overlay to fade the pattern slightly so it isn't too strong */}
         <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, bgcolor: 'background.paper', opacity: 0.85, zIndex: 0 }} />
         <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-          <Typography variant="h3" fontWeight={800} textAlign="center" gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary' }}>
+          <Typography variant="h3" fontWeight={800} textAlign="center" gutterBottom sx={{ letterSpacing: '-0.02em', color: 'text.primary', fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3rem' } }}>
             Why choose SiteGen Pro?
           </Typography>
-          <Typography variant="h6" color="text.secondary" textAlign="center" sx={{ mb: 8, fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
+          <Typography variant="h6" color="text.secondary" textAlign="center" sx={{ mb: { xs: 5, md: 8 }, fontWeight: 400, maxWidth: 600, mx: 'auto', fontSize: { xs: '0.95rem', sm: '1.25rem' } }}>
             Everything you need to launch business cards, mini sites, and full websites in minutes.
           </Typography>
 
-          <Grid container spacing={4}>
+          <Grid container spacing={3}>
             {[
               { icon: <SpeedIcon fontSize="large" />, title: 'Launch In Minutes', desc: 'Create a digital business card, mini site, or full website quickly from one platform.' },
               { icon: <DevicesIcon fontSize="large" />, title: 'One Brand, Multiple Formats', desc: 'Manage multiple project types under one account with consistent data and design quality.' },
@@ -52,7 +52,7 @@ export function HomePage() {
             ].map((feature, i) => (
               <Grid item xs={12} md={4} key={i}>
                 <Box sx={{ 
-                  p: 4, 
+                  p: { xs: 3, md: 4 }, 
                   height: '100%', 
                   bgcolor: 'background.paper', 
                   borderRadius: 4, 
