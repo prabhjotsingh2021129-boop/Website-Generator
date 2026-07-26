@@ -23,6 +23,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getProjectById } from '@/services/api/billingApi';
 import { getTemplateMetaDefaults } from '@/data/templateMetaDefaults';
+import { fetchChatPreview } from '@/services/api/chatPreviewApi';
 
 export function BuilderPage() {
   const { businessType: paramType } = useParams<{ businessType: string }>();
@@ -65,6 +66,7 @@ export function BuilderPage() {
 
   useLayoutEffect(() => {
     const projectId = searchParams.get('projectId');
+    const chatPreviewToken = searchParams.get('chatPreview');
     const projectType = searchParams.get('projectType');
     const templateId = searchParams.get('templateId');
     if (
@@ -84,6 +86,30 @@ export function BuilderPage() {
         },
       });
     }
+    if (chatPreviewToken) {
+      void (async () => {
+        try {
+          const preview = await fetchChatPreview(chatPreviewToken);
+          const loadedConfig = preview.configData as SiteConfig;
+          setConfig({
+            ...loadedConfig,
+            projectType: (projectType as SiteConfig['projectType']) ?? loadedConfig.projectType ?? 'website',
+            templateMeta: {
+              ...getTemplateMetaDefaults(
+                (projectType as SiteConfig['projectType']) ?? loadedConfig.projectType ?? 'website',
+              ),
+              ...(loadedConfig.templateMeta ?? {}),
+              ...(templateId ? { selectedTemplateId: templateId } : {}),
+            },
+          });
+          setServerProjectId(null);
+        } catch {
+          // no-op: fallback to current local store
+        }
+      })();
+      return;
+    }
+
     if (!projectId || !user) return;
     void (async () => {
       try {

@@ -14,7 +14,11 @@ import {
   buildConfigFromAnswers,
   type WhatsappAnswers,
 } from '../../data/sampleConfigs.js';
-import { buildPreviewUrl, createPreviewToken } from './previewUtils.js';
+import {
+  buildPayAndPublishUrl,
+  buildPreviewUrl,
+  createPreviewToken,
+} from './previewUtils.js';
 
 export type ConversationStep =
   | 'business_type'
@@ -206,10 +210,12 @@ export function processConversationMessage(
       }
       const token = createPreviewToken();
       const previewUrl = buildPreviewUrl(configBusinessType, token, activeType, answers.templateId);
+      const payUrl = buildPayAndPublishUrl(configBusinessType, token, activeType, answers.templateId);
       reply =
         `Your website preview is ready!\n\n` +
         `${answers.businessName} (${activeType})\n` +
         `${previewUrl}\n\n` +
+        `To publish it with payment, open:\n${payUrl}\n\n` +
         `Open the link to view your site. Reply ${bold('restart', useMarkdown)} to build another.`;
       return {
         reply,

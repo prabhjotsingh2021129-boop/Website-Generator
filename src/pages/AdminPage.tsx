@@ -24,6 +24,7 @@ import {
   TextField,
   Typography,
   useTheme,
+  Divider,
 } from '@mui/material';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -35,9 +36,12 @@ import LanguageIcon from '@mui/icons-material/Language';
 import LayersIcon from '@mui/icons-material/Layers';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import PeopleIcon from '@mui/icons-material/People';
+import { Link as RouterLink } from 'react-router-dom';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SaveIcon from '@mui/icons-material/Save';
 import SearchIcon from '@mui/icons-material/Search';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import PriceChangeIcon from '@mui/icons-material/PriceChange';
 
 import {
   adminUnpublishProject,
@@ -55,7 +59,7 @@ import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 function paymentChipStyle(status: 'pending' | 'paid' | 'failed' | 'refunded') {
   if (status === 'paid') {
     return {
-      bgcolor: 'rgba(16, 185, 129, 0.15)',
+      bgcolor: 'rgba(16, 185, 129, 0.12)',
       color: '#10b981',
       borderColor: 'rgba(16, 185, 129, 0.3)',
       label: 'Paid',
@@ -63,7 +67,7 @@ function paymentChipStyle(status: 'pending' | 'paid' | 'failed' | 'refunded') {
   }
   if (status === 'pending') {
     return {
-      bgcolor: 'rgba(245, 158, 11, 0.15)',
+      bgcolor: 'rgba(245, 158, 11, 0.12)',
       color: '#f59e0b',
       borderColor: 'rgba(245, 158, 11, 0.3)',
       label: 'Pending',
@@ -71,18 +75,25 @@ function paymentChipStyle(status: 'pending' | 'paid' | 'failed' | 'refunded') {
   }
   if (status === 'failed') {
     return {
-      bgcolor: 'rgba(239, 68, 68, 0.15)',
+      bgcolor: 'rgba(239, 68, 68, 0.12)',
       color: '#ef4444',
       borderColor: 'rgba(239, 68, 68, 0.3)',
       label: 'Failed',
     };
   }
   return {
-    bgcolor: 'rgba(148, 163, 184, 0.15)',
+    bgcolor: 'rgba(148, 163, 184, 0.12)',
     color: '#94a3b8',
     borderColor: 'rgba(148, 163, 184, 0.3)',
     label: 'Refunded',
   };
+}
+
+function formatDate(value?: string | null): string {
+  if (!value) return 'N/A';
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return 'N/A';
+  return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function AdminPage() {
@@ -93,6 +104,7 @@ export function AdminPage() {
   const [error, setError] = useState<FriendlyError | null>(null);
   const [data, setData] = useState<AdminUsersProjectsResponse | null>(null);
   const [pricing, setPricing] = useState<AdminPricingMatrixInr | null>(null);
+  const [openPricingDialog, setOpenPricingDialog] = useState(false);
   const [savingPricing, setSavingPricing] = useState(false);
   const [actionLoadingProjectId, setActionLoadingProjectId] = useState<string | null>(null);
   const [editState, setEditState] = useState<{
@@ -115,7 +127,7 @@ export function AdminPage() {
 
   // Search & Filter states
   const [searchQuery, setSearchQuery] = useState('');
-  const [userFilter, setUserFilter] = useState<'all' | 'paid' | 'pending'>('all');
+  const [userFilter, setUserFilter] = useState<'all' | 'paid' | 'drafted' | 'expired'>('all');
 
   const fetchAdminData = () => {
     setLoading(true);
@@ -167,6 +179,7 @@ export function AdminPage() {
     try {
       const res = await updateAdminPricing(pricing);
       setPricing(res.matrixInr);
+      setOpenPricingDialog(false);
     } catch (e) {
       setError(getFriendlyError(e, 'server'));
     } finally {
@@ -175,34 +188,91 @@ export function AdminPage() {
   };
 
   const rows = useMemo<AdminUserProjectsRow[]>(() => data?.items ?? [], [data]);
+  const isExpiredProject = (p: AdminProjectRow) => p.entitlement?.status === 'expired';
+  const isDraftedProject = (p: AdminProjectRow) =>
+    !isExpiredProject(p) && (p.status === 'draft' || p.paymentStatus !== 'paid' || !p.published);
 
-  // Filtered User Rows
+  const tabProjectCounts = useMemo(() => {
+    const allProjects = rows.flatMap((u) => u.projects);
+    return {
+      all: allProjects.length,
+      paid: allProjects.filter((p) => p.paymentStatus === 'paid').length,
+      drafted: allProjects.filter(isDraftedProject).length,
+      expired: allProjects.filter(isExpiredProject).length,
+    };
+  }, [rows]);
+
+  // Total Revenue & Metrics calculations
+  const totalRevenue = useMemo(() => {
+    if (data?.totals.totalRevenue !== undefined && data.totals.totalRevenue > 0) {
+      return data.totals.totalRevenue;
+    }
+    return rows.reduce((acc, user) => acc + (user.totalSpent ?? 0), 0);
+  }, [data, rows]);
+
+  const totalUsers = useMemo(() => data?.totals.users ?? rows.length, [data, rows]);
+  const totalProjects = useMemo(() => data?.totals.projects ?? 0, [data]);
+  const paidProjects = useMemo(() => data?.totals.paidProjects ?? 0, [data]);
+  const conversionRate = useMemo(() => {
+    if (!totalProjects) return 0;
+    return Math.round((paidProjects / totalProjects) * 100);
+  }, [totalProjects, paidProjects]);
+
+  // Filtered rows with project-level filtering per tab
   const filteredRows = useMemo(() => {
-    return rows.filter((user) => {
-      // User filter tab
-      if (userFilter === 'paid' && user.paymentSummary.paid === 0) return false;
-      if (userFilter === 'pending' && user.paymentSummary.pending === 0) return false;
+    const matchesTab = (p: AdminProjectRow) => {
+      if (userFilter === 'paid') return p.paymentStatus === 'paid';
+      if (userFilter === 'drafted') return isDraftedProject(p);
+      if (userFilter === 'expired') return isExpiredProject(p);
+      return true;
+    };
 
-      // Search query
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      const nameMatch = (user.name || '').toLowerCase().includes(q);
-      const emailMatch = (user.email || '').toLowerCase().includes(q);
-      const phoneMatch = (user.phone || '').toLowerCase().includes(q);
-      const projectMatch = user.projects.some((p) => p.projectName.toLowerCase().includes(q));
-      return nameMatch || emailMatch || phoneMatch || projectMatch;
-    });
+    const q = searchQuery.trim().toLowerCase();
+
+    return rows
+      .map((user) => {
+        const tabProjects = user.projects.filter(matchesTab);
+
+        if (!q) {
+          return {
+            ...user,
+            projects: tabProjects,
+            projectCount: tabProjects.length,
+          };
+        }
+
+        const userMatches =
+          (user.name || '').toLowerCase().includes(q) ||
+          (user.email || '').toLowerCase().includes(q) ||
+          (user.phone || '').toLowerCase().includes(q);
+
+        const searchedProjects = tabProjects.filter(
+          (p) =>
+            p.projectName.toLowerCase().includes(q) ||
+            p.template.toLowerCase().includes(q) ||
+            (p.paymentInfo?.razorpayOrderId || '').toLowerCase().includes(q) ||
+            (p.paymentInfo?.razorpayPaymentId || '').toLowerCase().includes(q),
+        );
+
+        return {
+          ...user,
+          projects: userMatches ? tabProjects : searchedProjects,
+          projectCount: userMatches ? tabProjects.length : searchedProjects.length,
+        };
+      })
+      .filter((user) => user.projects.length > 0);
   }, [rows, userFilter, searchQuery]);
 
-  const conversionRate = useMemo(() => {
-    if (!data?.totals.projects) return 0;
-    return Math.round((data.totals.paidProjects / data.totals.projects) * 100);
-  }, [data]);
-
   const getProjectTypeIcon = (type: string) => {
-    if (type === 'business-card') return <CreditCardIcon sx={{ fontSize: 16, color: '#a855f7' }} />;
-    if (type === 'mini-site') return <LanguageIcon sx={{ fontSize: 16, color: '#38bdf8' }} />;
-    return <LayersIcon sx={{ fontSize: 16, color: '#ec4899' }} />;
+    if (type === 'business-card') return <CreditCardIcon sx={{ fontSize: 18, color: '#a855f7' }} />;
+    if (type === 'mini-site') return <LanguageIcon sx={{ fontSize: 18, color: '#38bdf8' }} />;
+    return <LayersIcon sx={{ fontSize: 18, color: '#ec4899' }} />;
+  };
+
+  const getProjectTypeGradient = (type: string) => {
+    if (type === 'business-card') return 'linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(99, 102, 241, 0.2))';
+    if (type === 'mini-site') return 'linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(2, 132, 199, 0.2))';
+    return 'linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(244, 63, 94, 0.2))';
   };
 
   const replaceProjectInState = (updated: AdminProjectRow) => {
@@ -254,8 +324,13 @@ export function AdminPage() {
 
   if (loading && !data) {
     return (
-      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress size={44} />
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default' }}>
+        <Stack spacing={2} alignItems="center">
+          <CircularProgress size={48} sx={{ color: '#4f46e5' }} />
+          <Typography variant="body2" color="text.secondary" fontWeight={600}>
+            Loading Super Admin Control Panel...
+          </Typography>
+        </Stack>
       </Box>
     );
   }
@@ -271,27 +346,30 @@ export function AdminPage() {
   }
 
   return (
-    <Box sx={{ py: { xs: 4, md: 8 }, bgcolor: 'background.default', minHeight: 'calc(100vh - 72px)' }}>
-      <Container maxWidth="lg">
-        {/* Header */}
+    <Box sx={{ py: { xs: 4, md: 8 }, bgcolor: 'background.default', minHeight: 'calc(100vh - 72px)', overflowX: 'hidden' }}>
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
+        {/* HERO HEADER */}
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           justifyContent="space-between"
           alignItems={{ xs: 'flex-start', sm: 'center' }}
-          gap={2}
+          gap={2.5}
           mb={4}
         >
           <Box>
             <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
               <Chip
-                icon={<AdminPanelSettingsIcon sx={{ fontSize: 16 }} />}
+                icon={<AdminPanelSettingsIcon sx={{ fontSize: 16, color: '#818cf8 !important' }} />}
                 label="Super Admin Console"
                 size="small"
                 sx={{
                   fontWeight: 800,
-                  bgcolor: 'rgba(99, 102, 241, 0.15)',
-                  color: '#818cf8',
-                  border: '1px solid rgba(99, 102, 241, 0.3)',
+                  fontSize: '0.75rem',
+                  bgcolor: isDark ? 'rgba(99, 102, 241, 0.18)' : 'rgba(99, 102, 241, 0.08)',
+                  color: isDark ? '#a5b4fc' : '#4f46e5',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(99, 102, 241, 0.35)' : 'rgba(99, 102, 241, 0.2)',
+                  px: 0.5,
                 }}
               />
             </Stack>
@@ -300,145 +378,199 @@ export function AdminPage() {
               fontWeight={900}
               sx={{
                 letterSpacing: '-0.03em',
-                fontSize: { xs: '2rem', sm: '2.5rem' },
-                background: isDark
-                  ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)'
-                  : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+                fontSize: { xs: '1.8rem', sm: '2.4rem', md: '2.75rem' },
+                lineHeight: 1.15,
+                background: 'linear-gradient(135deg, #4f46e5 0%, #ec4899 50%, #818cf8 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
             >
               Admin Control Center
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
-              Platform overview of registered users, project creation, and Razorpay payment states.
+            <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5, fontSize: { xs: '0.88rem', sm: '0.98rem' } }}>
+              Platform overview of registered users, live projects, entitlements, and checkout pricing controls.
             </Typography>
           </Box>
 
-          <Button
-            variant="outlined"
-            size="medium"
-            startIcon={<RefreshIcon />}
-            onClick={fetchAdminData}
-            disabled={loading}
-            sx={{
-              borderRadius: 4,
-              fontWeight: 700,
-              px: 3,
-              borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)',
-              color: 'text.primary',
-            }}
-          >
-            Refresh Data
-          </Button>
+          <Stack direction="row" spacing={1.5} flexWrap="wrap" gap={1}>
+            <Button
+              variant="outlined"
+              size="medium"
+              startIcon={<PriceChangeIcon />}
+              onClick={() => setOpenPricingDialog(true)}
+              sx={{
+                borderRadius: 4,
+                fontWeight: 800,
+                px: 2.5,
+                py: 1.2,
+                borderColor: isDark ? 'rgba(168, 85, 247, 0.4)' : 'rgba(168, 85, 247, 0.3)',
+                color: isDark ? '#c084fc' : '#9333ea',
+                textTransform: 'none',
+                '&:hover': {
+                  borderColor: '#a855f7',
+                  bgcolor: 'rgba(168, 85, 247, 0.08)',
+                },
+              }}
+            >
+              Configure Pricing Matrix
+            </Button>
+            <Button
+              variant="contained"
+              size="medium"
+              startIcon={<RefreshIcon />}
+              onClick={fetchAdminData}
+              disabled={loading}
+              sx={{
+                borderRadius: 4,
+                fontWeight: 800,
+                px: 3,
+                py: 1.2,
+                background: 'linear-gradient(45deg, #4f46e5, #6366f1)',
+                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.35)',
+                textTransform: 'none',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #4338ca, #4f46e5)',
+                },
+              }}
+            >
+              Refresh Data
+            </Button>
+          </Stack>
         </Stack>
 
-        {/* TOP METRICS GRID */}
+        {/* TOP METRICS & KPI CARDS */}
         <Grid container spacing={2.5} sx={{ mb: 4 }}>
-          {/* Users Stat */}
-          <Grid item xs={12} sm={6} md={3}>
+          {/* Card 1: Registered Users */}
+          <Grid item xs={6} md={3}>
             <Paper
               elevation={0}
               sx={{
-                p: 3,
+                p: { xs: 2, sm: 2.5, md: 3 },
                 borderRadius: '20px',
-                background: isDark
-                  ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)'
-                  : 'linear-gradient(135deg, rgba(99, 102, 241, 0.06) 0%, #ffffff 100%)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(99, 102, 241, 0.3)' : 'rgba(99, 102, 241, 0.2)',
-                boxShadow: isDark ? '0 10px 30px -10px rgba(0,0,0,0.5)' : '0 10px 30px -10px rgba(99, 102, 241, 0.1)',
+                height: '100%',
+                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                border: '1.5px solid',
+                borderColor: isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(99, 102, 241, 0.15)',
+                boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(99, 102, 241, 0.08)',
+                transition: 'all 0.3s ease',
+                '&:hover': { transform: 'translateY(-3px)' },
               }}
             >
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box
                   sx={{
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     borderRadius: '12px',
-                    bgcolor: 'rgba(99, 102, 241, 0.2)',
+                    bgcolor: 'rgba(99, 102, 241, 0.15)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#818cf8',
+                    color: '#6366f1',
                   }}
                 >
                   <PeopleIcon sx={{ fontSize: 22 }} />
                 </Box>
-                <Chip label="User Accounts" size="small" sx={{ fontWeight: 800, fontSize: '0.7rem' }} />
+                <Chip
+                  label="Users"
+                  size="small"
+                  sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: 'rgba(99, 102, 241, 0.12)', color: '#6366f1' }}
+                />
               </Stack>
-              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5 }}>
+              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5, fontSize: { xs: '0.75rem', sm: '0.85rem' } }}>
                 Total Registered Users
               </Typography>
-              <Typography variant="h3" fontWeight={900} sx={{ letterSpacing: '-0.03em', fontSize: '2.4rem' }}>
-                {data?.totals.users ?? 0}
+              <Typography
+                variant="h3"
+                fontWeight={900}
+                sx={{
+                  letterSpacing: '-0.03em',
+                  fontSize: { xs: '1.7rem', sm: '2.2rem', md: '2.5rem' },
+                  color: 'text.primary',
+                }}
+              >
+                {totalUsers.toLocaleString('en-IN')}
               </Typography>
             </Paper>
           </Grid>
 
-          {/* Projects Stat */}
-          <Grid item xs={12} sm={6} md={3}>
+          {/* Card 2: Total Projects */}
+          <Grid item xs={6} md={3}>
             <Paper
               elevation={0}
               sx={{
-                p: 3,
+                p: { xs: 2, sm: 2.5, md: 3 },
                 borderRadius: '20px',
-                background: isDark
-                  ? 'linear-gradient(135deg, rgba(168, 85, 247, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)'
-                  : 'linear-gradient(135deg, rgba(168, 85, 247, 0.06) 0%, #ffffff 100%)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(168, 85, 247, 0.3)' : 'rgba(168, 85, 247, 0.2)',
-                boxShadow: isDark ? '0 10px 30px -10px rgba(0,0,0,0.5)' : '0 10px 30px -10px rgba(168, 85, 247, 0.1)',
+                height: '100%',
+                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                border: '1.5px solid',
+                borderColor: isDark ? 'rgba(168, 85, 247, 0.25)' : 'rgba(168, 85, 247, 0.15)',
+                boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(168, 85, 247, 0.08)',
+                transition: 'all 0.3s ease',
+                '&:hover': { transform: 'translateY(-3px)' },
               }}
             >
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box
                   sx={{
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     borderRadius: '12px',
-                    bgcolor: 'rgba(168, 85, 247, 0.2)',
+                    bgcolor: 'rgba(168, 85, 247, 0.15)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#c084fc',
+                    color: '#a855f7',
                   }}
                 >
                   <FolderIcon sx={{ fontSize: 22 }} />
                 </Box>
-                <Chip label="Total Created" size="small" sx={{ fontWeight: 800, fontSize: '0.7rem' }} />
+                <Chip
+                  label="Projects"
+                  size="small"
+                  sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: 'rgba(168, 85, 247, 0.12)', color: '#a855f7' }}
+                />
               </Stack>
-              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5 }}>
-                Total Projects Built
+              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5, fontSize: { xs: '0.75rem', sm: '0.85rem' } }}>
+                Total Projects Created
               </Typography>
-              <Typography variant="h3" fontWeight={900} sx={{ letterSpacing: '-0.03em', fontSize: '2.4rem' }}>
-                {data?.totals.projects ?? 0}
+              <Typography
+                variant="h3"
+                fontWeight={900}
+                sx={{
+                  letterSpacing: '-0.03em',
+                  fontSize: { xs: '1.7rem', sm: '2.2rem', md: '2.5rem' },
+                  color: 'text.primary',
+                }}
+              >
+                {totalProjects.toLocaleString('en-IN')}
               </Typography>
             </Paper>
           </Grid>
 
-          {/* Paid Projects Stat */}
-          <Grid item xs={12} sm={6} md={3}>
+          {/* Card 3: Paid & Active Passes */}
+          <Grid item xs={6} md={3}>
             <Paper
               elevation={0}
               sx={{
-                p: 3,
+                p: { xs: 2, sm: 2.5, md: 3 },
                 borderRadius: '20px',
-                background: isDark
-                  ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)'
-                  : 'linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, #ffffff 100%)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.25)',
-                boxShadow: isDark ? '0 10px 30px -10px rgba(0,0,0,0.5)' : '0 10px 30px -10px rgba(16, 185, 129, 0.1)',
+                height: '100%',
+                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                border: '1.5px solid',
+                borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)',
+                boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(16, 185, 129, 0.08)',
+                transition: 'all 0.3s ease',
+                '&:hover': { transform: 'translateY(-3px)' },
               }}
             >
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box
                   sx={{
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     borderRadius: '12px',
-                    bgcolor: 'rgba(16, 185, 129, 0.2)',
+                    bgcolor: 'rgba(16, 185, 129, 0.15)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -450,49 +582,49 @@ export function AdminPage() {
                 <Chip
                   label="Paid Passes"
                   size="small"
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: '0.7rem',
-                    bgcolor: 'rgba(16, 185, 129, 0.15)',
-                    color: '#10b981',
-                  }}
+                  sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: 'rgba(16, 185, 129, 0.12)', color: '#10b981' }}
                 />
               </Stack>
-              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5 }}>
+              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5, fontSize: { xs: '0.75rem', sm: '0.85rem' } }}>
                 Paid & Active Entitlements
               </Typography>
               <Typography
                 variant="h3"
                 fontWeight={900}
-                sx={{ letterSpacing: '-0.03em', fontSize: '2.4rem', color: '#10b981' }}
+                sx={{
+                  letterSpacing: '-0.03em',
+                  fontSize: { xs: '1.7rem', sm: '2.2rem', md: '2.5rem' },
+                  color: '#10b981',
+                }}
               >
-                {data?.totals.paidProjects ?? 0}
+                {paidProjects.toLocaleString('en-IN')}
               </Typography>
             </Paper>
           </Grid>
 
-          {/* Conversion Rate Stat */}
-          <Grid item xs={12} sm={6} md={3}>
+          {/* Card 4: Total Revenue / Conversion */}
+          <Grid item xs={6} md={3}>
             <Paper
               elevation={0}
               sx={{
-                p: 3,
+                p: { xs: 2, sm: 2.5, md: 3 },
                 borderRadius: '20px',
-                background: isDark
-                  ? 'linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(15, 23, 42, 0.6) 100%)'
-                  : 'linear-gradient(135deg, rgba(236, 72, 153, 0.06) 0%, #ffffff 100%)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(236, 72, 153, 0.35)' : 'rgba(236, 72, 153, 0.25)',
-                boxShadow: isDark ? '0 10px 30px -10px rgba(0,0,0,0.5)' : '0 10px 30px -10px rgba(236, 72, 153, 0.1)',
+                height: '100%',
+                bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#ffffff',
+                border: '1.5px solid',
+                borderColor: isDark ? 'rgba(236, 72, 153, 0.3)' : 'rgba(236, 72, 153, 0.2)',
+                boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(236, 72, 153, 0.08)',
+                transition: 'all 0.3s ease',
+                '&:hover': { transform: 'translateY(-3px)' },
               }}
             >
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box
                   sx={{
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     borderRadius: '12px',
-                    bgcolor: 'rgba(236, 72, 153, 0.2)',
+                    bgcolor: 'rgba(236, 72, 153, 0.15)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -502,94 +634,151 @@ export function AdminPage() {
                   <PaymentsIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Chip
-                  label="Paid Ratio"
+                  label={`${conversionRate}% Ratio`}
                   size="small"
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: '0.7rem',
-                    bgcolor: 'rgba(236, 72, 153, 0.15)',
-                    color: '#ec4899',
-                  }}
+                  sx={{ fontWeight: 800, fontSize: '0.68rem', bgcolor: 'rgba(236, 72, 153, 0.12)', color: '#ec4899' }}
                 />
               </Stack>
-              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5 }}>
-                Paid Conversion Rate
+              <Typography variant="body2" color="text.secondary" fontWeight={700} sx={{ mb: 0.5, fontSize: { xs: '0.75rem', sm: '0.85rem' } }}>
+                Total Revenue (INR)
               </Typography>
               <Typography
                 variant="h3"
                 fontWeight={900}
-                sx={{ letterSpacing: '-0.03em', fontSize: '2.4rem', color: '#ec4899' }}
+                sx={{
+                  letterSpacing: '-0.03em',
+                  fontSize: { xs: '1.6rem', sm: '2.1rem', md: '2.4rem' },
+                  color: '#ec4899',
+                }}
               >
-                {conversionRate}%
+                ₹{totalRevenue.toLocaleString('en-IN')}
               </Typography>
             </Paper>
           </Grid>
         </Grid>
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            mb: 4,
-            borderRadius: 5,
-            bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
-            border: '1px solid',
-            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+        {/* PRICING MATRIX MODAL DIALOG */}
+        <Dialog
+          open={openPricingDialog}
+          onClose={() => setOpenPricingDialog(false)}
+          fullWidth
+          maxWidth="md"
+          PaperProps={{
+            sx: {
+              borderRadius: '24px',
+              p: { xs: 1, sm: 2 },
+              bgcolor: 'background.paper',
+            },
           }}
         >
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', md: 'center' }}
-            gap={2}
-            sx={{ mb: 2 }}
-          >
-            <Box>
-              <Typography variant="h6" fontWeight={800}>
-                Pricing Control (INR)
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Update checkout amount for each project type and duration. Useful for live testing (e.g. set Rs.1).
-              </Typography>
-            </Box>
+          <DialogTitle sx={{ pb: 1 }}>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box sx={{ p: 1, borderRadius: 3, bgcolor: 'rgba(79, 70, 229, 0.15)', color: '#4f46e5', display: 'flex' }}>
+                <PriceChangeIcon fontSize="medium" />
+              </Box>
+              <Box>
+                <Typography variant="h5" fontWeight={900} sx={{ letterSpacing: '-0.02em' }}>
+                  Checkout Pricing Matrix (INR)
+                </Typography>
+                <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                  Update live checkout amounts for each digital format and duration pass.
+                </Typography>
+              </Box>
+            </Stack>
+          </DialogTitle>
+
+          <DialogContent sx={{ py: 2 }}>
+            {pricing && (
+              <Grid container spacing={2.5}>
+                {(
+                  [
+                    { type: 'business-card', title: 'Digital Business Card', icon: <CreditCardIcon sx={{ color: '#a855f7' }} />, color: '#a855f7' },
+                    { type: 'mini-site', title: 'Mini Website', icon: <LanguageIcon sx={{ color: '#38bdf8' }} />, color: '#38bdf8' },
+                    { type: 'website', title: 'Full Website', icon: <LayersIcon sx={{ color: '#ec4899' }} />, color: '#ec4899' },
+                  ] as const
+                ).map((cat) => (
+                  <Grid item xs={12} md={4} key={cat.type}>
+                    <Box
+                      sx={{
+                        p: 2.5,
+                        borderRadius: '20px',
+                        bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
+                        border: '1.5px solid',
+                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                      }}
+                    >
+                      <Stack direction="row" spacing={1.2} alignItems="center" sx={{ mb: 2.5 }}>
+                        <Box sx={{ p: 0.8, borderRadius: 2.5, bgcolor: `${cat.color}20`, display: 'flex' }}>{cat.icon}</Box>
+                        <Typography variant="subtitle1" fontWeight={800} sx={{ color: cat.color }}>
+                          {cat.title}
+                        </Typography>
+                      </Stack>
+
+                      <Stack spacing={2}>
+                        {([1, 2, 5] as const).map((years) => (
+                          <TextField
+                            key={`${cat.type}-${years}`}
+                            type="number"
+                            label={`${years} Year${years > 1 ? 's' : ''} Pass`}
+                            value={pricing[cat.type][years]}
+                            onChange={(e) => handlePricingCellChange(cat.type, years, e.target.value)}
+                            inputProps={{ min: 1 }}
+                            fullWidth
+                            size="small"
+                            InputProps={{
+                              startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                              sx: { borderRadius: 3, fontWeight: 700 },
+                            }}
+                          />
+                        ))}
+                      </Stack>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+            )}
+          </DialogContent>
+
+          <DialogActions sx={{ p: 2.5, pt: 1 }}>
+            <Button
+              onClick={() => setOpenPricingDialog(false)}
+              sx={{ borderRadius: 3, fontWeight: 700, textTransform: 'none', px: 2.5 }}
+            >
+              Cancel
+            </Button>
             <Button
               variant="contained"
+              size="medium"
               startIcon={<SaveIcon />}
               onClick={() => void savePricing()}
               disabled={!pricing || savingPricing}
+              sx={{
+                borderRadius: 3.5,
+                fontWeight: 800,
+                px: 3.5,
+                py: 1.2,
+                background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
+                boxShadow: '0 4px 14px rgba(236, 72, 153, 0.4)',
+                textTransform: 'none',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #4338ca, #db2777)',
+                },
+              }}
             >
-              {savingPricing ? 'Saving...' : 'Save Pricing'}
+              {savingPricing ? 'Saving Pricing...' : 'Save Pricing Matrix'}
             </Button>
-          </Stack>
-          {pricing && (
-            <Grid container spacing={1.5}>
-              {(['business-card', 'mini-site', 'website'] as const).map((projectType) =>
-                ([1, 2, 5] as const).map((years) => (
-                  <Grid item xs={12} sm={6} md={4} key={`${projectType}-${years}`}>
-                    <TextField
-                      type="number"
-                      label={`${projectType} • ${years} year`}
-                      value={pricing[projectType][years]}
-                      onChange={(e) => handlePricingCellChange(projectType, years, e.target.value)}
-                      inputProps={{ min: 1 }}
-                      fullWidth
-                    />
-                  </Grid>
-                )),
-              )}
-            </Grid>
-          )}
-        </Paper>
+          </DialogActions>
+        </Dialog>
 
-        {/* SEARCH & FILTER CONTROLS */}
+        {/* SEARCH & USER FILTER TABS */}
         <Paper
           elevation={0}
           sx={{
             p: 2,
-            mb: 4,
-            borderRadius: 5,
+            mb: 3,
+            borderRadius: '20px',
             bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
-            border: '1px solid',
+            border: '1.5px solid',
             borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
           }}
         >
@@ -607,16 +796,25 @@ export function AdminPage() {
                 },
               }}
             >
-              <Tab label={`All Users (${rows.length})`} value="all" sx={{ fontWeight: 700, textTransform: 'none' }} />
               <Tab
-                label={`With Paid Projects (${rows.filter((r) => r.paymentSummary.paid > 0).length})`}
-                value="paid"
-                sx={{ fontWeight: 700, textTransform: 'none' }}
+                label={`All (${tabProjectCounts.all})`}
+                value="all"
+                sx={{ fontWeight: 800, textTransform: 'none' }}
               />
               <Tab
-                label={`With Pending Orders (${rows.filter((r) => r.paymentSummary.pending > 0).length})`}
-                value="pending"
-                sx={{ fontWeight: 700, textTransform: 'none' }}
+                label={`Paid (${tabProjectCounts.paid})`}
+                value="paid"
+                sx={{ fontWeight: 800, textTransform: 'none' }}
+              />
+              <Tab
+                label={`Drafted (${tabProjectCounts.drafted})`}
+                value="drafted"
+                sx={{ fontWeight: 800, textTransform: 'none' }}
+              />
+              <Tab
+                label={`Expired (${tabProjectCounts.expired})`}
+                value="expired"
+                sx={{ fontWeight: 800, textTransform: 'none' }}
               />
             </Tabs>
 
@@ -628,13 +826,14 @@ export function AdminPage() {
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                    <SearchIcon fontSize="small" sx={{ color: '#4f46e5' }} />
                   </InputAdornment>
                 ),
                 sx: {
                   borderRadius: 4,
-                  width: { xs: '100%', md: 280 },
+                  width: { xs: '100%', md: 300 },
                   bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
+                  fontSize: '0.9rem',
                 },
               }}
             />
@@ -653,11 +852,12 @@ export function AdminPage() {
                 elevation={0}
                 defaultExpanded
                 sx={{
-                  borderRadius: '20px !important',
+                  borderRadius: '24px !important',
                   bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
                   border: '1.5px solid',
                   borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
                   overflow: 'hidden',
+                  boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(0,0,0,0.04)',
                   '&::before': { display: 'none' },
                 }}
               >
@@ -674,21 +874,25 @@ export function AdminPage() {
                     <Stack direction="row" spacing={2} alignItems="center">
                       <Avatar
                         sx={{
-                          width: 44,
-                          height: 44,
-                          bgcolor: '#4f46e5',
+                          width: 48,
+                          height: 48,
+                          background: 'linear-gradient(135deg, #4f46e5 0%, #ec4899 100%)',
                           fontWeight: 800,
                           fontSize: '1.2rem',
+                          boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
                         }}
                       >
                         {initial}
                       </Avatar>
                       <Box>
-                        <Typography variant="h6" fontWeight={800} sx={{ letterSpacing: '-0.01em' }}>
+                        <Typography variant="h6" fontWeight={800} sx={{ letterSpacing: '-0.01em', fontSize: { xs: '1rem', sm: '1.15rem' } }}>
                           {userIdentifier}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                           {user.email || 'No email'} • {user.phone || 'No phone'}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.3 }}>
+                          Joined: {formatDate(user.createdAt)} • Last Login: {formatDate(user.lastLoginAt)}
                         </Typography>
                       </Box>
                     </Stack>
@@ -698,74 +902,98 @@ export function AdminPage() {
                       <Chip
                         size="small"
                         label={`${user.projectCount} projects`}
-                        sx={{ fontWeight: 800, bgcolor: 'rgba(99, 102, 241, 0.15)', color: '#818cf8' }}
+                        sx={{ fontWeight: 800, bgcolor: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', borderRadius: 2 }}
                       />
                       <Chip
                         size="small"
                         label={`Paid: ${user.paymentSummary.paid}`}
-                        sx={{ fontWeight: 700, bgcolor: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}
+                        sx={{ fontWeight: 800, bgcolor: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderRadius: 2 }}
+                      />
+                      <Chip
+                        size="small"
+                        label={`Spent: ₹${(user.totalSpent ?? 0).toLocaleString('en-IN')}`}
+                        sx={{ fontWeight: 800, bgcolor: 'rgba(168, 85, 247, 0.15)', color: '#a855f7', borderRadius: 2 }}
                       />
                       {user.paymentSummary.pending > 0 && (
                         <Chip
                           size="small"
                           label={`Pending: ${user.paymentSummary.pending}`}
-                          sx={{ fontWeight: 700, bgcolor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}
+                          sx={{ fontWeight: 800, bgcolor: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', borderRadius: 2 }}
                         />
                       )}
                     </Stack>
                   </Stack>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ px: 3, pb: 3, pt: 1 }}>
-                  <Typography variant="subtitle2" fontWeight={800} color="text.secondary" sx={{ mb: 2 }}>
+                <AccordionDetails sx={{ px: { xs: 2, sm: 3 }, pb: 3, pt: 1 }}>
+                  <Divider sx={{ mb: 2, opacity: 0.5 }} />
+                  <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ mb: 2, display: 'block', letterSpacing: '0.05em' }}>
                     PROJECTS & ORDER ENTITLEMENTS
                   </Typography>
 
-                  <Stack spacing={1.5}>
+                  <Stack spacing={2}>
                     {user.projects.map((p) => {
                       const pChip = paymentChipStyle(p.paymentStatus);
+                      const formatBg = getProjectTypeGradient(p.type);
 
                       return (
                         <Paper
                           key={p.id}
                           elevation={0}
                           sx={{
-                            p: 2,
-                            borderRadius: 4,
-                            bgcolor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.02)',
+                            p: { xs: 2, sm: 2.5 },
+                            borderRadius: '16px',
+                            bgcolor: isDark ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.02)',
                             border: '1px solid',
-                            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+                            borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)',
                           }}
                         >
                           <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
+                            direction={{ xs: 'column', md: 'row' }}
                             justifyContent="space-between"
-                            alignItems={{ sm: 'center' }}
-                            gap={1.5}
+                            alignItems={{ md: 'center' }}
+                            gap={2}
                           >
-                            <Stack direction="row" spacing={1.5} alignItems="center">
-                              <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.05)' }}>
+                            {/* Project Format & Name */}
+                            <Stack direction="row" spacing={2} alignItems="center">
+                              <Box
+                                sx={{
+                                  width: 44,
+                                  height: 44,
+                                  borderRadius: '12px',
+                                  background: formatBg,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
+                                }}
+                              >
                                 {getProjectTypeIcon(p.type)}
                               </Box>
                               <Box>
-                                <Typography variant="subtitle1" fontWeight={800}>
+                                <Typography variant="subtitle1" fontWeight={800} sx={{ letterSpacing: '-0.01em', lineHeight: 1.2 }}>
                                   {p.projectName}
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
-                                  Type: <strong style={{ textTransform: 'capitalize' }}>{p.type.replace('-', ' ')}</strong>
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.4 }}>
+                                  Format: <strong style={{ textTransform: 'capitalize' }}>{p.type.replace('-', ' ')}</strong> • Template: <strong>{p.template}</strong>
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                  Created: {formatDate(p.createdAt)} • Updated: {formatDate(p.updatedAt)}
                                 </Typography>
                               </Box>
                             </Stack>
 
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            {/* Status Chips & Actions */}
+                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" gap={1}>
                               <Chip
                                 size="small"
                                 label={p.status.toUpperCase()}
                                 sx={{
-                                  fontWeight: 700,
-                                  fontSize: '0.7rem',
+                                  fontWeight: 800,
+                                  fontSize: '0.68rem',
                                   bgcolor: p.status === 'ready' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(148, 163, 184, 0.15)',
                                   color: p.status === 'ready' ? '#818cf8' : '#94a3b8',
+                                  borderRadius: 2,
                                 }}
                               />
                               <Chip
@@ -773,13 +1001,38 @@ export function AdminPage() {
                                 label={pChip.label}
                                 sx={{
                                   fontWeight: 800,
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.68rem',
                                   bgcolor: pChip.bgcolor,
                                   color: pChip.color,
                                   border: '1px solid',
                                   borderColor: pChip.borderColor,
+                                  borderRadius: 2,
                                 }}
                               />
+                              <Button
+                                size="small"
+                                variant="contained"
+                                component={RouterLink}
+                                to={p.liveUrl || `/preview/${p.type}/${p.id}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                startIcon={<VisibilityIcon />}
+                                sx={{
+                                  borderRadius: 3,
+                                  fontWeight: 800,
+                                  fontSize: '0.78rem',
+                                  px: 2,
+                                  background: 'linear-gradient(45deg, #4f46e5, #8b5cf6)',
+                                  color: '#ffffff',
+                                  boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
+                                  textTransform: 'none',
+                                  '&:hover': {
+                                    background: 'linear-gradient(45deg, #4338ca, #7c3aed)',
+                                  },
+                                }}
+                              >
+                                View Site
+                              </Button>
                               <Button
                                 size="small"
                                 variant="outlined"
@@ -795,6 +1048,7 @@ export function AdminPage() {
                                     published: p.published,
                                   })
                                 }
+                                sx={{ borderRadius: 3, fontWeight: 700, fontSize: '0.78rem', textTransform: 'none' }}
                               >
                                 Edit
                               </Button>
@@ -805,11 +1059,60 @@ export function AdminPage() {
                                   variant="outlined"
                                   disabled={actionLoadingProjectId === p.id}
                                   onClick={() => void handleUnpublish(p.id)}
+                                  sx={{ borderRadius: 3, fontWeight: 700, fontSize: '0.78rem', textTransform: 'none' }}
                                 >
                                   Unpublish
                                 </Button>
                               )}
                             </Stack>
+                          </Stack>
+
+                          {/* Order Metadata Ribbon */}
+                          <Stack direction="row" spacing={1} flexWrap="wrap" gap={0.8} sx={{ mt: 1.5 }}>
+                            <Chip
+                              size="small"
+                              label={`Validity: ${p.entitlement?.status ?? 'unpaid'}${
+                                p.entitlement?.daysLeft ? ` • ${p.entitlement.daysLeft} days left` : ''
+                              }`}
+                              sx={{
+                                fontWeight: 700,
+                                fontSize: '0.72rem',
+                                bgcolor:
+                                  p.entitlement?.status === 'active'
+                                    ? 'rgba(16, 185, 129, 0.12)'
+                                    : p.entitlement?.status === 'expired'
+                                    ? 'rgba(245, 158, 11, 0.12)'
+                                    : 'rgba(148, 163, 184, 0.12)',
+                                color:
+                                  p.entitlement?.status === 'active'
+                                    ? '#10b981'
+                                    : p.entitlement?.status === 'expired'
+                                    ? '#f59e0b'
+                                    : '#94a3b8',
+                                borderRadius: 2,
+                              }}
+                            />
+                            <Chip
+                              size="small"
+                              label={`Amount: ₹${(p.paymentInfo?.amount ?? 0).toLocaleString('en-IN')} ${
+                                p.paymentInfo?.currency ?? 'INR'
+                              }`}
+                              sx={{ fontWeight: 700, fontSize: '0.72rem', borderRadius: 2 }}
+                            />
+                            {p.paymentInfo?.razorpayOrderId && (
+                              <Chip
+                                size="small"
+                                label={`Order: ${p.paymentInfo.razorpayOrderId}`}
+                                sx={{ fontWeight: 700, fontSize: '0.72rem', borderRadius: 2 }}
+                              />
+                            )}
+                            {p.paymentInfo?.razorpayPaymentId && (
+                              <Chip
+                                size="small"
+                                label={`Payment: ${p.paymentInfo.razorpayPaymentId}`}
+                                sx={{ fontWeight: 700, fontSize: '0.72rem', borderRadius: 2 }}
+                              />
+                            )}
                           </Stack>
                         </Paper>
                       );
@@ -820,26 +1123,33 @@ export function AdminPage() {
             );
           })}
         </Stack>
+
+        {/* EDIT PROJECT DIALOG */}
         <Dialog
           open={editState.open}
           onClose={() => setEditState((prev) => ({ ...prev, open: false }))}
           fullWidth
           maxWidth="sm"
+          PaperProps={{
+            sx: { borderRadius: '24px', p: 1 },
+          }}
         >
-          <DialogTitle>Edit Project (Admin)</DialogTitle>
+          <DialogTitle sx={{ fontWeight: 900, pb: 1 }}>Edit Project Settings (Admin)</DialogTitle>
           <DialogContent>
-            <Stack spacing={2} sx={{ mt: 1 }}>
+            <Stack spacing={2.5} sx={{ mt: 1 }}>
               <TextField
                 label="Project Name"
                 value={editState.projectName}
                 onChange={(e) => setEditState((prev) => ({ ...prev, projectName: e.target.value }))}
                 fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
               />
               <TextField
                 label="Template"
                 value={editState.template}
                 onChange={(e) => setEditState((prev) => ({ ...prev, template: e.target.value }))}
                 fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
               />
               <TextField
                 select
@@ -848,6 +1158,7 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditState((prev) => ({ ...prev, status: e.target.value as 'draft' | 'ready' }))
                 }
+                InputProps={{ sx: { borderRadius: 3 } }}
               >
                 <MenuItem value="draft">draft</MenuItem>
                 <MenuItem value="ready">ready</MenuItem>
@@ -862,6 +1173,7 @@ export function AdminPage() {
                     paymentStatus: e.target.value as 'pending' | 'paid' | 'failed' | 'refunded',
                   }))
                 }
+                InputProps={{ sx: { borderRadius: 3 } }}
               >
                 <MenuItem value="pending">pending</MenuItem>
                 <MenuItem value="paid">paid</MenuItem>
@@ -875,18 +1187,31 @@ export function AdminPage() {
                 onChange={(e) =>
                   setEditState((prev) => ({ ...prev, published: e.target.value === 'true' }))
                 }
+                InputProps={{ sx: { borderRadius: 3 } }}
               >
                 <MenuItem value="true">true</MenuItem>
                 <MenuItem value="false">false</MenuItem>
               </TextField>
             </Stack>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setEditState((prev) => ({ ...prev, open: false }))}>Cancel</Button>
+          <DialogActions sx={{ p: 2.5, pt: 0 }}>
+            <Button
+              onClick={() => setEditState((prev) => ({ ...prev, open: false }))}
+              sx={{ borderRadius: 3, fontWeight: 700, textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
             <Button
               variant="contained"
               onClick={() => void handleSaveProjectEdit()}
               disabled={actionLoadingProjectId === editState.projectId}
+              sx={{
+                borderRadius: 3,
+                fontWeight: 800,
+                px: 3,
+                background: 'linear-gradient(45deg, #4f46e5, #ec4899)',
+                textTransform: 'none',
+              }}
             >
               Save Changes
             </Button>

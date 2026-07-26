@@ -228,7 +228,25 @@ export type AdminProjectRow = {
   paymentStatus: PaymentStatus;
   published: boolean;
   status: ProjectStatus;
+  createdAt: string;
   updatedAt: string;
+  slug?: string;
+  liveUrl?: string | null;
+  entitlement?: {
+    status: 'active' | 'expired' | 'revoked' | 'unpaid';
+    validFrom: string | null;
+    validUntil: string | null;
+    daysLeft: number;
+    durationYears?: number | null;
+  } | null;
+  paymentInfo?: {
+    amount: number;
+    currency: string;
+    razorpayOrderId?: string | null;
+    razorpayPaymentId?: string | null;
+    paidAt?: string | null;
+    durationYears?: number | null;
+  } | null;
 };
 
 export type AdminUserProjectsRow = {
@@ -237,7 +255,9 @@ export type AdminUserProjectsRow = {
   email: string | null;
   phone: string | null;
   name: string | null;
+  createdAt?: string | null;
   lastLoginAt: string | null;
+  totalSpent: number;
   projectCount: number;
   paymentSummary: Record<PaymentStatus, number>;
   projects: AdminProjectRow[];
@@ -249,6 +269,8 @@ export type AdminUsersProjectsResponse = {
     users: number;
     projects: number;
     paidProjects: number;
+    totalRevenue: number;
+    activeSubscriptions: number;
   };
 };
 
