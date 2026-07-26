@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  FacebookAuthProvider,
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithPopup,
   signInWithCustomToken,
   signOut,
   type User,
@@ -15,6 +18,8 @@ interface AuthContextValue {
   loading: boolean;
   loginWithEmailOtp: (email: string) => Promise<void>;
   confirmOtp: (otp: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signInWithFacebook: () => Promise<void>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<string | null>;
 }
@@ -55,6 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const customToken = await verifyEmailOtp(pendingEmail, otp);
         await signInWithCustomToken(firebaseAuth, customToken);
         pendingEmail = null;
+      },
+      async signInWithGoogle() {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(firebaseAuth, provider);
+      },
+      async signInWithFacebook() {
+        const provider = new FacebookAuthProvider();
+        provider.addScope('email');
+        await signInWithPopup(firebaseAuth, provider);
       },
       async logout() {
         pendingEmail = null;
