@@ -5,6 +5,7 @@ import { env } from '../config/env.js';
 
 export const PROJECT_TYPES = ['business-card', 'mini-site', 'website'] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
+type ProjectConfigShape = Record<string, unknown> & { projectType?: ProjectType };
 
 type ProjectDocLike = Record<string, unknown> & {
   type?: ProjectType;
@@ -69,6 +70,74 @@ export function normalizeProjectDoc(project: ProjectDocLike) {
         ? buildPublicProjectUrl(String(project.slug ?? project._id ?? slug))
         : null,
   };
+}
+
+export function sanitizeProjectConfigByType(
+  config: Record<string, unknown>,
+  explicitType?: ProjectType,
+): ProjectConfigShape {
+  const inferredType = (explicitType ?? config.projectType ?? 'website') as ProjectType;
+  const normalized: ProjectConfigShape = {
+    ...config,
+    projectType: inferredType,
+  };
+
+  if (inferredType === 'business-card') {
+    const {
+      businessType,
+      businessName,
+      ownerName,
+      tagline,
+      phone,
+      whatsapp,
+      email,
+      address,
+      city,
+      state,
+      pincode,
+      mapEmbedUrl,
+      googleMapsLink,
+      about,
+      social,
+      logoUrl,
+      heroImageUrl,
+      primaryColor,
+      secondaryColor,
+      showPrabhjotCredit,
+      templateMeta,
+    } = normalized;
+    return {
+      projectType: inferredType,
+      businessType,
+      businessName,
+      ownerName,
+      tagline,
+      phone,
+      whatsapp,
+      email,
+      address,
+      city,
+      state,
+      pincode,
+      mapEmbedUrl,
+      googleMapsLink,
+      about,
+      social,
+      logoUrl,
+      heroImageUrl,
+      primaryColor,
+      secondaryColor,
+      showPrabhjotCredit,
+      templateMeta,
+    };
+  }
+
+  if (inferredType === 'mini-site') {
+    const { timings: _timings, ...rest } = normalized;
+    return rest;
+  }
+
+  return normalized;
 }
 
 export function buildPublicProjectUrl(slugOrId: string): string {

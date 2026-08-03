@@ -6,6 +6,7 @@ import { validateBody } from '../middleware/validate.js';
 import { createOrderSchema, verifyClientPaymentSchema } from '../validators/schemas.js';
 import {
   createCheckoutOrder,
+  getCheckoutQuote,
   handleWebhook,
   verifyClientPayment,
 } from '../controllers/paymentController.js';
@@ -18,6 +19,7 @@ paymentRoutes.post(
   validateBody(createOrderSchema),
   asyncHandler(createCheckoutOrder),
 );
+paymentRoutes.get('/checkout/quote', requireAuth, asyncHandler(getCheckoutQuote));
 paymentRoutes.post(
   '/payments/verify-client',
   requireAuth,

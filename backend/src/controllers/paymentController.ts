@@ -81,6 +81,24 @@ export async function createCheckoutOrder(req: Request, res: Response) {
   });
 }
 
+export async function getCheckoutQuote(req: Request, res: Response) {
+  const user = await currentUser(req);
+  const projectId = String(req.query.projectId ?? '');
+  const durationYears = req.query.durationYears;
+  if (!projectId) throw new HttpError(400, 'projectId is required');
+  const project = await requireOwnedProject(projectId, String(user._id));
+  const projectType = project.type ?? 'website';
+  const normalizedDurationYears = normalizePlanDurationYears(durationYears);
+  const amount = await getProjectPlanAmountInPaise(projectType, normalizedDurationYears);
+  return res.json({
+    projectId,
+    projectType,
+    durationYears: normalizedDurationYears,
+    amount,
+    currency: 'INR',
+  });
+}
+
 export async function verifyClientPayment(req: Request, res: Response) {
   const user = await currentUser(req);
   const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body as {

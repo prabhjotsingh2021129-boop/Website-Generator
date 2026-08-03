@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,
+  Chip,
   CircularProgress,
   Container,
   Snackbar,
@@ -11,6 +12,11 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
+import EditNoteIcon from '@mui/icons-material/EditNote';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import StyleIcon from '@mui/icons-material/Style';
+import WebIcon from '@mui/icons-material/Web';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { getBusinessType } from '@/config/businessTypes';
 import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
@@ -49,6 +55,8 @@ export function BuilderPage() {
     message: '',
     severity: 'success',
   });
+  const hydratedProjectIdRef = useRef<string | null>(null);
+  const hydratedChatPreviewTokenRef = useRef<string | null>(null);
 
   const isValidType =
     paramType && BUSINESS_TYPE_IDS.includes(paramType as BusinessTypeId);
@@ -64,11 +72,12 @@ export function BuilderPage() {
     setReady(true);
   }, [paramType, isValidType, businessType, config, setBusinessType]);
 
+  const projectId = searchParams.get('projectId');
+  const chatPreviewToken = searchParams.get('chatPreview');
+  const projectType = searchParams.get('projectType');
+  const templateId = searchParams.get('templateId');
+
   useLayoutEffect(() => {
-    const projectId = searchParams.get('projectId');
-    const chatPreviewToken = searchParams.get('chatPreview');
-    const projectType = searchParams.get('projectType');
-    const templateId = searchParams.get('templateId');
     if (
       config &&
       ((projectType && config.projectType !== projectType) ||
@@ -86,7 +95,11 @@ export function BuilderPage() {
         },
       });
     }
+
     if (chatPreviewToken) {
+      if (hydratedChatPreviewTokenRef.current === chatPreviewToken) return;
+      hydratedChatPreviewTokenRef.current = chatPreviewToken;
+      hydratedProjectIdRef.current = null;
       void (async () => {
         try {
           const preview = await fetchChatPreview(chatPreviewToken);
@@ -111,6 +124,9 @@ export function BuilderPage() {
     }
 
     if (!projectId || !user) return;
+    if (hydratedProjectIdRef.current === projectId) return;
+    hydratedProjectIdRef.current = projectId;
+    hydratedChatPreviewTokenRef.current = null;
     void (async () => {
       try {
         const project = await getProjectById(projectId);
@@ -127,13 +143,27 @@ export function BuilderPage() {
         // no-op: fallback to current local store
       }
     })();
-  }, [searchParams, user, setConfig, setServerProjectId, config]);
+  }, [projectId, chatPreviewToken, projectType, templateId, user, setConfig, setServerProjectId]);
 
   const meta = paramType ? getBusinessType(paramType) : undefined;
+  const currentProjectTypeLabel =
+    config?.projectType === 'business-card'
+      ? 'Digital Business Card'
+      : config?.projectType === 'mini-site'
+      ? 'Mini Website'
+      : 'Full Website';
+
+  const currentTemplateName =
+    typeof config?.templateMeta?.selectedTemplateId === 'string'
+      ? config.templateMeta.selectedTemplateId
+          .split('-')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ')
+      : 'Standard Card';
 
   if (!paramType || !isValidType) {
     return (
-      <Container sx={{ py: 4 }}>
+      <Container maxWidth={false} sx={{ py: 4 }}>
         <Alert severity="error">Invalid business type. Please select from the home page.</Alert>
       </Container>
     );
@@ -148,44 +178,130 @@ export function BuilderPage() {
   }
 
   return (
-    <Container maxWidth={false} sx={{ py: { xs: 2, md: 3 }, px: { xs: 1.5, sm: 2, md: 3 } }}>
-      <Box sx={{ 
-        mb: { xs: 2.5, md: 4 }, 
-        p: { xs: 2.5, sm: 3, md: 4 }, 
-        borderRadius: { xs: '18px', sm: '24px' }, 
-        bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#ffffff',
-        border: '1px solid',
-        borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
-        boxShadow: isDark ? 'none' : '0 10px 30px -10px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.02)',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        {/* Subtle background decoration */}
-        <Box sx={{ position: 'absolute', top: '-50%', right: '-10%', width: 300, height: 300, bgcolor: 'rgba(79,70,229,0.04)', borderRadius: '50%', filter: 'blur(40px)' }} />
-        
+    <Container maxWidth={false} sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, sm: 3, md: 4 } }}>
+      {/* Modern Glassmorphic Builder Header */}
+      <Box
+        sx={{
+          mb: { xs: 2.5, md: 4 },
+          p: { xs: 2.5, sm: 3.5, md: 4 },
+          borderRadius: { xs: 4, sm: 6 },
+          bgcolor: isDark ? 'rgba(15, 23, 42, 0.65)' : '#ffffff',
+          backdropFilter: 'blur(16px)',
+          border: '1px solid',
+          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
+          boxShadow: isDark
+            ? '0 20px 40px -15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
+            : '0 20px 40px -15px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.02)',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Subtle Ambient Glow Background Orbs */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '-60%',
+            right: '-10%',
+            width: 380,
+            height: 380,
+            bgcolor: isDark ? 'rgba(79, 70, 229, 0.12)' : 'rgba(79, 70, 229, 0.06)',
+            borderRadius: '50%',
+            filter: 'blur(60px)',
+            pointerEvents: 'none',
+          }}
+        />
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: '-60%',
+            left: '20%',
+            width: 320,
+            height: 320,
+            bgcolor: isDark ? 'rgba(236, 72, 153, 0.08)' : 'rgba(236, 72, 153, 0.04)',
+            borderRadius: '50%',
+            filter: 'blur(50px)',
+            pointerEvents: 'none',
+          }}
+        />
+
         <Stack
           direction={{ xs: 'column', md: 'row' }}
           justifyContent="space-between"
           alignItems={{ xs: 'stretch', md: 'center' }}
-          gap={2}
+          gap={2.5}
           sx={{ position: 'relative', zIndex: 1 }}
         >
           <Box>
-            <Typography variant="h4" fontWeight={900} sx={{ 
-              background: isDark ? 'linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%)' : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              mb: 0.5,
-              fontSize: { xs: '1.45rem', sm: '2rem', md: '2.4rem' },
-              letterSpacing: '-0.02em'
-            }}>
+            {/* Meta Tags Row */}
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ mb: 1.25, gap: 1 }}>
+              <Chip
+                icon={<WebIcon sx={{ fontSize: '15px !important', color: '#4f46e5 !important' }} />}
+                label={currentProjectTypeLabel}
+                size="small"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  bgcolor: isDark ? 'rgba(79,70,229,0.18)' : 'rgba(79,70,229,0.08)',
+                  color: isDark ? '#a5b4fc' : '#4f46e5',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(79,70,229,0.3)' : 'rgba(79,70,229,0.2)',
+                }}
+              />
+              <Chip
+                icon={<StyleIcon sx={{ fontSize: '15px !important', color: '#ec4899 !important' }} />}
+                label={currentTemplateName}
+                size="small"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  bgcolor: isDark ? 'rgba(236,72,153,0.15)' : 'rgba(236,72,153,0.08)',
+                  color: isDark ? '#f472b6' : '#be185d',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(236,72,153,0.3)' : 'rgba(236,72,153,0.2)',
+                }}
+              />
+              <Chip
+                icon={<AutoAwesomeIcon sx={{ fontSize: '14px !important', color: '#10b981 !important' }} />}
+                label="Auto-Sync Enabled"
+                size="small"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  bgcolor: isDark ? 'rgba(16,185,129,0.15)' : 'rgba(16,185,129,0.08)',
+                  color: isDark ? '#6ee7b7' : '#047857',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(16,185,129,0.3)' : 'rgba(16,185,129,0.2)',
+                }}
+              />
+            </Stack>
+
+            <Typography
+              variant="h4"
+              fontWeight={900}
+              sx={{
+                background: isDark
+                  ? 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)'
+                  : 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                mb: 0.5,
+                fontSize: { xs: '1.6rem', sm: '2.1rem', md: '2.4rem' },
+                letterSpacing: '-0.03em',
+              }}
+            >
               {meta?.label ?? businessType} Builder
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.88rem', sm: '1rem' }, lineHeight: 1.5 }}>
-              Enter your customer&apos;s business details below, preview the site, then publish and share the live link.
+
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ fontSize: { xs: '0.88rem', sm: '0.95rem' }, lineHeight: 1.5, maxWidth: 720 }}
+            >
+              Configure business info, contact channels, media assets, and theme settings with instant live preview.
             </Typography>
           </Box>
 
+          {/* Mobile View Switcher */}
           <ToggleButtonGroup
             exclusive
             value={mobileView}
@@ -208,6 +324,7 @@ export function BuilderPage() {
                 textTransform: 'none',
                 py: 0.8,
                 color: isDark ? 'rgba(255,255,255,0.7)' : 'text.secondary',
+                gap: 0.75,
                 '&.Mui-selected': {
                   bgcolor: '#4f46e5 !important',
                   color: '#ffffff !important',
@@ -216,26 +333,34 @@ export function BuilderPage() {
               },
             }}
           >
-            <ToggleButton value="form">Edit Details Form</ToggleButton>
-            <ToggleButton value="preview">Live Website Preview</ToggleButton>
+            <ToggleButton value="form">
+              <EditNoteIcon fontSize="small" />
+              Edit Form
+            </ToggleButton>
+            <ToggleButton value="preview">
+              <VisibilityIcon fontSize="small" />
+              Live Preview
+            </ToggleButton>
           </ToggleButtonGroup>
         </Stack>
       </Box>
 
+      {/* Main Grid: Form Left, Preview Right */}
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-          gap: 2,
+          gap: { xs: 2.5, md: 3 },
           alignItems: 'start',
         }}
       >
+        {/* Form Column */}
         <Box sx={{ display: { xs: mobileView === 'form' ? 'block' : 'none', md: 'block' }, minWidth: 0 }}>
           <SiteForm
             key={businessType}
             onNotify={(message, severity) => setSnack({ open: true, message, severity })}
           />
-          <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 3 }}>
             <DownloadPanel
               onSuccess={(message) =>
                 setSnack({
@@ -248,25 +373,19 @@ export function BuilderPage() {
             />
           </Box>
         </Box>
+
+        {/* Preview Column */}
         <Box
           sx={{
             display: { xs: mobileView === 'preview' ? 'block' : 'none', md: 'block' },
             position: { md: 'sticky' },
-            top: 16,
+            top: 24,
             minWidth: 0,
           }}
         >
-          <Box sx={{ 
-            borderRadius: 6, 
-            overflow: 'hidden', 
-            boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)',
-            bgcolor: '#0f172a',
-            transition: 'all 0.3s ease'
-          }}>
-            <ErrorBoundary title="Preview failed to load">
-              <PreviewPanel />
-            </ErrorBoundary>
-          </Box>
+          <ErrorBoundary title="Preview failed to load">
+            <PreviewPanel />
+          </ErrorBoundary>
         </Box>
       </Box>
 
