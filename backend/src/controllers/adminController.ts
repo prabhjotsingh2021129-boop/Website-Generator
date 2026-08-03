@@ -6,7 +6,13 @@ import { OrderModel } from '../models/Order.js';
 import { PaymentModel } from '../models/Payment.js';
 import { EntitlementModel } from '../models/Entitlement.js';
 import { HttpError } from '../utils/httpError.js';
-import { buildPublicProjectUrl } from '../services/projectService.js';
+import {
+  buildPublicProjectUrl,
+  createUniqueProjectSlug,
+  normalizeProjectDoc,
+  sanitizeProjectConfigByType,
+  type ProjectType,
+} from '../services/projectService.js';
 import {
   getDurationYearsFromOrderLike,
   getProjectPlanPriceMatrixInr,
@@ -16,6 +22,7 @@ import {
 
 type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 type OrderStatus = 'created' | 'paid' | 'failed' | 'refunded';
+type ProjectStatus = 'draft' | 'ready';
 
 type AdminProjectRow = {
   id: string;
@@ -330,14 +337,29 @@ export async function adminUnpublishProject(req: Request, res: Response) {
   });
 }
 
+export async function adminGetProject(req: Request, res: Response) {
+  const projectId = String(req.params.id);
+  const project = await ProjectModel.findById(projectId).lean();
+  if (!project) throw new HttpError(404, 'Project not found');
+  const normalized = normalizeProjectDoc(project as unknown as Record<string, unknown>);
+  res.json({ project: normalized });
+}
+
 export async function adminUpdateProject(req: Request, res: Response) {
   const projectId = String(req.params.id);
   const payload = req.body as {
     projectName?: string;
+    businessName?: string;
+    title?: string;
+    type?: ProjectType;
     template?: string;
-    status?: 'draft' | 'ready';
+    businessType?: string;
+    slug?: string;
+    status?: ProjectStatus;
     paymentStatus?: PaymentStatus;
     published?: boolean;
+    data?: unknown;
+    configData?: unknown;
   };
 
   const project = await ProjectModel.findById(projectId);
@@ -352,9 +374,41 @@ export async function adminUpdateProject(req: Request, res: Response) {
     project.template = payload.template;
     project.businessType = payload.template;
   }
+  if (payload.type !== undefined) project.type = payload.type;
+  if (payload.businessType !== undefined) {
+    project.businessType = payload.businessType;
+    project.template = payload.businessType;
+  }
+  if (payload.businessName !== undefined) project.businessName = payload.businessName;
+  if (payload.title !== undefined) project.title = payload.title;
+  const configType = (payload.type ?? project.type) as ProjectType;
+  if (payload.data !== undefined) {
+    const sanitized = sanitizeProjectConfigByType(
+      payload.data as Record<string, unknown>,
+      configType,
+    );
+    project.data = sanitized;
+    project.configData = sanitized;
+  }
+  if (payload.configData !== undefined) {
+    const sanitized = sanitizeProjectConfigByType(
+      payload.configData as Record<string, unknown>,
+      configType,
+    );
+    project.configData = sanitized;
+    project.data = sanitized;
+  }
   if (payload.status !== undefined) project.status = payload.status;
   if (payload.paymentStatus !== undefined) project.paymentStatus = payload.paymentStatus;
   if (payload.published !== undefined) project.published = payload.published;
+  if (payload.slug !== undefined) {
+    const requested = String(payload.slug).trim();
+    if (!requested) {
+      project.slug = undefined;
+    } else {
+      project.slug = await createUniqueProjectSlug(requested, projectId);
+    }
+  }
 
   await project.save();
   const enrichment = await loadEnrichmentMaps([projectId]);

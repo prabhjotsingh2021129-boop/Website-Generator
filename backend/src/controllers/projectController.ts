@@ -9,6 +9,7 @@ import {
   createUniqueProjectSlug,
   normalizeProjectDoc,
   requireOwnedProject,
+  sanitizeProjectConfigByType,
   saveProjectVersion,
   toSlug,
 } from '../services/projectService.js';
@@ -37,7 +38,10 @@ export async function createProject(req: Request, res: Response) {
   };
   const projectName = payload.projectName ?? payload.businessName ?? payload.title;
   const template = payload.template ?? payload.businessType;
-  const data = payload.data ?? payload.configData;
+  const rawConfig = payload.data ?? payload.configData;
+  const data = rawConfig
+    ? sanitizeProjectConfigByType(rawConfig, payload.type)
+    : rawConfig;
   if (!projectName || !template || !data) {
     throw new HttpError(400, 'projectName/template/data (or businessName/businessType/configData) required');
   }
@@ -90,7 +94,12 @@ export async function updateProject(req: Request, res: Response) {
   }
   if (payload.template !== undefined) project.template = payload.template;
   if (payload.projectName !== undefined) project.projectName = payload.projectName;
-  if (payload.data !== undefined) project.data = payload.data;
+  const configType = (payload.type ?? project.type) as 'business-card' | 'mini-site' | 'website';
+  if (payload.data !== undefined) {
+    const sanitized = sanitizeProjectConfigByType(payload.data, configType);
+    project.data = sanitized;
+    project.configData = sanitized;
+  }
   if (payload.title !== undefined) project.title = payload.title;
   if (payload.businessName !== undefined) {
     project.businessName = payload.businessName;
@@ -101,8 +110,9 @@ export async function updateProject(req: Request, res: Response) {
     project.template = payload.businessType;
   }
   if (payload.configData !== undefined) {
-    project.configData = payload.configData;
-    project.data = payload.configData;
+    const sanitized = sanitizeProjectConfigByType(payload.configData, configType);
+    project.configData = sanitized;
+    project.data = sanitized;
   }
   if (payload.latestPreviewMeta !== undefined) project.latestPreviewMeta = payload.latestPreviewMeta;
   if (payload.status !== undefined) project.status = payload.status;
@@ -114,7 +124,11 @@ export async function updateProject(req: Request, res: Response) {
     await saveProjectVersion(
       String(project._id),
       project.currentVersion,
-      payload.data ?? payload.configData ?? project.data,
+      payload.data
+        ? sanitizeProjectConfigByType(payload.data, configType)
+        : payload.configData
+          ? sanitizeProjectConfigByType(payload.configData, configType)
+          : project.data,
       userId,
     );
   }

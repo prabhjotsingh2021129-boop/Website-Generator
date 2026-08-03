@@ -1,6 +1,7 @@
 import { apiClient } from './client';
 import type { SiteConfig } from '@/types/siteConfig';
 import type { PaymentStatus, ProjectRecord, ProjectStatus, ProjectType } from '@/types/project';
+import { sanitizeProjectConfigByType } from '@/services/projectConfigSanitizer';
 
 export type ProjectSummary = ProjectRecord;
 
@@ -35,59 +36,62 @@ export async function syncUser() {
 }
 
 export async function createProjectFromConfig(config: SiteConfig) {
+  const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.post('/projects', {
-    type: config.projectType ?? 'website',
-    template: config.businessType,
-    projectName: config.businessName,
-    data: config,
+    type: sanitized.projectType ?? 'website',
+    template: sanitized.businessType,
+    projectName: sanitized.businessName,
+    data: sanitized,
     latestPreviewMeta: {
-      city: config.city,
-      primaryColor: config.primaryColor,
+      city: sanitized.city,
+      primaryColor: sanitized.primaryColor,
     },
     // compatibility fields
-    title: config.businessName,
-    businessName: config.businessName,
-    businessType: config.businessType,
-    configData: config,
+    title: sanitized.businessName,
+    businessName: sanitized.businessName,
+    businessType: sanitized.businessType,
+    configData: sanitized,
   });
   return data.project as ProjectSummary;
 }
 
 export async function updateProjectFromConfig(projectId: string, config: SiteConfig) {
+  const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.put(`/projects/${projectId}`, {
-    type: config.projectType ?? 'website',
-    template: config.businessType,
-    projectName: config.businessName,
-    data: config,
+    type: sanitized.projectType ?? 'website',
+    template: sanitized.businessType,
+    projectName: sanitized.businessName,
+    data: sanitized,
     latestPreviewMeta: {
-      city: config.city,
-      primaryColor: config.primaryColor,
+      city: sanitized.city,
+      primaryColor: sanitized.primaryColor,
     },
     status: 'ready',
-    title: config.businessName,
-    businessName: config.businessName,
-    businessType: config.businessType,
-    configData: config,
+    title: sanitized.businessName,
+    businessName: sanitized.businessName,
+    businessType: sanitized.businessType,
+    configData: sanitized,
   });
   return data.project as ProjectSummary;
 }
 
 export async function saveProjectDraftFromConfig(projectId: string, config: SiteConfig) {
+  const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.put(`/projects/${projectId}`, {
-    type: config.projectType ?? 'website',
-    template: config.businessType,
-    projectName: config.businessName,
-    data: config,
+    type: sanitized.projectType ?? 'website',
+    template: sanitized.businessType,
+    projectName: sanitized.businessName,
+    data: sanitized,
     latestPreviewMeta: {
-      city: config.city,
-      primaryColor: config.primaryColor,
+      city: sanitized.city,
+      primaryColor: sanitized.primaryColor,
     },
     status: 'draft',
     published: false,
-    title: config.businessName,
-    businessName: config.businessName,
-    businessType: config.businessType,
-    configData: config,
+    title: sanitized.businessName,
+    businessName: sanitized.businessName,
+    businessType: sanitized.businessType,
+    configData: sanitized,
   });
   return data.project as ProjectSummary;
 }
@@ -108,6 +112,19 @@ export async function createCheckoutOrder(projectId: string, durationYears: 1 | 
       amount: number;
       currency: string;
     };
+  };
+}
+
+export async function getCheckoutQuote(projectId: string, durationYears: 1 | 2 | 5) {
+  const { data } = await apiClient.get('/checkout/quote', {
+    params: { projectId, durationYears },
+  });
+  return data as {
+    projectId: string;
+    projectType: ProjectType;
+    durationYears: 1 | 2 | 5;
+    amount: number;
+    currency: string;
   };
 }
 
@@ -249,6 +266,12 @@ export type AdminProjectRow = {
   } | null;
 };
 
+export type AdminProjectDetail = ProjectSummary & {
+  id: string;
+  data?: SiteConfig | Record<string, unknown>;
+  configData?: SiteConfig | Record<string, unknown>;
+};
+
 export type AdminUserProjectsRow = {
   id: string;
   firebaseUid: string;
@@ -300,13 +323,25 @@ export async function adminUpdateProject(
   projectId: string,
   payload: {
     projectName?: string;
+    businessName?: string;
+    title?: string;
+    type?: ProjectType;
     template?: string;
+    businessType?: string;
+    slug?: string;
     status?: ProjectStatus;
     paymentStatus?: PaymentStatus;
     published?: boolean;
+    data?: SiteConfig | Record<string, unknown>;
+    configData?: SiteConfig | Record<string, unknown>;
   },
 ) {
   const { data } = await apiClient.patch(`/admin/projects/${projectId}`, payload);
   return data as { ok: boolean; project: AdminProjectRow };
+}
+
+export async function getAdminProject(projectId: string) {
+  const { data } = await apiClient.get(`/admin/projects/${projectId}`);
+  return data as { project: AdminProjectDetail };
 }
 

@@ -44,6 +44,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import PriceChangeIcon from '@mui/icons-material/PriceChange';
 
 import {
+  getAdminProject,
   adminUnpublishProject,
   adminUpdateProject,
   getAdminPricing,
@@ -111,19 +112,34 @@ export function AdminPage() {
     open: boolean;
     projectId: string;
     projectName: string;
+    businessName: string;
+    title: string;
+    type: 'business-card' | 'mini-site' | 'website';
     template: string;
+    businessType: string;
+    slug: string;
     status: 'draft' | 'ready';
     paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
     published: boolean;
+    configDataText: string;
+    dataText: string;
   }>({
     open: false,
     projectId: '',
     projectName: '',
+    businessName: '',
+    title: '',
+    type: 'website',
     template: '',
+    businessType: '',
+    slug: '',
     status: 'draft',
     paymentStatus: 'pending',
     published: false,
+    configDataText: '{}',
+    dataText: '{}',
   });
+  const [editJsonError, setEditJsonError] = useState<string | null>(null);
 
   // Search & Filter states
   const [searchQuery, setSearchQuery] = useState('');
@@ -304,17 +320,64 @@ export function AdminPage() {
 
   const handleSaveProjectEdit = async () => {
     if (!editState.projectId) return;
+    let parsedConfigData: unknown;
+    let parsedData: unknown;
+    try {
+      parsedConfigData = JSON.parse(editState.configDataText || '{}');
+      parsedData = JSON.parse(editState.dataText || '{}');
+      setEditJsonError(null);
+    } catch {
+      setEditJsonError('Please provide valid JSON in both Data JSON and Config JSON fields.');
+      return;
+    }
     setActionLoadingProjectId(editState.projectId);
     try {
       const response = await adminUpdateProject(editState.projectId, {
         projectName: editState.projectName,
+        businessName: editState.businessName,
+        title: editState.title,
+        type: editState.type,
         template: editState.template,
+        businessType: editState.businessType,
+        slug: editState.slug,
         status: editState.status,
         paymentStatus: editState.paymentStatus,
         published: editState.published,
+        data: parsedData as Record<string, unknown>,
+        configData: parsedConfigData as Record<string, unknown>,
       });
       replaceProjectInState(response.project);
       setEditState((prev) => ({ ...prev, open: false }));
+    } catch (e) {
+      setError(getFriendlyError(e, 'server'));
+    } finally {
+      setActionLoadingProjectId(null);
+    }
+  };
+
+  const handleOpenProjectEdit = async (projectId: string) => {
+    setActionLoadingProjectId(projectId);
+    setEditJsonError(null);
+    try {
+      const response = await getAdminProject(projectId);
+      const project = response.project as unknown as Record<string, unknown>;
+      setEditState({
+        open: true,
+        projectId,
+        projectName: String(project.projectName ?? project.businessName ?? project.title ?? ''),
+        businessName: String(project.businessName ?? project.projectName ?? ''),
+        title: String(project.title ?? project.projectName ?? ''),
+        type: (project.type as 'business-card' | 'mini-site' | 'website' | undefined) ?? 'website',
+        template: String(project.template ?? project.businessType ?? ''),
+        businessType: String(project.businessType ?? project.template ?? ''),
+        slug: String(project.slug ?? ''),
+        status: (project.status as 'draft' | 'ready' | undefined) ?? 'draft',
+        paymentStatus:
+          (project.paymentStatus as 'pending' | 'paid' | 'failed' | 'refunded' | undefined) ?? 'pending',
+        published: Boolean(project.published),
+        dataText: JSON.stringify(project.data ?? {}, null, 2),
+        configDataText: JSON.stringify(project.configData ?? {}, null, 2),
+      });
     } catch (e) {
       setError(getFriendlyError(e, 'server'));
     } finally {
@@ -1037,17 +1100,8 @@ export function AdminPage() {
                                 size="small"
                                 variant="outlined"
                                 startIcon={<EditIcon />}
-                                onClick={() =>
-                                  setEditState({
-                                    open: true,
-                                    projectId: p.id,
-                                    projectName: p.projectName,
-                                    template: p.template,
-                                    status: p.status,
-                                    paymentStatus: p.paymentStatus,
-                                    published: p.published,
-                                  })
-                                }
+                                disabled={actionLoadingProjectId === p.id}
+                                onClick={() => void handleOpenProjectEdit(p.id)}
                                 sx={{ borderRadius: 3, fontWeight: 700, fontSize: '0.78rem', textTransform: 'none' }}
                               >
                                 Edit
@@ -1129,7 +1183,7 @@ export function AdminPage() {
           open={editState.open}
           onClose={() => setEditState((prev) => ({ ...prev, open: false }))}
           fullWidth
-          maxWidth="sm"
+          maxWidth="md"
           PaperProps={{
             sx: { borderRadius: '24px', p: 1 },
           }}
@@ -1137,6 +1191,7 @@ export function AdminPage() {
           <DialogTitle sx={{ fontWeight: 900, pb: 1 }}>Edit Project Settings (Admin)</DialogTitle>
           <DialogContent>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
+              {editJsonError ? <Alert severity="error">{editJsonError}</Alert> : null}
               <TextField
                 label="Project Name"
                 value={editState.projectName}
@@ -1145,9 +1200,54 @@ export function AdminPage() {
                 InputProps={{ sx: { borderRadius: 3 } }}
               />
               <TextField
+                label="Business Name"
+                value={editState.businessName}
+                onChange={(e) => setEditState((prev) => ({ ...prev, businessName: e.target.value }))}
+                fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
+              />
+              <TextField
+                label="Title"
+                value={editState.title}
+                onChange={(e) => setEditState((prev) => ({ ...prev, title: e.target.value }))}
+                fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
+              />
+              <TextField
+                select
+                label="Project Type"
+                value={editState.type}
+                onChange={(e) =>
+                  setEditState((prev) => ({
+                    ...prev,
+                    type: e.target.value as 'business-card' | 'mini-site' | 'website',
+                  }))
+                }
+                InputProps={{ sx: { borderRadius: 3 } }}
+              >
+                <MenuItem value="business-card">business-card</MenuItem>
+                <MenuItem value="mini-site">mini-site</MenuItem>
+                <MenuItem value="website">website</MenuItem>
+              </TextField>
+              <TextField
                 label="Template"
                 value={editState.template}
                 onChange={(e) => setEditState((prev) => ({ ...prev, template: e.target.value }))}
+                fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
+              />
+              <TextField
+                label="Business Type"
+                value={editState.businessType}
+                onChange={(e) => setEditState((prev) => ({ ...prev, businessType: e.target.value }))}
+                fullWidth
+                InputProps={{ sx: { borderRadius: 3 } }}
+              />
+              <TextField
+                label="Slug"
+                value={editState.slug}
+                onChange={(e) => setEditState((prev) => ({ ...prev, slug: e.target.value }))}
+                helperText="Leave empty to remove slug. Unique slugs are auto-generated if needed."
                 fullWidth
                 InputProps={{ sx: { borderRadius: 3 } }}
               />
@@ -1192,6 +1292,24 @@ export function AdminPage() {
                 <MenuItem value="true">true</MenuItem>
                 <MenuItem value="false">false</MenuItem>
               </TextField>
+              <TextField
+                label="Data JSON (full project content)"
+                value={editState.dataText}
+                onChange={(e) => setEditState((prev) => ({ ...prev, dataText: e.target.value }))}
+                fullWidth
+                multiline
+                minRows={8}
+                InputProps={{ sx: { borderRadius: 3, fontFamily: 'monospace' } }}
+              />
+              <TextField
+                label="Config JSON (builder config)"
+                value={editState.configDataText}
+                onChange={(e) => setEditState((prev) => ({ ...prev, configDataText: e.target.value }))}
+                fullWidth
+                multiline
+                minRows={8}
+                InputProps={{ sx: { borderRadius: 3, fontFamily: 'monospace' } }}
+              />
             </Stack>
           </DialogContent>
           <DialogActions sx={{ p: 2.5, pt: 0 }}>

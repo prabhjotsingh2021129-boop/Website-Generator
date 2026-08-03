@@ -215,8 +215,14 @@ export function processConversationMessage(
         `Your website preview is ready!\n\n` +
         `${answers.businessName} (${activeType})\n` +
         `${previewUrl}\n\n` +
-        `To publish it with payment, open:\n${payUrl}\n\n` +
-        `Open the link to view your site. Reply ${bold('restart', useMarkdown)} to build another.`;
+        `You can edit this project anytime in the app before payment:\n` +
+        `${payUrl}\n\n` +
+        `Next steps:\n` +
+        `1) Open preview link to review the design\n` +
+        `2) Open app link to edit details and continue payment\n` +
+        `3) After payment, your live shareable link will be generated automatically\n\n` +
+        `Tip: After login in app, you can also manage it from My Projects.\n\n` +
+        `Reply ${bold('restart', useMarkdown)} to build another.`;
       return {
         reply,
         nextStep: 'done',
