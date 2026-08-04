@@ -12,6 +12,7 @@ import {
   getLatestEntitlement,
   requireActiveEntitlement,
 } from '../services/entitlement/entitlementService.js';
+import { ManualPaymentSubmissionModel } from '../models/ManualPaymentSubmission.js';
 import {
   createTemporaryDownloadTicket,
   upsertLatestZipVersion,
@@ -103,10 +104,24 @@ export async function downloadProject(req: Request, res: Response) {
 export async function myWebsites(req: Request, res: Response) {
   const user = await getCurrentUser(req);
   const projects = await ProjectModel.find({ userId: user._id }).sort({ updatedAt: -1 });
+  const projectIds = projects.map((project) => project._id);
+  const manualSubmissions = await ManualPaymentSubmissionModel.find({
+    projectId: { $in: projectIds },
+  })
+    .sort({ createdAt: -1 })
+    .lean();
+  const latestManualSubmissionByProject = new Map<string, (typeof manualSubmissions)[number]>();
+  for (const submission of manualSubmissions) {
+    const key = String(submission.projectId);
+    if (!latestManualSubmissionByProject.has(key)) {
+      latestManualSubmissionByProject.set(key, submission);
+    }
+  }
 
   const items = await Promise.all(
     projects.map(async (project) => {
       const entitlement = await getLatestEntitlement(String(user._id), String(project._id));
+      const manualSubmission = latestManualSubmissionByProject.get(String(project._id));
       const daysLeft =
         entitlement?.validUntil && dayjs(entitlement.validUntil).isAfter(dayjs())
           ? dayjs(entitlement.validUntil).diff(dayjs(), 'day')
@@ -129,6 +144,17 @@ export async function myWebsites(req: Request, res: Response) {
           project.published && project.paymentStatus === 'paid'
             ? buildPublicProjectUrl(project.slug || String(project._id))
             : null,
+        manualPaymentReview: manualSubmission
+          ? {
+              status: manualSubmission.status,
+              createdAt: manualSubmission.createdAt,
+              reviewedAt: manualSubmission.adminReview?.reviewedAt ?? null,
+              rejectionReason:
+                manualSubmission.adminReview?.rejectionReason ??
+                manualSubmission.adminReview?.note ??
+                null,
+            }
+          : null,
         entitlement: entitlement
           ? {
               status: entitlement.status,
