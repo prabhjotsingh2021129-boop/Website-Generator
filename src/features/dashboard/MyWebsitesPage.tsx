@@ -56,6 +56,12 @@ interface WebsiteItem {
   updatedAt: string;
   published: boolean;
   liveUrl: string | null;
+  manualPaymentReview: {
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: string;
+    reviewedAt?: string | null;
+    rejectionReason?: string | null;
+  } | null;
   entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
 }
 
@@ -643,6 +649,8 @@ export function MyWebsitesPage() {
         <Stack spacing={3}>
           {filteredItems.map((item) => {
             const isDraft = item.status === 'draft' && !item.published;
+            const isManualReviewPending = item.manualPaymentReview?.status === 'pending';
+            const isManualReviewRejected = item.manualPaymentReview?.status === 'rejected';
             const isExpired = item.published && item.entitlement.status !== 'active';
             const isActive = item.published && item.entitlement.status === 'active';
             const daysLeft = item.entitlement.daysLeft;
@@ -791,7 +799,11 @@ export function MyWebsitesPage() {
                       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                         <Chip
                           icon={
-                            isDraft ? (
+                            isManualReviewPending ? (
+                              <HourglassEmptyIcon sx={{ fontSize: '14px !important' }} />
+                            ) : isManualReviewRejected ? (
+                              <DeleteOutlineIcon sx={{ fontSize: '14px !important' }} />
+                            ) : isDraft ? (
                               <FolderIcon sx={{ fontSize: '14px !important' }} />
                             ) : isExpired ? (
                               <HourglassEmptyIcon sx={{ fontSize: '14px !important' }} />
@@ -799,7 +811,17 @@ export function MyWebsitesPage() {
                               <CheckCircleIcon sx={{ fontSize: '14px !important' }} />
                             )
                           }
-                          label={isDraft ? 'Draft Saved' : isExpired ? 'Plan Expired' : 'Active Plan'}
+                          label={
+                            isManualReviewPending
+                              ? 'Under Review'
+                              : isManualReviewRejected
+                                ? 'Review Rejected'
+                                : isDraft
+                                  ? 'Draft Saved'
+                                  : isExpired
+                                    ? 'Plan Expired'
+                                    : 'Active Plan'
+                          }
                           size="small"
                           sx={{
                             fontWeight: 800,
@@ -809,16 +831,42 @@ export function MyWebsitesPage() {
                               : isExpired
                               ? 'rgba(245, 158, 11, 0.15)'
                               : 'rgba(16, 185, 129, 0.15)',
-                            color: isDraft ? '#6366f1' : isExpired ? '#f59e0b' : '#10b981',
+                            color: isManualReviewPending
+                              ? '#f59e0b'
+                              : isManualReviewRejected
+                                ? '#ef4444'
+                                : isDraft
+                                  ? '#6366f1'
+                                  : isExpired
+                                    ? '#f59e0b'
+                                    : '#10b981',
                             height: 22,
                           }}
                         />
                         <Typography
                           variant="caption"
                           fontWeight={800}
-                          color={isDraft ? '#6366f1' : isExpired ? '#f59e0b' : '#10b981'}
+                          color={
+                            isManualReviewPending
+                              ? '#f59e0b'
+                              : isManualReviewRejected
+                                ? '#ef4444'
+                                : isDraft
+                                  ? '#6366f1'
+                                  : isExpired
+                                    ? '#f59e0b'
+                                    : '#10b981'
+                          }
                         >
-                          {isDraft ? 'Payment Pending' : isExpired ? 'Renew Needed' : `${daysLeft} Days Left`}
+                          {isManualReviewPending
+                            ? 'Admin verification in progress'
+                            : isManualReviewRejected
+                              ? item.manualPaymentReview?.rejectionReason || 'Payment proof rejected'
+                              : isDraft
+                                ? 'Payment Pending'
+                                : isExpired
+                                  ? 'Renew Needed'
+                                  : `${daysLeft} Days Left`}
                         </Typography>
                       </Stack>
 
@@ -852,7 +900,37 @@ export function MyWebsitesPage() {
                         Edit
                       </Button>
 
-                      {isDraft ? (
+                      {isManualReviewPending ? (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          disabled
+                          startIcon={<HourglassEmptyIcon />}
+                          sx={{ borderRadius: 3, fontWeight: 700, px: 2, height: 36 }}
+                        >
+                          Under Review
+                        </Button>
+                      ) : isManualReviewRejected ? (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          onClick={() => setRenewingItem(item)}
+                          startIcon={<PublishIcon />}
+                          sx={{
+                            borderRadius: 3,
+                            fontWeight: 800,
+                            px: 2.5,
+                            height: 36,
+                            background: 'linear-gradient(45deg, #ef4444, #f59e0b)',
+                            boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)',
+                            '&:hover': {
+                              background: 'linear-gradient(45deg, #dc2626, #d97706)',
+                            },
+                          }}
+                        >
+                          Resubmit Payment
+                        </Button>
+                      ) : isDraft ? (
                         <Button
                           size="small"
                           variant="contained"
@@ -953,6 +1031,10 @@ export function MyWebsitesPage() {
             businessName={renewingItem.businessName || renewingItem.projectName}
             onClose={() => setRenewingItem(null)}
             onPaid={async () => {
+              setRenewingItem(null);
+              await load();
+            }}
+            onManualSubmitted={async () => {
               setRenewingItem(null);
               await load();
             }}

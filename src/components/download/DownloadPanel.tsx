@@ -505,6 +505,11 @@ export function DownloadPanel({
               throw e;
             }
           }}
+          onManualSubmitted={async () => {
+            setPaymentOpen(false);
+            setDownloadError(null);
+            onSuccess('Payment proof submitted. Admin will verify and publish your project soon.');
+          }}
         />
       )}
     </>

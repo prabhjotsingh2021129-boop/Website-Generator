@@ -47,6 +47,41 @@ export const verifyClientPaymentSchema = z.object({
   razorpaySignature: z.string().min(1),
 });
 
+export const submitManualPaymentSchema = z.object({
+  projectId: objectIdSchema,
+  durationYears: z.union([z.literal(1), z.literal(2), z.literal(5)]),
+  utr: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[A-Za-z0-9\-]*$/, 'UTR can contain letters, numbers, and hyphen only')
+    .optional(),
+  screenshotUrl: z
+    .string()
+    .trim()
+    .min(20)
+    .refine(
+      (value) => value.startsWith('data:image/') || value.startsWith('http://') || value.startsWith('https://'),
+      'Screenshot must be an image data URL or public image URL',
+    ),
+});
+
+export const adminReviewManualPaymentSchema = z
+  .object({
+    decision: z.enum(['approved', 'rejected']),
+    note: z.string().trim().max(500).optional(),
+    rejectionReason: z.string().trim().max(500).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision === 'rejected' && !value.rejectionReason) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['rejectionReason'],
+        message: 'rejectionReason is required when decision is rejected',
+      });
+    }
+  });
+
 export const submitContactSchema = z.object({
   name: z.string().min(2).max(100),
   email: z.string().email(),

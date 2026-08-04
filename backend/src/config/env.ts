@@ -42,6 +42,9 @@ const envSchema = z.object({
   CONTACT_TO_EMAIL: z.string().email().optional(),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PHONE: z.string().optional(),
+  MANUAL_UPI_ID: z.string().optional(),
+  MANUAL_UPI_QR_IMAGE_URL: z.string().optional(),
+  ENABLE_MANUAL_QR_PAYMENTS: z.string().optional(),
 });
 
 const fallbackEnv = {
@@ -71,6 +74,9 @@ const fallbackEnv = {
   CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL,
   ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   ADMIN_PHONE: process.env.ADMIN_PHONE,
+  MANUAL_UPI_ID: process.env.MANUAL_UPI_ID,
+  MANUAL_UPI_QR_IMAGE_URL: process.env.MANUAL_UPI_QR_IMAGE_URL,
+  ENABLE_MANUAL_QR_PAYMENTS: process.env.ENABLE_MANUAL_QR_PAYMENTS,
 };
 
 const parsed = envSchema.parse(fallbackEnv);
@@ -91,6 +97,10 @@ function buildCorsOrigins(): string[] {
 
 export const env = {
   ...parsed,
+  enableManualQrPayments:
+    typeof parsed.ENABLE_MANUAL_QR_PAYMENTS === 'string'
+      ? ['1', 'true', 'yes', 'on'].includes(parsed.ENABLE_MANUAL_QR_PAYMENTS.trim().toLowerCase())
+      : false,
   corsOrigins: buildCorsOrigins(),
   /**
    * Canonical frontend origin used for generating public links.

@@ -27,6 +27,12 @@ type DashboardProjectApiItem = Record<string, unknown> & {
   updatedAt?: string;
   published?: boolean;
   liveUrl?: string | null;
+  manualPaymentReview?: {
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: string;
+    reviewedAt?: string | null;
+    rejectionReason?: string | null;
+  } | null;
   entitlement?: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
 };
 
@@ -128,6 +134,100 @@ export async function getCheckoutQuote(projectId: string, durationYears: 1 | 2 |
   };
 }
 
+export type ManualPaymentConfig = {
+  enabled: boolean;
+  upiId: string;
+  qrImageUrl: string;
+};
+
+export type ManualPaymentSubmissionItem = {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  amountInr: number;
+  currency: string;
+  durationYears: 1 | 2 | 5;
+  utr: string;
+  screenshotUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  adminReview?: {
+    reviewedByUserId?: string;
+    reviewedAt?: string;
+    note?: string;
+    rejectionReason?: string;
+  } | null;
+  approvalSnapshot?: {
+    approvedAmountInr?: number;
+    approvedDurationYears?: 1 | 2 | 5;
+    orderId?: string;
+    paymentId?: string;
+    entitlementId?: string;
+    liveUrl?: string;
+  } | null;
+  project?: {
+    id: string;
+    projectName: string;
+    type: ProjectType;
+    slug: string | null;
+  } | null;
+  user?: {
+    id: string;
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+    firebaseUid: string;
+  } | null;
+};
+
+export async function getManualPaymentConfig() {
+  const { data } = await apiClient.get('/payments/manual/config');
+  return data as ManualPaymentConfig;
+}
+
+export async function submitManualPayment(payload: {
+  projectId: string;
+  durationYears: 1 | 2 | 5;
+  utr?: string;
+  screenshotUrl: string;
+}) {
+  const { data } = await apiClient.post('/payments/manual/submit', payload);
+  return data as {
+    ok: boolean;
+    submission: {
+      id: string;
+      status: 'pending';
+      projectId: string;
+      amountInr: number;
+      durationYears: 1 | 2 | 5;
+      utr: string;
+      createdAt: string;
+    };
+  };
+}
+
+export async function getAdminManualPayments(
+  status: 'pending' | 'approved' | 'rejected' = 'pending',
+) {
+  const { data } = await apiClient.get('/admin/manual-payments', { params: { status } });
+  return data as { items: ManualPaymentSubmissionItem[] };
+}
+
+export async function reviewAdminManualPayment(
+  submissionId: string,
+  payload: {
+    decision: 'approved' | 'rejected';
+    note?: string;
+    rejectionReason?: string;
+  },
+) {
+  const { data } = await apiClient.post(`/admin/manual-payments/${submissionId}/review`, payload);
+  return data as {
+    ok: boolean;
+    status: 'approved' | 'rejected';
+    project?: { id: string; projectName: string; liveUrl: string };
+  };
+}
+
 export async function verifyClientPayment(payload: {
   razorpayOrderId: string;
   razorpayPaymentId: string;
@@ -182,6 +282,15 @@ export async function getMyProjects() {
       updatedAt: item.updatedAt ?? new Date(0).toISOString(),
       published: Boolean(item.published),
       liveUrl: typeof item.liveUrl === 'string' ? item.liveUrl : null,
+      manualPaymentReview:
+        item.manualPaymentReview && typeof item.manualPaymentReview === 'object'
+          ? (item.manualPaymentReview as {
+              status: 'pending' | 'approved' | 'rejected';
+              createdAt: string;
+              reviewedAt?: string | null;
+              rejectionReason?: string | null;
+            })
+          : null,
       entitlement: item.entitlement ?? { status: 'expired', validUntil: null, daysLeft: 0 },
     })) as Array<{
       id: string;
@@ -197,6 +306,12 @@ export async function getMyProjects() {
       updatedAt: string;
       published: boolean;
       liveUrl: string | null;
+      manualPaymentReview: {
+        status: 'pending' | 'approved' | 'rejected';
+        createdAt: string;
+        reviewedAt?: string | null;
+        rejectionReason?: string | null;
+      } | null;
       entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
     }>;
 
@@ -226,6 +341,12 @@ export type DashboardProjectItem = {
   updatedAt: string;
   published: boolean;
   liveUrl: string | null;
+  manualPaymentReview: {
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: string;
+    reviewedAt?: string | null;
+    rejectionReason?: string | null;
+  } | null;
   entitlement: { status: 'active' | 'expired' | 'revoked'; validUntil: string | null; daysLeft: number };
 };
 

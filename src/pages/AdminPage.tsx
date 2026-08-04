@@ -46,11 +46,14 @@ import PriceChangeIcon from '@mui/icons-material/PriceChange';
 import {
   getAdminProject,
   adminUnpublishProject,
+  getAdminManualPayments,
+  reviewAdminManualPayment,
   adminUpdateProject,
   getAdminPricing,
   getAdminUsersProjects,
   updateAdminPricing,
   type AdminPricingMatrixInr,
+  type ManualPaymentSubmissionItem,
   type AdminProjectRow,
   type AdminUsersProjectsResponse,
   type AdminUserProjectsRow,
@@ -107,6 +110,17 @@ export function AdminPage() {
   const [pricing, setPricing] = useState<AdminPricingMatrixInr | null>(null);
   const [openPricingDialog, setOpenPricingDialog] = useState(false);
   const [savingPricing, setSavingPricing] = useState(false);
+  const [manualPayments, setManualPayments] = useState<ManualPaymentSubmissionItem[]>([]);
+  const [manualPaymentsStatusFilter, setManualPaymentsStatusFilter] = useState<
+    'pending' | 'approved' | 'rejected'
+  >('pending');
+  const [loadingManualPayments, setLoadingManualPayments] = useState(false);
+  const [reviewingSubmissionId, setReviewingSubmissionId] = useState<string | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<{
+    open: boolean;
+    src: string;
+    title: string;
+  }>({ open: false, src: '', title: '' });
   const [actionLoadingProjectId, setActionLoadingProjectId] = useState<string | null>(null);
   const [editState, setEditState] = useState<{
     open: boolean;
@@ -166,10 +180,23 @@ export function AdminPage() {
       .catch((e) => setError(getFriendlyError(e, 'server')));
   };
 
+  const fetchManualPayments = (status: 'pending' | 'approved' | 'rejected' = manualPaymentsStatusFilter) => {
+    setLoadingManualPayments(true);
+    getAdminManualPayments(status)
+      .then((res) => setManualPayments(res.items))
+      .catch((e) => setError(getFriendlyError(e, 'server')))
+      .finally(() => setLoadingManualPayments(false));
+  };
+
   useEffect(() => {
     fetchAdminData();
     fetchPricing();
+    fetchManualPayments('pending');
   }, []);
+
+  useEffect(() => {
+    fetchManualPayments(manualPaymentsStatusFilter);
+  }, [manualPaymentsStatusFilter]);
 
   const handlePricingCellChange = (
     projectType: 'business-card' | 'mini-site' | 'website',
@@ -352,6 +379,29 @@ export function AdminPage() {
       setError(getFriendlyError(e, 'server'));
     } finally {
       setActionLoadingProjectId(null);
+    }
+  };
+
+  const handleReviewManualPayment = async (
+    submission: ManualPaymentSubmissionItem,
+    decision: 'approved' | 'rejected',
+  ) => {
+    const rejectionReason =
+      decision === 'rejected'
+        ? window.prompt('Enter rejection reason (required):')?.trim() ?? ''
+        : undefined;
+    if (decision === 'rejected' && !rejectionReason) return;
+    setReviewingSubmissionId(submission.id);
+    try {
+      await reviewAdminManualPayment(submission.id, {
+        decision,
+        rejectionReason,
+      });
+      await Promise.all([fetchManualPayments(manualPaymentsStatusFilter), fetchAdminData()]);
+    } catch (e) {
+      setError(getFriendlyError(e, 'server'));
+    } finally {
+      setReviewingSubmissionId(null);
     }
   };
 
@@ -833,6 +883,144 @@ export function AdminPage() {
           </DialogActions>
         </Dialog>
 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
+            mb: 3,
+            borderRadius: '20px',
+            bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
+            border: '1.5px solid',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+          }}
+        >
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            justifyContent="space-between"
+            alignItems={{ xs: 'flex-start', md: 'center' }}
+            gap={2}
+            sx={{ mb: 2 }}
+          >
+            <Box>
+              <Typography variant="h6" fontWeight={800}>
+                Manual QR Payments
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Verify UTR payments and approve deployment requests.
+              </Typography>
+            </Box>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => fetchManualPayments(manualPaymentsStatusFilter)}
+              disabled={loadingManualPayments}
+              startIcon={<RefreshIcon />}
+            >
+              Refresh
+            </Button>
+          </Stack>
+
+          <Tabs
+            value={manualPaymentsStatusFilter}
+            onChange={(_, value) =>
+              setManualPaymentsStatusFilter(value as 'pending' | 'approved' | 'rejected')
+            }
+            sx={{ mb: 2 }}
+          >
+            <Tab label="Pending" value="pending" />
+            <Tab label="Approved" value="approved" />
+            <Tab label="Rejected" value="rejected" />
+          </Tabs>
+
+          {loadingManualPayments ? (
+            <Stack direction="row" spacing={1} alignItems="center">
+              <CircularProgress size={18} />
+              <Typography variant="body2">Loading manual payment submissions...</Typography>
+            </Stack>
+          ) : manualPayments.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              No manual payment submissions in this status.
+            </Typography>
+          ) : (
+            <Stack spacing={1.5}>
+              {manualPayments.map((submission) => (
+                <Paper
+                  key={submission.id}
+                  elevation={0}
+                  sx={{
+                    p: 2,
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                    bgcolor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.01)',
+                  }}
+                >
+                  <Stack
+                    direction={{ xs: 'column', md: 'row' }}
+                    justifyContent="space-between"
+                    alignItems={{ md: 'center' }}
+                    gap={1.5}
+                  >
+                    <Box>
+                      <Typography variant="subtitle2" fontWeight={800}>
+                        {submission.project?.projectName ?? 'Project'} • INR {submission.amountInr} •{' '}
+                        {submission.durationYears} Year
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        User: {submission.user?.email ?? submission.user?.phone ?? submission.user?.firebaseUid ?? 'N/A'}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        UTR: {submission.utr} • Submitted: {formatDate(submission.createdAt)}
+                      </Typography>
+                      <Button
+                        size="small"
+                        onClick={() =>
+                          setScreenshotPreview({
+                            open: true,
+                            src: submission.screenshotUrl,
+                            title: `${submission.project?.projectName ?? 'Project'} payment screenshot`,
+                          })
+                        }
+                        sx={{ mt: 0.5, p: 0, minWidth: 0 }}
+                      >
+                        View Screenshot
+                      </Button>
+                    </Box>
+                    {submission.status === 'pending' ? (
+                      <Stack direction="row" spacing={1}>
+                        <Button
+                          size="small"
+                          color="success"
+                          variant="contained"
+                          disabled={reviewingSubmissionId === submission.id}
+                          onClick={() => void handleReviewManualPayment(submission, 'approved')}
+                        >
+                          Approve & Deploy
+                        </Button>
+                        <Button
+                          size="small"
+                          color="error"
+                          variant="outlined"
+                          disabled={reviewingSubmissionId === submission.id}
+                          onClick={() => void handleReviewManualPayment(submission, 'rejected')}
+                        >
+                          Reject
+                        </Button>
+                      </Stack>
+                    ) : (
+                      <Chip
+                        size="small"
+                        label={submission.status.toUpperCase()}
+                        color={submission.status === 'approved' ? 'success' : 'error'}
+                      />
+                    )}
+                  </Stack>
+                </Paper>
+              ))}
+            </Stack>
+          )}
+        </Paper>
+
         {/* SEARCH & USER FILTER TABS */}
         <Paper
           elevation={0}
@@ -1179,6 +1367,51 @@ export function AdminPage() {
         </Stack>
 
         {/* EDIT PROJECT DIALOG */}
+        <Dialog
+          open={screenshotPreview.open}
+          onClose={() =>
+            setScreenshotPreview((prev) => ({ ...prev, open: false }))
+          }
+          maxWidth="md"
+          fullWidth
+          PaperProps={{ sx: { borderRadius: '20px' } }}
+        >
+          <DialogTitle sx={{ fontWeight: 800 }}>{screenshotPreview.title}</DialogTitle>
+          <DialogContent>
+            {screenshotPreview.src.startsWith('data:image/') ? (
+              <Box
+                component="img"
+                src={screenshotPreview.src}
+                alt={screenshotPreview.title}
+                sx={{ width: '100%', borderRadius: 2, display: 'block' }}
+              />
+            ) : (
+              <Alert severity="info">
+                This screenshot is stored as URL.{' '}
+                <Button
+                  href={screenshotPreview.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  size="small"
+                  sx={{ ml: 1 }}
+                >
+                  Open in new tab
+                </Button>
+              </Alert>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 2 }}>
+            <Button
+              onClick={() =>
+                setScreenshotPreview((prev) => ({ ...prev, open: false }))
+              }
+              sx={{ fontWeight: 700 }}
+            >
+              Close
+            </Button>
+          </DialogActions>
+        </Dialog>
+
         <Dialog
           open={editState.open}
           onClose={() => setEditState((prev) => ({ ...prev, open: false }))}
