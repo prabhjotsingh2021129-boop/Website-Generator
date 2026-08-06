@@ -94,58 +94,69 @@ export function ValueFlowSection() {
               </Stack>
             </Box>
 
-            {/* Center: Add Icon (Desktop only) */}
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mx: { xs: 0, md: -2 }, my: { xs: 4, md: 0 }, zIndex: 2 }}>
-              <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: 'rgba(79, 70, 229, 0.1)', border: '1px solid #4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4f46e5' }}>
-                <Typography variant="h6" fontWeight={800}>+</Typography>
+            {/* Center: Connector Icon */}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mx: { xs: 0, md: -2 }, my: { xs: 2.5, md: 0 }, zIndex: 2 }}>
+              <Box sx={{ 
+                width: { xs: 36, md: 40 }, 
+                height: { xs: 36, md: 40 }, 
+                borderRadius: '50%', 
+                bgcolor: 'rgba(79, 70, 229, 0.1)', 
+                border: '1px solid #4f46e5', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                color: '#4f46e5',
+                boxShadow: '0 4px 12px rgba(79,70,229,0.15)'
+              }}>
+                <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1, fontSize: { xs: '1rem', md: '1.25rem' } }}>+</Typography>
               </Box>
             </Box>
 
             {/* Center Column: SiteGen Pro */}
             <Box sx={{ width: { xs: '100%', md: '36%' }, position: 'relative' }}>
               <Box sx={{ 
-                position: 'absolute', top: -10, left: -10, right: -10, bottom: -10, 
-                borderRadius: 6, border: '2px solid rgba(79, 70, 229, 0.2)', 
+                position: 'absolute', top: -8, left: -8, right: -8, bottom: -8, 
+                borderRadius: { xs: 4, sm: 5, md: 6 }, border: '2px solid rgba(79, 70, 229, 0.2)', 
                 animation: 'pulseBorder 2s infinite',
                 '@keyframes pulseBorder': { '0%, 100%': { opacity: 0.5 }, '50%': { opacity: 1 } }
               }} />
               <Box sx={{ 
-              p: 3, 
-              bgcolor: 'background.paper', 
-              borderRadius: 6, 
-              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)',
-              border: '2px solid',
-              borderColor: 'divider',
-              position: 'relative',
-              zIndex: 2,
-              textAlign: 'center'
-            }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, mb: 2 }}>
-                <Box sx={{ width: 48, height: 48, borderRadius: 3, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <AutoAwesomeIcon />
+                p: { xs: 2.5, sm: 3 }, 
+                bgcolor: 'background.paper', 
+                borderRadius: { xs: 4, sm: 5, md: 6 }, 
+                boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)',
+                border: '2px solid',
+                borderColor: 'divider',
+                position: 'relative',
+                zIndex: 2,
+                textAlign: 'center'
+              }}>
+                <Box sx={{ position: 'absolute', top: 12, right: 12, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', px: 1.25, py: 0.4, borderRadius: 12, fontSize: '0.65rem', fontWeight: 800, letterSpacing: '0.05em' }}>
+                  NEW
                 </Box>
-                  <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
-                    Your SiteGen Pro<br/>website
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5, mb: 1.5, pt: { xs: 1, sm: 0 } }}>
+                  <Box sx={{ width: { xs: 40, sm: 48 }, height: { xs: 40, sm: 48 }, borderRadius: 2.5, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <AutoAwesomeIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
+                  </Box>
+                  <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2, fontSize: { xs: '1.05rem', sm: '1.25rem' } }}>
+                    Your SiteGen Pro website
                   </Typography>
                 </Box>
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.95rem' }}>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>
                   Your brand. Your domain. Ranks on Google and ChatGPT.
-              </Typography>
-              <Box sx={{ position: 'absolute', top: 16, right: 16, bgcolor: 'rgba(79, 70, 229, 0.1)', color: '#4f46e5', px: 1.5, py: 0.5, borderRadius: 12, fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.05em' }}>
-                NEW
-              </Box>
+                </Typography>
               </Box>
             </Box>
 
             {/* Right Column: Results */}
             <Box sx={{ width: { xs: '100%', md: '28%' } }}>
-              <Typography variant="overline" sx={{ display: 'block', mb: 2, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
+              <Typography variant="overline" sx={{ display: 'block', mb: 1.5, color: 'text.secondary', fontWeight: 700, letterSpacing: '0.1em' }}>
                 BUSINESS PRESENCE OUTCOMES
               </Typography>
-              <Stack spacing={2}>
+              <Stack spacing={1.5}>
                 <OutputCard icon={<TrendingUpIcon />} title="+40%" subtitle="more leads" highlight />
                 <OutputCard icon={<AutoAwesomeIcon />} title="3x" subtitle="search visibility" highlight />
-                <OutputCard icon={<CheckCircleOutlineIcon />} title="Credibility" subtitle="Prospects vet you before they call." />
+                <OutputCard icon={<CheckCircleOutlineIcon />} title="Credibility" subtitle="Prospects vet you before calling." />
               </Stack>
             </Box>
 
@@ -158,13 +169,13 @@ export function ValueFlowSection() {
 
 function ChannelCard({ icon, title, subtitle, color }: { icon: string, title: string, subtitle: string, color: string }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, bgcolor: 'background.paper', borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
-      <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 800 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: { xs: 1.5, sm: 2 }, bgcolor: 'background.paper', borderRadius: { xs: 2.5, sm: 3 }, border: '1px solid', borderColor: 'divider', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+      <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0 }}>
         {icon}
       </Box>
-      <Box>
-        <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'text.primary' }}>{title}</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{subtitle}</Typography>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.88rem' }}>{title}</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.75rem' }}>{subtitle}</Typography>
       </Box>
     </Box>
   );
@@ -173,20 +184,21 @@ function ChannelCard({ icon, title, subtitle, color }: { icon: string, title: st
 function OutputCard({ title, subtitle, highlight, icon }: { title: string, subtitle: string, highlight?: boolean, icon?: React.ReactNode }) {
   return (
     <Box sx={{ 
-      p: 3, 
+      p: { xs: 2, sm: 2.5, md: 3 }, 
       bgcolor: 'background.paper', 
-      borderRadius: 6, 
+      borderRadius: { xs: 3, sm: 4 }, 
       boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)',
       border: '1px solid',
       borderColor: highlight ? '#4f46e5' : 'divider'
     }}>
-      <Typography variant="h5" fontWeight={900} sx={{ color: highlight ? '#4f46e5' : 'text.primary', mb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Typography variant="h5" fontWeight={900} sx={{ color: highlight ? '#4f46e5' : 'text.primary', mb: 0.25, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
         {title}
       </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
-        {highlight && <Box component="span" sx={{ color: '#4f46e5', display: 'flex', '& svg': { fontSize: '1.2rem' } }}>{icon}</Box>}
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.825rem', sm: '0.875rem' } }}>
+        {highlight && <Box component="span" sx={{ color: '#4f46e5', display: 'flex', '& svg': { fontSize: '1.1rem' } }}>{icon}</Box>}
         {subtitle}
       </Typography>
     </Box>
   );
 }
+

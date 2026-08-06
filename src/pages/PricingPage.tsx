@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box,
   Container,
@@ -33,11 +33,37 @@ import CreditCardIcon from '@mui/icons-material/CreditCard';
 import LanguageIcon from '@mui/icons-material/Language';
 import LayersIcon from '@mui/icons-material/Layers';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { getPublicPricingMatrix } from '@/services/api/billingApi';
+
+type TPricingMatrix = Record<'business-card' | 'mini-site' | 'website', Record<1 | 2 | 5, number>>;
+
+const DEFAULT_PRICING_MATRIX: TPricingMatrix = {
+  'business-card': { 1: 300, 2: 500, 5: 1000 },
+  'mini-site': { 1: 500, 2: 800, 5: 2000 },
+  website: { 1: 1000, 2: 1800, 5: 3500 },
+};
 
 export function PricingPage() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [selectedDuration, setSelectedDuration] = useState<1 | 2 | 5>(1);
+  const [pricingMatrix, setPricingMatrix] = useState<TPricingMatrix>(DEFAULT_PRICING_MATRIX);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getPublicPricingMatrix()
+      .then((response) => {
+        if (!cancelled) {
+          setPricingMatrix(response.matrixInr);
+        }
+      })
+      .catch(() => {
+        // Keep default matrix when pricing API is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const pricingData = [
     {
@@ -45,7 +71,7 @@ export function PricingPage() {
       title: 'Digital Business Card',
       subtitle: 'NFC & QR Visiting Card',
       icon: <CreditCardIcon sx={{ fontSize: 28, color: '#a855f7' }} />,
-      prices: { 1: 300, 2: 500, 5: 1000 },
+      prices: pricingMatrix['business-card'],
       savings: { 1: '', 2: 'Save 17%', 5: 'Save 33%' },
       description: 'Compact digital profile with live contact saving, social links, and QR code.',
       features: [
@@ -65,7 +91,7 @@ export function PricingPage() {
       title: 'Mini Website',
       subtitle: 'Single-Page Business Profile',
       icon: <LanguageIcon sx={{ fontSize: 28, color: '#38bdf8' }} />,
-      prices: { 1: 500, 2: 800, 5: 2000 },
+      prices: pricingMatrix['mini-site'],
       savings: { 1: '', 2: 'Save 20%', 5: 'Save 20%' },
       description: 'Single-page business showcase with services grid, UPI QR, and lead quote form.',
       features: [
@@ -85,7 +111,7 @@ export function PricingPage() {
       title: 'Full Website',
       subtitle: 'Multi-Page Business Site',
       icon: <LayersIcon sx={{ fontSize: 28, color: '#ec4899' }} />,
-      prices: { 1: 1000, 2: 1800, 5: 3500 },
+      prices: pricingMatrix.website,
       savings: { 1: '', 2: 'Save 10%', 5: 'Save 30%' },
       description: 'Complete multi-page corporate website with rich section depth and custom design tools.',
       features: [

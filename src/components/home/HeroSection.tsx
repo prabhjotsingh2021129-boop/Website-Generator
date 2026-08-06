@@ -188,11 +188,12 @@ export function HeroSection() {
             component="h1"
             sx={{
               fontWeight: 800,
-              fontSize: { xs: '1.85rem', sm: '2.5rem', md: '3.25rem', lg: '3.5rem' },
-              lineHeight: 1.12,
-              letterSpacing: '-0.03em',
+              fontSize: { xs: '1.75rem', sm: '2.4rem', md: '3.25rem', lg: '3.5rem' },
+              lineHeight: { xs: 1.18, md: 1.12 },
+              letterSpacing: { xs: '-0.02em', md: '-0.03em' },
               mb: { xs: 2, md: 3 },
               color: t.headline,
+              wordBreak: 'break-word',
             }}
           >
             Build your business presence, not just a website.{' '}
@@ -204,7 +205,7 @@ export function HeroSection() {
           <Typography
             sx={{
               color: t.body,
-              fontSize: { xs: '0.95rem', sm: '1.05rem', md: '1.125rem' },
+              fontSize: { xs: '0.925rem', sm: '1.05rem', md: '1.125rem' },
               lineHeight: 1.65,
               mb: { xs: 3, md: 4 },
               maxWidth: 480,
@@ -219,7 +220,7 @@ export function HeroSection() {
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
               alignItems: 'stretch',
-              gap: 1.5,
+              gap: { xs: 1.25, sm: 1.5 },
               maxWidth: 520,
               width: '100%',
             }}
@@ -230,14 +231,18 @@ export function HeroSection() {
                 display: 'flex',
                 alignItems: 'center',
                 bgcolor: t.inputBg,
-                border: '1px solid',
+                border: '1.5px solid',
                 borderColor: t.inputBorder,
-                borderRadius: { xs: '16px', sm: '999px' },
-                px: 2.5,
+                borderRadius: { xs: '14px', sm: '999px' },
+                px: { xs: 2, sm: 2.5 },
                 py: 0.5,
-                minHeight: 52,
+                minHeight: { xs: 48, sm: 52 },
                 boxShadow: t.inputShadow,
-                transition: 'background-color 0.3s ease, border-color 0.3s ease',
+                transition: 'background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease',
+                '&:focus-within': {
+                  borderColor: '#4f46e5',
+                  boxShadow: '0 0 0 3px rgba(79, 70, 229, 0.15)',
+                },
               }}
             >
               <InputBase
@@ -247,7 +252,7 @@ export function HeroSection() {
                 onKeyDown={(e) => e.key === 'Enter' && handleStart()}
                 sx={{
                   flex: 1,
-                  fontSize: { xs: '0.95rem', sm: '1rem' },
+                  fontSize: { xs: '0.9rem', sm: '1rem' },
                   color: t.inputText,
                   '& input::placeholder': { color: t.inputPlaceholder, opacity: 1 },
                 }}
@@ -259,20 +264,21 @@ export function HeroSection() {
               onClick={handleStart}
               sx={{
                 ...brandGradientCtaSx,
-                borderRadius: { xs: '16px', sm: '999px' },
-                px: 4,
+                borderRadius: { xs: '14px', sm: '999px' },
+                px: { xs: 3, sm: 4 },
                 py: 1.5,
-                minHeight: 52,
-                fontSize: '1rem',
+                minHeight: { xs: 48, sm: 52 },
+                fontSize: { xs: '0.95rem', sm: '1rem' },
+                fontWeight: 800,
                 whiteSpace: 'nowrap',
                 width: { xs: '100%', sm: 'auto' },
               }}
             >
-              Start
+              Start Free
             </Button>
           </Box>
 
-          <Typography sx={{ mt: 2, color: t.finePrint, fontSize: '0.875rem' }}>
+          <Typography sx={{ mt: 1.5, color: t.finePrint, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
             Free start. Multi-project account. 30 seconds.
           </Typography>
 
@@ -283,10 +289,13 @@ export function HeroSection() {
               gap: 1,
               mt: 3,
               pt: 2.5,
+              mx: { xs: -2, sm: 0 },
+              px: { xs: 2, sm: 0 },
               borderTop: '1px solid',
               borderColor: t.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
               overflowX: 'auto',
               scrollbarWidth: 'none',
+              WebkitOverflowScrolling: 'touch',
               '&::-webkit-scrollbar': { display: 'none' },
             }}
           >

@@ -16,6 +16,7 @@ import {
   verifyWebhookSignature,
 } from '../services/payments/razorpayService.js';
 import {
+  getProjectPlanPriceMatrixInr,
   getDurationYearsFromOrderLike,
   getProjectPlanAmountInPaise,
   normalizePlanDurationYears,
@@ -97,6 +98,11 @@ export async function getCheckoutQuote(req: Request, res: Response) {
     amount,
     currency: 'INR',
   });
+}
+
+export async function getPublicPricingMatrix(_req: Request, res: Response) {
+  const matrixInr = await getProjectPlanPriceMatrixInr();
+  return res.json({ matrixInr });
 }
 
 export async function verifyClientPayment(req: Request, res: Response) {

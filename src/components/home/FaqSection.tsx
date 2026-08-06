@@ -31,8 +31,8 @@ function FaqItem({ question, answer, isOpen, onClick }: { question: string, answ
     <Box 
       onClick={onClick}
       sx={{ 
-        py: 3, 
-        px: 2,
+        py: { xs: 2.25, sm: 3 }, 
+        px: { xs: 1, sm: 2 },
         borderBottom: '1px solid',
         borderColor: isOpen ? 'primary.main' : 'divider',
         cursor: 'pointer',
@@ -42,8 +42,8 @@ function FaqItem({ question, answer, isOpen, onClick }: { question: string, answ
         }
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="subtitle1" fontWeight={600} sx={{ color: isOpen ? 'primary.main' : 'text.primary', fontSize: '1.05rem', transition: 'color 0.3s ease' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5 }}>
+        <Typography variant="subtitle1" fontWeight={600} sx={{ color: isOpen ? 'primary.main' : 'text.primary', fontSize: { xs: '0.95rem', sm: '1.05rem' }, lineHeight: 1.35, transition: 'color 0.3s ease' }}>
           {question}
         </Typography>
         <IconButton 
@@ -53,6 +53,7 @@ function FaqItem({ question, answer, isOpen, onClick }: { question: string, answ
             color: isOpen ? 'primary.main' : 'text.secondary',
             transition: 'all 0.3s ease',
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+            flexShrink: 0,
             '&:hover': { bgcolor: isOpen ? 'rgba(79, 70, 229, 0.2)' : 'rgba(0,0,0,0.04)' }
           }}
         >
@@ -60,7 +61,7 @@ function FaqItem({ question, answer, isOpen, onClick }: { question: string, answ
         </IconButton>
       </Box>
       <Collapse in={isOpen}>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2, lineHeight: 1.6, pr: { md: 6 } }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, lineHeight: 1.6, fontSize: { xs: '0.85rem', sm: '0.875rem' }, pr: { md: 6 } }}>
           {answer}
         </Typography>
       </Collapse>

@@ -493,10 +493,11 @@ export function AppLayout() {
         onClose={() => setMobileMenuOpen(false)}
         PaperProps={{
           sx: {
-            width: 290,
+            width: { xs: '85vw', sm: 300 },
+            maxWidth: 320,
             bgcolor: isDark ? '#0c0e12' : '#ffffff',
             color: isDark ? '#ffffff' : '#0f172a',
-            p: 2.5,
+            p: { xs: 2, sm: 2.5 },
           },
         }}
       >
@@ -590,7 +591,7 @@ export function AppLayout() {
             </ListItemButton>
           </ListItem>
 
-          {MAIN_NAV_LINKS.map((item) => (
+          {MAIN_NAV_LINKS.filter((item) => item.to !== '/create-project').map((item) => (
             <ListItem disablePadding key={item.to}>
               <ListItemButton
                 component={RouterLink}

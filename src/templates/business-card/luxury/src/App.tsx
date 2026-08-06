@@ -30,7 +30,7 @@ export default function App() {
   const whatsappButtonLabel = meta.whatsappButtonLabel || 'WhatsApp';
   const emailButtonLabel = meta.emailButtonLabel || 'Mail';
   const directionsButtonLabel = meta.directionsButtonLabel || 'Get Directions';
-  const profileButtonLabel = meta.profileButtonLabel || 'Digital business profile';
+  const profileButtonLabel = meta.profileButtonLabel || 'Business Profile';
   const websiteButtonLabel = meta.websiteButtonLabel || 'Website';
   const linkedinButtonLabel = meta.linkedinButtonLabel || 'LinkedIn';
   const profileUrl = meta.profileUrl;
@@ -394,12 +394,14 @@ export default function App() {
                       variant="outlined"
                       component="a"
                       href={profileUrl || '#'}
+                      title={profileButtonLabel}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<PublicIcon sx={{ color: '#eab308', fontSize: 17 }} />}
                       sx={{
                         ...pillButtonStyle,
-                        fontSize: '0.71rem',
+                        fontSize: '0.73rem',
+                        px: 1.2,
                       }}
                     >
                       {profileButtonLabel}

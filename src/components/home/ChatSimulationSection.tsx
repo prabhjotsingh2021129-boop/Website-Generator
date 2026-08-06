@@ -62,11 +62,11 @@ export function ChatSimulationSection() {
               mx: 'auto',
               height: { xs: 460, sm: 540 },
               bgcolor: isLight ? '#ffffff' : 'background.paper', 
-              borderRadius: 3, 
+              borderRadius: { xs: 3.5, sm: 4 }, 
               border: '1px solid',
-              borderColor: isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.15)',
+              borderColor: isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)',
               boxShadow: isLight 
-                ? '0 30px 60px -15px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' 
+                ? '0 30px 60px -15px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.04)' 
                 : '0 30px 60px -15px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05)',
               display: 'flex',
               flexDirection: 'column',
@@ -74,17 +74,17 @@ export function ChatSimulationSection() {
             }}>
               {/* Header */}
               <Box sx={{ 
-                p: 2.5, 
+                p: { xs: 1.75, sm: 2.5 }, 
                 bgcolor: isLight ? '#f8fafc' : 'rgba(255,255,255,0.02)', 
                 display: 'flex', 
                 alignItems: 'center', 
-                gap: 2, 
+                gap: 1.5, 
                 borderBottom: '1px solid', 
                 borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' 
               }}>
                 <Box sx={{ 
-                  width: 36, 
-                  height: 36, 
+                  width: { xs: 32, sm: 36 }, 
+                  height: { xs: 32, sm: 36 }, 
                   borderRadius: '50%', 
                   bgcolor: 'primary.main', 
                   display: 'flex', 
@@ -92,16 +92,16 @@ export function ChatSimulationSection() {
                   justifyContent: 'center', 
                   color: 'primary.contrastText', 
                   fontWeight: 800, 
-                  fontSize: '1rem',
+                  fontSize: { xs: '0.85rem', sm: '1rem' },
                   boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
                 }}>
                   S
                 </Box>
                 <Box>
-                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                  <Typography variant="subtitle2" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2, fontSize: { xs: '0.88rem', sm: '0.95rem' } }}>
                     SiteGen Pro Support
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#10b981', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: '#10b981', fontWeight: 600, fontSize: '0.72rem' }}>
                     Online
                   </Typography>
                 </Box>
@@ -110,10 +110,10 @@ export function ChatSimulationSection() {
               {/* Chat Body */}
               <Box sx={{ 
                 flex: 1, 
-                p: 3, 
+                p: { xs: 2, sm: 3 }, 
                 display: 'flex', 
                 flexDirection: 'column', 
-                gap: 3, 
+                gap: { xs: 2, sm: 2.5 }, 
                 overflowY: 'auto',
                 '&::-webkit-scrollbar': { display: 'none' },
                 msOverflowStyle: 'none',
@@ -126,13 +126,13 @@ export function ChatSimulationSection() {
                     <Box sx={{ 
                       bgcolor: isLight ? '#f1f5f9' : 'action.hover', 
                       color: 'text.primary', 
-                      p: 2, 
+                      p: { xs: 1.5, sm: 2 }, 
                       borderRadius: 3, 
                       borderTopLeftRadius: 4 
                     }}>
-                      <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>Can you add a special promo for first time customers?</Typography>
+                      <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>Can you add a special promo for first time customers?</Typography>
                     </Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', ml: 1 }}>11:42 AM</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', ml: 1, fontSize: '0.7rem' }}>11:42 AM</Typography>
                   </Box>
                 </Fade>
 
@@ -142,14 +142,14 @@ export function ChatSimulationSection() {
                     <Box sx={{ 
                       bgcolor: 'primary.main', 
                       color: 'primary.contrastText', 
-                      p: 2, 
+                      p: { xs: 1.5, sm: 2 }, 
                       borderRadius: 3, 
                       borderTopRightRadius: 4, 
                       boxShadow: '0 4px 12px rgba(0,0,0,0.15)' 
                     }}>
-                      <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>Done, live now. Anything else you want updated?</Typography>
+                      <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>Done, live now. Anything else you want updated?</Typography>
                     </Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', textAlign: 'right', mr: 1 }}>11:48 AM</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', textAlign: 'right', mr: 1, fontSize: '0.7rem' }}>11:48 AM</Typography>
                   </Box>
                 </Zoom>
 
@@ -159,13 +159,13 @@ export function ChatSimulationSection() {
                     <Box sx={{ 
                       bgcolor: isLight ? '#f1f5f9' : 'action.hover', 
                       color: 'text.primary', 
-                      p: 2, 
+                      p: { xs: 1.5, sm: 2 }, 
                       borderRadius: 3, 
                       borderTopLeftRadius: 4 
                     }}>
-                      <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>Also need to update my profile picture. Sending you here.</Typography>
+                      <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>Also need to update my profile picture. Sending you here.</Typography>
                     </Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', ml: 1 }}>11:52 AM</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', ml: 1, fontSize: '0.7rem' }}>11:52 AM</Typography>
                   </Box>
                 </Fade>
 
@@ -175,14 +175,14 @@ export function ChatSimulationSection() {
                     <Box sx={{ 
                       bgcolor: 'primary.main', 
                       color: 'primary.contrastText', 
-                      p: 2, 
+                      p: { xs: 1.5, sm: 2 }, 
                       borderRadius: 3, 
                       borderTopRightRadius: 4, 
                       boxShadow: '0 4px 12px rgba(0,0,0,0.15)' 
                     }}>
-                      <Typography variant="body2" sx={{ fontSize: '0.95rem' }}>Nice one! Done and done.</Typography>
+                      <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>Nice one! Done and done.</Typography>
                     </Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', textAlign: 'right', mr: 1 }}>11:58 AM</Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.5, display: 'block', textAlign: 'right', mr: 1, fontSize: '0.7rem' }}>11:58 AM</Typography>
                   </Box>
                 </Zoom>
 
