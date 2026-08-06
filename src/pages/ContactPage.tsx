@@ -16,9 +16,9 @@ import {
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import EmailIcon from '@mui/icons-material/Email';
+import PhoneIcon from '@mui/icons-material/Phone';
 import TelegramIcon from '@mui/icons-material/Telegram';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { BUSINESS_TYPES } from '@/config/businessTypes';
 import { submitContactMessage } from '@/services/api/contactApi';
@@ -233,6 +233,37 @@ export function ContactPage() {
                 }}
               >
                 <Stack direction="row" spacing={2} alignItems="center">
+                  <Box sx={{ p: 1.5, borderRadius: 3, bgcolor: 'rgba(16,185,129,0.1)', color: '#10b981' }}>
+                    <PhoneIcon />
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle2" color="text.secondary" fontWeight={600}>
+                      Direct Phone / WhatsApp
+                    </Typography>
+                    <Typography
+                      component="a"
+                      href="tel:+917837893031"
+                      variant="body1"
+                      fontWeight={700}
+                      sx={{ color: 'text.primary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+                    >
+                      +91 78378 93031
+                    </Typography>
+                  </Box>
+                </Stack>
+              </Card>
+
+              <Card
+                elevation={0}
+                sx={{
+                  p: 3,
+                  borderRadius: 5,
+                  bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
+                  border: '1px solid',
+                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                }}
+              >
+                <Stack direction="row" spacing={2} alignItems="center">
                   <Box sx={{ p: 1.5, borderRadius: 3, bgcolor: 'rgba(79,70,229,0.1)', color: '#4f46e5' }}>
                     <EmailIcon />
                   </Box>
@@ -241,7 +272,7 @@ export function ContactPage() {
                       Email Support
                     </Typography>
                     <Typography variant="body1" fontWeight={700}>
-                      support@sitegenpro.com
+                      support@sitegenpro.in
                     </Typography>
                   </Box>
                 </Stack>
@@ -292,31 +323,6 @@ export function ContactPage() {
                     </Typography>
                     <Typography variant="body1" fontWeight={700}>
                       Under 2 hours (Mon–Sat, 9AM–8PM IST)
-                    </Typography>
-                  </Box>
-                </Stack>
-              </Card>
-
-              <Card
-                elevation={0}
-                sx={{
-                  p: 3,
-                  borderRadius: 5,
-                  bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
-                  border: '1px solid',
-                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-                }}
-              >
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Box sx={{ p: 1.5, borderRadius: 3, bgcolor: 'rgba(245,158,11,0.1)', color: '#f59e0b' }}>
-                    <LocationOnIcon />
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary" fontWeight={600}>
-                      Headquarters
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700}>
-                      New Delhi, India
                     </Typography>
                   </Box>
                 </Stack>

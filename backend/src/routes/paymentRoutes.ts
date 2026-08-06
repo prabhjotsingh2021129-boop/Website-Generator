@@ -7,6 +7,7 @@ import { createOrderSchema, verifyClientPaymentSchema } from '../validators/sche
 import {
   createCheckoutOrder,
   getCheckoutQuote,
+  getPublicPricingMatrix,
   handleWebhook,
   verifyClientPayment,
 } from '../controllers/paymentController.js';
@@ -20,6 +21,7 @@ paymentRoutes.post(
   asyncHandler(createCheckoutOrder),
 );
 paymentRoutes.get('/checkout/quote', requireAuth, asyncHandler(getCheckoutQuote));
+paymentRoutes.get('/pricing/matrix', asyncHandler(getPublicPricingMatrix));
 paymentRoutes.post(
   '/payments/verify-client',
   requireAuth,

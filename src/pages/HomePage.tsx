@@ -8,6 +8,7 @@ import { ChatSimulationSection } from '@/components/home/ChatSimulationSection';
 import { FaqSection } from '@/components/home/FaqSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { HeroSection } from '@/components/home/HeroSection';
+import { ContactPage } from '@/pages/ContactPage';
 
 export function HomePage() {
   return (
@@ -82,6 +83,11 @@ export function HomePage() {
 
       {/* FAQ SECTION */}
       <FaqSection />
+
+      {/* MOBILE-ONLY CONTACT SECTION */}
+      <Box id="contact" sx={{ display: { xs: 'block', md: 'none' }, scrollMarginTop: 88 }}>
+        <ContactPage />
+      </Box>
     </Box>
   );
 }

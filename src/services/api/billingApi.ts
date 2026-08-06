@@ -425,6 +425,11 @@ export async function getAdminUsersProjects() {
 
 export type AdminPricingMatrixInr = Record<ProjectType, Record<1 | 2 | 5, number>>;
 
+export async function getPublicPricingMatrix() {
+  const { data } = await apiClient.get('/pricing/matrix');
+  return data as { matrixInr: AdminPricingMatrixInr };
+}
+
 export async function getAdminPricing() {
   const { data } = await apiClient.get('/admin/pricing');
   return data as { matrixInr: AdminPricingMatrixInr };

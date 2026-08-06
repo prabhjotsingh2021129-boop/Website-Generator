@@ -39,11 +39,14 @@ export function ShowcaseSection() {
         <Box sx={{
           display: 'flex',
           gap: 1,
-          mt: 4,
+          mt: { xs: 3, md: 4 },
+          mx: { xs: -2, sm: 0 },
+          px: { xs: 2, sm: 0 },
           overflowX: 'auto',
           pb: 1,
           flexWrap: { xs: 'nowrap', md: 'wrap' },
           scrollbarWidth: 'none',
+          WebkitOverflowScrolling: 'touch',
           '&::-webkit-scrollbar': { display: 'none' }
         }}>
           {categories.map((cat, i) => (
@@ -65,7 +68,7 @@ export function ShowcaseSection() {
       </Container>
 
       {/* --- DESKTOP MARQUEE --- */}
-      <Box sx={{ position: 'relative', width: '100%', mb: { xs: 8, md: 16 } }}>
+      <Box sx={{ position: 'relative', width: '100%', mb: { xs: 6, md: 12 } }}>
         <Box sx={{
           display: 'flex',
           width: 'max-content',
@@ -74,10 +77,10 @@ export function ShowcaseSection() {
         }}>
           {/* We duplicate the array 4 times to ensure it fills ultra-wide screens and loops seamlessly */}
           {[...desktopSites, ...desktopSites, ...desktopSites, ...desktopSites].map((site, i) => (
-            <Box key={i} sx={{ mx: 3, width: { xs: 300, sm: 400, md: 500 } }}>
+            <Box key={i} sx={{ mx: { xs: 1.5, sm: 2.5, md: 3 }, width: { xs: 260, sm: 380, md: 480 } }}>
               <LaptopFrame src={site.img} />
-              <Box sx={{ mt: 3, px: 1 }}>
-                <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'text.primary' }}>{site.title}</Typography>
+              <Box sx={{ mt: 2, px: 1 }}>
+                <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'text.primary', fontSize: { xs: '0.9rem', sm: '1rem' } }}>{site.title}</Typography>
                 <Typography variant="caption" color="text.secondary">{site.desc}</Typography>
               </Box>
             </Box>
@@ -96,11 +99,11 @@ export function ShowcaseSection() {
         }}>
           {/* We duplicate the array 6 times for mobiles since they are thinner */}
           {[...mobileSites, ...mobileSites, ...mobileSites, ...mobileSites, ...mobileSites, ...mobileSites].map((site, i) => (
-            <Box key={i} sx={{ mx: 3, width: { xs: 140, sm: 160, md: 180 } }}>
+            <Box key={i} sx={{ mx: { xs: 1.5, sm: 2.5 }, width: { xs: 130, sm: 160, md: 180 } }}>
               <MobileFrame src={site.img} />
-              <Box sx={{ mt: 2, px: 1, textAlign: 'center' }}>
-                <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.85rem' }}>{site.title}</Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>{site.desc}</Typography>
+              <Box sx={{ mt: 1.5, px: 0.5, textAlign: 'center' }}>
+                <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.825rem' }}>{site.title}</Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem' }}>{site.desc}</Typography>
               </Box>
             </Box>
           ))}

@@ -95,7 +95,7 @@ export function HowItWorksSection() {
               {/* Connecting line behind steps */}
               <Box sx={{ 
                 position: 'absolute', 
-                left: { xs: '20px', sm: '28px' }, 
+                left: { xs: '21px', sm: '27px' }, 
                 top: '60px', 
                 bottom: { xs: '20px', md: '40vh' }, 
                 width: '2px', 
@@ -125,11 +125,11 @@ export function HowItWorksSection() {
                     gap: { xs: 2, sm: 3 }, 
                     position: 'relative', 
                     zIndex: 1,
-                    p: { xs: 2, sm: 3, md: 4 },
-                    mb: { xs: 2, md: 0 },
+                    p: { xs: 1.5, sm: 3, md: 4 },
+                    mb: { xs: 1.5, md: 0 },
                     minHeight: { xs: 'auto', md: '40vh' },
                     opacity: { xs: 1, md: activeStep === i ? 1 : 0.4 },
-                    transform: activeStep === i ? 'translateX(10px)' : 'translateX(0)',
+                    transform: activeStep === i ? { xs: 'none', md: 'translateX(10px)' } : 'translateX(0)',
                     transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
                   }}
                 >
@@ -151,10 +151,10 @@ export function HowItWorksSection() {
                     {item.step}
                   </Box>
                   <Box pt={0.5}>
-                    <Typography variant="h5" fontWeight={800} gutterBottom sx={{ color: 'text.primary', fontSize: { xs: '1.2rem', sm: '1.5rem' } }}>
+                    <Typography variant="h5" fontWeight={800} gutterBottom sx={{ color: 'text.primary', fontSize: { xs: '1.15rem', sm: '1.5rem' } }}>
                       {item.title}
                     </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.6, fontSize: { xs: '0.9rem', sm: '1rem' } }}>
+                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.6, fontSize: { xs: '0.875rem', sm: '1rem' } }}>
                       {item.desc}
                     </Typography>
                   </Box>
@@ -164,11 +164,11 @@ export function HowItWorksSection() {
           </Grid>
 
           {/* Right Column: Sticky Animated Playing Element */}
-          <Grid item xs={12} md={7} sx={{ position: { md: 'sticky' }, top: { md: 120 }, mt: { xs: 2, md: 0 } }}>
+          <Grid item xs={12} md={7} sx={{ position: { md: 'sticky' }, top: { md: 120 }, mt: { xs: 1, md: 0 } }}>
             <Box sx={{
               position: 'relative',
               width: '100%',
-              aspectRatio: { xs: '16/11', sm: '4/3' },
+              aspectRatio: { xs: '16/12', sm: '4/3' },
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -184,10 +184,10 @@ export function HowItWorksSection() {
 
               {/* The Browser Window Mockup */}
               <Box sx={{
-                width: '90%',
-                height: '80%',
+                width: { xs: '96%', sm: '90%' },
+                height: { xs: '90%', sm: '80%' },
                 bgcolor: isDark ? '#0f172a' : '#ffffff',
-                borderRadius: 4,
+                borderRadius: { xs: 3, sm: 4 },
                 border: '1px solid',
                 borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
                 boxShadow: isDark ? '0 25px 50px -12px rgba(0,0,0,0.5)' : '0 25px 50px -12px rgba(0,0,0,0.15)',
@@ -199,28 +199,28 @@ export function HowItWorksSection() {
                 animation: `${float} 6s ease-in-out infinite`
               }}>
                 {/* macOS Toolbar */}
-                <Box sx={{ height: 40, bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc', borderBottom: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', px: 2, gap: 1 }}>
-                  <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
-                  <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#eab308' }} />
-                  <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#22c55e' }} />
-                  <Box sx={{ ml: 2, flex: 1, height: 20, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1, position: 'relative', overflow: 'hidden' }}>
+                <Box sx={{ height: 36, bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc', borderBottom: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', px: 2, gap: 1 }}>
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#ef4444' }} />
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#eab308' }} />
+                  <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#22c55e' }} />
+                  <Box sx={{ ml: 1.5, flex: 1, height: 18, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1, position: 'relative', overflow: 'hidden' }}>
                     <Box sx={{ position: 'absolute', top: 0, left: 0, height: '100%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)', animation: `${pulseLine} 3s linear infinite` }} />
                   </Box>
                 </Box>
 
                 {/* Animated Inner Content based on activeStep */}
-                <Box sx={{ flex: 1, p: 4, position: 'relative', overflow: 'hidden' }}>
+                <Box sx={{ flex: 1, p: { xs: 2, sm: 3, md: 4 }, position: 'relative', overflow: 'hidden' }}>
                   
                   {/* STEP 1: Templates Grid */}
                   <Box sx={{ 
-                    position: 'absolute', inset: 0, p: 4, display: 'flex', flexWrap: 'wrap', gap: 2, 
+                    position: 'absolute', inset: 0, p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, 
                     opacity: activeStep === 0 ? 1 : 0, 
                     visibility: activeStep === 0 ? 'visible' : 'hidden',
                     transition: 'all 0.5s ease'
                   }}>
                     {[1, 2, 3, 4].map((_, i) => (
                       <Box key={i} sx={{ 
-                        width: 'calc(50% - 8px)', height: '45%', 
+                        width: 'calc(50% - 6px)', height: '45%', 
                         bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)', 
                         borderRadius: 2,
                         animation: activeStep === 0 ? `${slideUp} 0.5s ease forwards` : 'none',
@@ -230,9 +230,9 @@ export function HowItWorksSection() {
                         borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
                       }}>
                         <Box sx={{ height: '60%', borderBottom: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }} />
-                        <Box sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                          <Box sx={{ width: '60%', height: 8, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 2 }} />
-                          <Box sx={{ width: '40%', height: 8, bgcolor: 'text.secondary', opacity: 0.2, borderRadius: 2 }} />
+                        <Box sx={{ p: 1, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                          <Box sx={{ width: '60%', height: 6, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 2 }} />
+                          <Box sx={{ width: '40%', height: 6, bgcolor: 'text.secondary', opacity: 0.2, borderRadius: 2 }} />
                         </Box>
                       </Box>
                     ))}
@@ -240,49 +240,49 @@ export function HowItWorksSection() {
 
                   {/* STEP 2: Customization Builder */}
                   <Box sx={{ 
-                    position: 'absolute', inset: 0, p: 4, display: 'flex', gap: 3,
+                    position: 'absolute', inset: 0, p: { xs: 2, sm: 3, md: 4 }, display: 'flex', gap: 2,
                     opacity: activeStep === 1 ? 1 : 0, 
                     visibility: activeStep === 1 ? 'visible' : 'hidden',
                     transition: 'all 0.5s ease',
                     transform: activeStep === 1 ? 'scale(1)' : 'scale(0.95)'
                   }}>
                     {/* Fake Form */}
-                    <Box sx={{ width: '40%', height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <Box sx={{ width: '80%', height: 16, bgcolor: 'text.primary', borderRadius: 1 }} />
-                      <Box sx={{ width: '100%', height: 32, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
-                      <Box sx={{ width: '100%', height: 32, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
-                      <Box sx={{ width: '100%', height: 64, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
+                    <Box sx={{ width: '40%', height: '100%', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                      <Box sx={{ width: '80%', height: 12, bgcolor: 'text.primary', borderRadius: 1 }} />
+                      <Box sx={{ width: '100%', height: 26, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
+                      <Box sx={{ width: '100%', height: 26, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
+                      <Box sx={{ width: '100%', height: 48, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 1 }} />
                     </Box>
                     {/* Fake Live Preview */}
-                    <Box sx={{ flex: 1, height: '100%', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', borderRadius: 2, border: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', p: 2, gap: 2 }}>
+                    <Box sx={{ flex: 1, height: '100%', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)', borderRadius: 2, border: '1px solid', borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', p: 1.5, gap: 1.5 }}>
                       <Box sx={{ width: '100%', height: '40%', bgcolor: steps[1].color, opacity: 0.2, borderRadius: 1, animation: activeStep === 1 ? `${pulseLine} 2s infinite` : 'none' }} />
-                      <Box sx={{ width: '60%', height: 12, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 1 }} />
-                      <Box sx={{ width: '40%', height: 12, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 1 }} />
+                      <Box sx={{ width: '60%', height: 10, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 1 }} />
+                      <Box sx={{ width: '40%', height: 10, bgcolor: 'text.secondary', opacity: 0.3, borderRadius: 1 }} />
                     </Box>
                   </Box>
 
                   {/* STEP 3: Download Zip */}
                   <Box sx={{ 
-                    position: 'absolute', inset: 0, p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3,
+                    position: 'absolute', inset: 0, p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
                     opacity: activeStep === 2 ? 1 : 0, 
                     visibility: activeStep === 2 ? 'visible' : 'hidden',
                     transition: 'all 0.5s ease',
                   }}>
                     <Box sx={{ 
-                      width: 100, height: 120, 
+                      width: { xs: 70, sm: 90 }, height: { xs: 80, sm: 110 }, 
                       bgcolor: isDark ? 'rgba(16, 185, 129, 0.1)' : 'rgba(16, 185, 129, 0.1)', 
                       border: `2px dashed ${steps[2].color}`,
                       borderRadius: 2,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       animation: activeStep === 2 ? `${zipBounce} 2s ease-in-out infinite` : 'none'
                     }}>
-                      <Typography variant="h4" fontWeight={900} color={steps[2].color}>
+                      <Typography variant="h5" fontWeight={900} color={steps[2].color} sx={{ fontSize: { xs: '1.2rem', sm: '1.6rem' } }}>
                         ZIP
                       </Typography>
                     </Box>
-                    <Box sx={{ width: '60%', height: 16, bgcolor: 'text.primary', borderRadius: 4, opacity: 0.8 }} />
-                    <Box sx={{ width: '80%', height: 8, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
-                    <Box sx={{ width: '40%', height: 8, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
+                    <Box sx={{ width: '60%', height: 12, bgcolor: 'text.primary', borderRadius: 4, opacity: 0.8 }} />
+                    <Box sx={{ width: '80%', height: 6, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
+                    <Box sx={{ width: '40%', height: 6, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
                     
                     {/* Scanning line for download */}
                     <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '100%', background: `linear-gradient(to bottom, transparent, ${steps[2].color}20, transparent)`, animation: `${float} 2s ease-in-out infinite`, pointerEvents: 'none' }} />
