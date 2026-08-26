@@ -24,6 +24,8 @@ import { AuthModal } from '@/features/auth/AuthModal';
 import { PaymentDialog } from '@/features/payment/PaymentDialog';
 import { InlineErrorBox } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
+import { ProjectSlugField } from '@/components/download/ProjectSlugField';
+import { useProjectSlug } from '@/hooks/useProjectSlug';
 import {
   createProjectFromConfig,
   getEntitlement,
@@ -53,6 +55,12 @@ export function DownloadPanel({
   const [projectIdForPayment, setProjectIdForPayment] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<FriendlyError | null>(null);
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
+
+  const slugState = useProjectSlug({
+    businessName: config?.businessName ?? '',
+    projectId: serverProjectId,
+    isAuthenticated: Boolean(user),
+  });
 
   if (!config) return null;
 
@@ -151,6 +159,18 @@ export function DownloadPanel({
       return;
     }
 
+    if (!slugState.isReady) {
+      const err: FriendlyError = {
+        category: 'download',
+        title: 'URL unavailable',
+        message: slugState.errorMessage ?? 'Choose a valid, available URL before publishing.',
+        canRetry: false,
+      };
+      setDownloadError(err);
+      onError(err.message);
+      return;
+    }
+
     if (!user) {
       setAuthOpen(true);
       return;
@@ -163,11 +183,11 @@ export function DownloadPanel({
       const persistableConfig = await ensurePersistableConfig();
       let projectId = serverProjectId;
       if (!projectId) {
-        const project = await createProjectFromConfig(persistableConfig);
+        const project = await createProjectFromConfig(persistableConfig, slugState.slug);
         projectId = project._id;
         setServerProjectId(projectId);
       } else {
-        await updateProjectFromConfig(projectId, persistableConfig);
+        await updateProjectFromConfig(projectId, persistableConfig, slugState.slug);
       }
 
       const entitlement = await getEntitlement(projectId);
@@ -200,6 +220,19 @@ export function DownloadPanel({
       onError(err.message);
       return;
     }
+
+    if (!slugState.isReady) {
+      const err: FriendlyError = {
+        category: 'download',
+        title: 'URL unavailable',
+        message: slugState.errorMessage ?? 'Choose a valid, available URL before saving.',
+        canRetry: false,
+      };
+      setDownloadError(err);
+      onError(err.message);
+      return;
+    }
+
     if (!user) {
       setAuthOpen(true);
       return;
@@ -210,11 +243,11 @@ export function DownloadPanel({
       const persistableConfig = await ensurePersistableConfig();
       let projectId = serverProjectId;
       if (!projectId) {
-        const project = await createProjectFromConfig(persistableConfig);
+        const project = await createProjectFromConfig(persistableConfig, slugState.slug);
         projectId = project._id;
         setServerProjectId(projectId);
       }
-      await saveProjectDraftFromConfig(projectId, persistableConfig);
+      await saveProjectDraftFromConfig(projectId, persistableConfig, slugState.slug);
       onSuccess('Project saved as draft. You can publish and pay later from My Projects.');
     } catch (e) {
       const err = getFriendlyError(e, 'server');
@@ -293,6 +326,8 @@ export function DownloadPanel({
           </Box>
         )}
 
+        <ProjectSlugField slugState={slugState} />
+
         <Stack spacing={2} sx={{ mt: 3 }}>
           <Button
             variant="contained"
@@ -300,7 +335,7 @@ export function DownloadPanel({
             fullWidth
             startIcon={loading ? <CircularProgress size={22} color="inherit" /> : <RocketLaunchIcon />}
             onClick={() => void runPublishFlow()}
-            disabled={loading}
+            disabled={loading || !slugState.isReady}
             sx={{
               py: 1.5,
               borderRadius: '999px',
@@ -325,7 +360,7 @@ export function DownloadPanel({
             fullWidth
             startIcon={<BookmarkBorderIcon />}
             onClick={() => void saveAsDraft()}
-            disabled={loading}
+            disabled={loading || !slugState.isReady}
             sx={{
               py: 1.2,
               borderRadius: '999px',
@@ -492,6 +527,7 @@ export function DownloadPanel({
           open={paymentOpen}
           projectId={projectIdForPayment}
           businessName={config.businessName}
+          liveSlug={slugState.slug}
           onClose={() => setPaymentOpen(false)}
           onPaid={async () => {
             try {

@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
+const slugSchema = z
+  .string()
+  .min(2)
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, numbers, and hyphens only');
+
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 
 export const createProjectSchema = z.object({
   title: z.string().optional(),
   type: z.enum(['business-card', 'mini-site', 'website']).optional(),
-  slug: z.string().min(2).optional(),
+  slug: slugSchema.optional(),
   template: z.string().min(2).optional(),
   projectName: z.string().min(2).optional(),
   data: z.record(z.unknown()).optional(),
@@ -18,7 +24,7 @@ export const createProjectSchema = z.object({
 export const updateProjectSchema = z.object({
   title: z.string().optional(),
   type: z.enum(['business-card', 'mini-site', 'website']).optional(),
-  slug: z.string().min(2).optional(),
+  slug: slugSchema.optional(),
   template: z.string().min(2).optional(),
   projectName: z.string().min(2).optional(),
   data: z.record(z.unknown()).optional(),
