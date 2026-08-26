@@ -150,5 +150,154 @@ describe('api integration', () => {
 
     await request(app).get(`/api/v1/projects/${projectId}/download`).set(authHeaders).expect(402);
   });
+
+  it('check-slug returns available for unused slug', async () => {
+    if (!dbReady) return;
+    const authHeaders = {
+      'x-dev-uid': 'firebase-user-slug-1',
+      'x-dev-email': 'slug1@example.com',
+    };
+
+    await request(app).post('/api/v1/auth/sync-user').set(authHeaders).expect(200);
+
+    const res = await request(app)
+      .get('/api/v1/projects/check-slug/my-shop')
+      .set(authHeaders)
+      .expect(200);
+
+    expect(res.body.available).toBe(true);
+    expect(res.body.slug).toBe('my-shop');
+  });
+
+  it('check-slug returns taken after project claims slug', async () => {
+    if (!dbReady) return;
+    const authHeaders = {
+      'x-dev-uid': 'firebase-user-slug-2',
+      'x-dev-email': 'slug2@example.com',
+    };
+
+    await request(app).post('/api/v1/auth/sync-user').set(authHeaders).expect(200);
+
+    await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'My Shop',
+        businessName: 'My Shop',
+        businessType: 'salon',
+        slug: 'my-shop',
+        configData: { businessName: 'My Shop' },
+      })
+      .expect(201);
+
+    const res = await request(app)
+      .get('/api/v1/projects/check-slug/my-shop')
+      .set(authHeaders)
+      .expect(200);
+
+    expect(res.body.available).toBe(false);
+    expect(res.body.reason).toBe('taken');
+  });
+
+  it('returns 409 when creating project with taken slug', async () => {
+    if (!dbReady) return;
+    const authHeaders = {
+      'x-dev-uid': 'firebase-user-slug-3',
+      'x-dev-email': 'slug3@example.com',
+    };
+
+    await request(app).post('/api/v1/auth/sync-user').set(authHeaders).expect(200);
+
+    await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'First',
+        businessName: 'First Biz',
+        businessType: 'salon',
+        slug: 'unique-biz',
+        configData: { businessName: 'First Biz' },
+      })
+      .expect(201);
+
+    await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'Second',
+        businessName: 'Second Biz',
+        businessType: 'salon',
+        slug: 'unique-biz',
+        configData: { businessName: 'Second Biz' },
+      })
+      .expect(409);
+  });
+
+  it('blocks slug change after payment', async () => {
+    if (!dbReady) return;
+    const authHeaders = {
+      'x-dev-uid': 'firebase-user-slug-4',
+      'x-dev-email': 'slug4@example.com',
+    };
+
+    await request(app).post('/api/v1/auth/sync-user').set(authHeaders).expect(200);
+
+    const projectRes = await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'Paid Site',
+        businessName: 'Paid Biz',
+        businessType: 'salon',
+        slug: 'paid-biz',
+        configData: { businessName: 'Paid Biz' },
+      })
+      .expect(201);
+
+    const projectId = projectRes.body.project._id;
+    const { ProjectModel } = await import('../src/models/Project.js');
+    await ProjectModel.updateOne({ _id: projectId }, { $set: { paymentStatus: 'paid' } });
+
+    await request(app)
+      .put(`/api/v1/projects/${projectId}`)
+      .set(authHeaders)
+      .send({ slug: 'new-slug' })
+      .expect(403);
+  });
+
+  it('auto-generates unique slug with suffix when slug omitted', async () => {
+    if (!dbReady) return;
+    const authHeaders = {
+      'x-dev-uid': 'firebase-user-slug-5',
+      'x-dev-email': 'slug5@example.com',
+    };
+
+    await request(app).post('/api/v1/auth/sync-user').set(authHeaders).expect(200);
+
+    const first = await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'Same Name',
+        businessName: 'Same Name',
+        businessType: 'salon',
+        configData: { businessName: 'Same Name' },
+      })
+      .expect(201);
+
+    const second = await request(app)
+      .post('/api/v1/projects')
+      .set(authHeaders)
+      .send({
+        title: 'Same Name',
+        businessName: 'Same Name',
+        businessType: 'salon',
+        configData: { businessName: 'Same Name' },
+      })
+      .expect(201);
+
+    expect(first.body.project.slug).toBe('same-name');
+    expect(second.body.project.slug).toBe('same-name-2');
+  });
 });
 

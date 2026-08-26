@@ -16,8 +16,18 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import SecurityIcon from '@mui/icons-material/Security';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 export function AboutPage() {
+  usePageSeo({
+    title: 'About - SiteGenPro',
+    description:
+      'Learn about SiteGenPro and how we help creators, freelancers, and local businesses launch digital business cards, mini sites, and websites quickly.',
+    path: '/about',
+    keywords:
+      'about sitegenpro, local business website platform, no code website creator india',
+  });
+
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 

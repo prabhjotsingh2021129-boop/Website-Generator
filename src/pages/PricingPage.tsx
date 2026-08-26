@@ -34,6 +34,7 @@ import LanguageIcon from '@mui/icons-material/Language';
 import LayersIcon from '@mui/icons-material/Layers';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { getPublicPricingMatrix } from '@/services/api/billingApi';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 type TPricingMatrix = Record<'business-card' | 'mini-site' | 'website', Record<1 | 2 | 5, number>>;
 
@@ -44,6 +45,15 @@ const DEFAULT_PRICING_MATRIX: TPricingMatrix = {
 };
 
 export function PricingPage() {
+  usePageSeo({
+    title: 'Pricing - Digital Business Card, Mini Site & Website Plans',
+    description:
+      'Compare SiteGenPro pricing plans for digital business cards, mini sites, and full websites. Transparent INR pricing with 1-year, 2-year, and 5-year options.',
+    path: '/pricing',
+    keywords:
+      'sitegenpro pricing, digital business card price, mini website price, full website pricing india',
+  });
+
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [selectedDuration, setSelectedDuration] = useState<1 | 2 | 5>(1);

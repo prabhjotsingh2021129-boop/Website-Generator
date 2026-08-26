@@ -41,13 +41,24 @@ export async function syncUser() {
   return data;
 }
 
-export async function createProjectFromConfig(config: SiteConfig) {
+export async function checkProjectSlug(slug: string, excludeProjectId?: string) {
+  const params = excludeProjectId ? { excludeProjectId } : undefined;
+  const { data } = await apiClient.get(`/projects/check-slug/${encodeURIComponent(slug)}`, { params });
+  return data as {
+    available: boolean;
+    slug: string;
+    reason?: 'invalid' | 'reserved' | 'taken';
+  };
+}
+
+export async function createProjectFromConfig(config: SiteConfig, slug?: string) {
   const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.post('/projects', {
     type: sanitized.projectType ?? 'website',
     template: sanitized.businessType,
     projectName: sanitized.businessName,
     data: sanitized,
+    slug,
     latestPreviewMeta: {
       city: sanitized.city,
       primaryColor: sanitized.primaryColor,
@@ -61,13 +72,14 @@ export async function createProjectFromConfig(config: SiteConfig) {
   return data.project as ProjectSummary;
 }
 
-export async function updateProjectFromConfig(projectId: string, config: SiteConfig) {
+export async function updateProjectFromConfig(projectId: string, config: SiteConfig, slug?: string) {
   const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.put(`/projects/${projectId}`, {
     type: sanitized.projectType ?? 'website',
     template: sanitized.businessType,
     projectName: sanitized.businessName,
     data: sanitized,
+    slug,
     latestPreviewMeta: {
       city: sanitized.city,
       primaryColor: sanitized.primaryColor,
@@ -81,13 +93,14 @@ export async function updateProjectFromConfig(projectId: string, config: SiteCon
   return data.project as ProjectSummary;
 }
 
-export async function saveProjectDraftFromConfig(projectId: string, config: SiteConfig) {
+export async function saveProjectDraftFromConfig(projectId: string, config: SiteConfig, slug?: string) {
   const sanitized = sanitizeProjectConfigByType(config);
   const { data } = await apiClient.put(`/projects/${projectId}`, {
     type: sanitized.projectType ?? 'website',
     template: sanitized.businessType,
     projectName: sanitized.businessName,
     data: sanitized,
+    slug,
     latestPreviewMeta: {
       city: sanitized.city,
       primaryColor: sanitized.primaryColor,

@@ -17,8 +17,18 @@ import BuildIcon from '@mui/icons-material/Build';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import StarIcon from '@mui/icons-material/Star';
 import { BUSINESS_TYPES } from '@/config/businessTypes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 export function ShowcasePage() {
+  usePageSeo({
+    title: 'Showcase - Live Business Site Demos',
+    description:
+      'View live SiteGenPro template demos across healthcare, retail, beauty, and service categories. Preview and customize templates instantly.',
+    path: '/showcase',
+    keywords:
+      'website demo templates, business website showcase, mini site examples, digital business card examples',
+  });
+
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [selectedCategory, setSelectedCategory] = useState<string>('All');

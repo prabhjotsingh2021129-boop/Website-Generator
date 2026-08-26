@@ -21,10 +21,29 @@ import TelegramIcon from '@mui/icons-material/Telegram';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { BUSINESS_TYPES } from '@/config/businessTypes';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { submitContactMessage } from '@/services/api/contactApi';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
 
-export function ContactPage() {
+/**
+ * Props for the public contact page.
+ */
+interface IContactPageProps {
+  /** Disables route SEO updates when this page is embedded inside another page. */
+  disableSeo?: boolean;
+}
+
+export function ContactPage({ disableSeo = false }: IContactPageProps) {
+  usePageSeo({
+    title: 'Contact - SiteGenPro Support',
+    description:
+      'Contact SiteGenPro for pricing, template guidance, custom requirements, and onboarding help for your digital business card, mini site, or website.',
+    path: '/contact',
+    keywords:
+      'contact sitegenpro, website builder support, mini site help, digital business card support',
+    enabled: !disableSeo,
+  });
+
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 

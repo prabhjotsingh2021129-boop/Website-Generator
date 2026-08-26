@@ -26,8 +26,18 @@ import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DevicesIcon from '@mui/icons-material/Devices';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 export function FeaturesPage() {
+  usePageSeo({
+    title: 'Features - AI Website Builder, Templates, SEO & Chatbot',
+    description:
+      'Explore SiteGenPro features including instant generation, multi-format templates, mobile-optimized designs, Telegram chatbot creation, and clean source code export.',
+    path: '/features',
+    keywords:
+      'website builder features, telegram chatbot website builder, seo ready templates, source code export website',
+  });
+
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [activeTab, setActiveTab] = useState(0);

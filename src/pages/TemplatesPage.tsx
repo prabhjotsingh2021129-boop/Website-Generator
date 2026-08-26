@@ -10,6 +10,7 @@ import { Box, Container, Typography, useTheme, Tab, Tabs } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BusinessTypeGrid } from '@/components/business/BusinessTypeGrid';
 import { ProjectTemplateGrid } from '@/components/templates/ProjectTemplateGrid';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import type { ProjectType } from '@/types/project';
 
 const METRICS = [
@@ -43,6 +44,33 @@ export function TemplatesPage() {
       : resolvedProjectType === 'mini-site'
         ? 'Pick a single-page mini website style with digital solutions grid, bank payment QR, and lead forms.'
         : 'Choose a business category below to start building your multi-page full website.';
+
+  const seoTitle =
+    resolvedProjectType === 'business-card'
+      ? 'Templates - Digital Business Card Designs'
+      : resolvedProjectType === 'mini-site'
+        ? 'Templates - Mini Site Designs'
+        : 'Templates - Full Website Designs';
+
+  const seoDescription =
+    resolvedProjectType === 'business-card'
+      ? 'Browse premium digital business card templates and launch a modern card with QR, contact save, and social links.'
+      : resolvedProjectType === 'mini-site'
+        ? 'Pick a mini site template for your business with services, contact, payment, and lead sections optimized for mobile.'
+        : 'Explore full website templates by business category and launch a complete multi-page site in minutes.';
+
+  const seoPath =
+    resolvedProjectType === 'website'
+      ? '/templates'
+      : `/templates/${resolvedProjectType}`;
+
+  usePageSeo({
+    title: seoTitle,
+    description: seoDescription,
+    path: seoPath,
+    keywords:
+      'website templates, digital business card templates, mini site templates, business website design templates',
+  });
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: string) => {
     navigate(`/templates/${newValue}`);

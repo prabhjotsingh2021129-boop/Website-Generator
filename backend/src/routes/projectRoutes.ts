@@ -3,6 +3,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import {
+  checkProjectSlug,
   createProject,
   deleteProject,
   getPublicProjectBySlug,
@@ -19,6 +20,7 @@ import {
 export const projectRoutes = Router();
 
 projectRoutes.get('/public/projects/:slug', asyncHandler(getPublicProjectBySlug));
+projectRoutes.get('/projects/check-slug/:slug', requireAuth, asyncHandler(checkProjectSlug));
 projectRoutes.post('/projects', requireAuth, validateBody(createProjectSchema), asyncHandler(createProject));
 projectRoutes.put('/projects/:id', requireAuth, validateBody(updateProjectSchema), asyncHandler(updateProject));
 projectRoutes.get('/projects/:id', requireAuth, asyncHandler(getProject));

@@ -8,9 +8,19 @@ import { ChatSimulationSection } from '@/components/home/ChatSimulationSection';
 import { FaqSection } from '@/components/home/FaqSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { HeroSection } from '@/components/home/HeroSection';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { ContactPage } from '@/pages/ContactPage';
 
 export function HomePage() {
+  usePageSeo({
+    title: 'AI Website Builder for Digital Business Cards, Mini Sites & Full Websites',
+    description:
+      'Launch your digital business card, mini site, or full website in minutes with SiteGenPro. Create and customize through simple clicks or our Telegram chatbot.',
+    path: '/',
+    keywords:
+      'ai website builder, digital business card builder, mini site builder, full website builder, telegram chatbot website',
+  });
+
   return (
     <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {/* HERO SECTION */}
@@ -86,7 +96,7 @@ export function HomePage() {
 
       {/* MOBILE-ONLY CONTACT SECTION */}
       <Box id="contact" sx={{ display: { xs: 'block', md: 'none' }, scrollMarginTop: 88 }}>
-        <ContactPage />
+        <ContactPage disableSeo />
       </Box>
     </Box>
   );

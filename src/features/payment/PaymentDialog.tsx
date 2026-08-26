@@ -80,6 +80,7 @@ export function PaymentDialog({
   open,
   projectId,
   businessName,
+  liveSlug,
   onClose,
   onPaid,
   onManualSubmitted,
@@ -87,6 +88,7 @@ export function PaymentDialog({
   open: boolean;
   projectId: string;
   businessName: string;
+  liveSlug?: string;
   onClose: () => void;
   onPaid: () => Promise<void> | void;
   onManualSubmitted?: () => Promise<void> | void;
@@ -409,6 +411,30 @@ export function PaymentDialog({
 
       <DialogContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
         <Stack spacing={3}>
+          {liveSlug && (
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2,
+                borderRadius: 3,
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(79, 70, 229, 0.35)' : 'rgba(79, 70, 229, 0.2)',
+                bgcolor: isDark ? 'rgba(79, 70, 229, 0.1)' : 'rgba(79, 70, 229, 0.04)',
+              }}
+            >
+              <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Your site will go live at
+              </Typography>
+              <Typography
+                variant="body2"
+                fontWeight={700}
+                sx={{ mt: 0.75, fontFamily: 'Consolas, Monaco, monospace', wordBreak: 'break-all' }}
+              >
+                {`${window.location.origin}/site/${liveSlug}`}
+              </Typography>
+            </Paper>
+          )}
+
           {/* Payment Method Selector Cards */}
           <Box>
             <Typography

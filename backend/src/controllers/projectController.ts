@@ -6,12 +6,13 @@ import { paginationSchema } from '../validators/schemas.js';
 import { findUserByFirebaseUid } from '../services/userService.js';
 import { HttpError } from '../utils/httpError.js';
 import {
-  createUniqueProjectSlug,
+  checkSlugAvailability,
   normalizeProjectDoc,
+  normalizeSlugInput,
   requireOwnedProject,
+  resolveProjectSlug,
   sanitizeProjectConfigByType,
   saveProjectVersion,
-  toSlug,
 } from '../services/projectService.js';
 import { getEntitlementStatus } from '../services/entitlement/entitlementService.js';
 
@@ -46,7 +47,10 @@ export async function createProject(req: Request, res: Response) {
     throw new HttpError(400, 'projectName/template/data (or businessName/businessType/configData) required');
   }
 
-  const slug = await createUniqueProjectSlug(payload.slug ?? toSlug(projectName));
+  const slug = await resolveProjectSlug({
+    explicitSlug: payload.slug,
+    fallbackName: projectName,
+  });
 
   const project = await ProjectModel.create({
     userId,
@@ -90,7 +94,16 @@ export async function updateProject(req: Request, res: Response) {
 
   if (payload.type !== undefined) project.type = payload.type;
   if (payload.slug !== undefined) {
-    project.slug = await createUniqueProjectSlug(payload.slug, String(project._id));
+    const normalizedNew = normalizeSlugInput(payload.slug);
+    const currentSlug = project.slug ? normalizeSlugInput(String(project.slug)) : '';
+    if (project.paymentStatus === 'paid' && normalizedNew !== currentSlug) {
+      throw new HttpError(403, 'Slug cannot be changed after payment');
+    }
+    project.slug = await resolveProjectSlug({
+      explicitSlug: payload.slug,
+      fallbackName: project.projectName ?? project.businessName ?? 'project',
+      excludeProjectId: String(project._id),
+    });
   }
   if (payload.template !== undefined) project.template = payload.template;
   if (payload.projectName !== undefined) project.projectName = payload.projectName;
@@ -166,6 +179,22 @@ export async function deleteProject(req: Request, res: Response) {
   await ProjectModel.deleteOne({ _id: projectId });
   await ProjectVersionModel.deleteMany({ projectId });
   res.status(204).send();
+}
+
+/**
+ * Checks whether a project slug is available for the authenticated user.
+ *
+ * @param {Request} req - Express request with slug param and optional excludeProjectId query
+ * @param {Response} res - Express response
+ * @returns {Promise<void>}
+ */
+export async function checkProjectSlug(req: Request, res: Response) {
+  await getCurrentUserId(req);
+  const slug = String(req.params.slug ?? '');
+  const excludeProjectId =
+    typeof req.query.excludeProjectId === 'string' ? req.query.excludeProjectId : undefined;
+  const result = await checkSlugAvailability(slug, excludeProjectId);
+  res.json(result);
 }
 
 export async function getPublicProjectBySlug(req: Request, res: Response) {
