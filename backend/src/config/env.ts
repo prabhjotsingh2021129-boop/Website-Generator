@@ -1,7 +1,8 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config();
+// Tests must use isolated configuration, never credentials from a developer's .env.
+if (process.env.NODE_ENV !== 'test') dotenv.config();
 
 const nodeEnv = (process.env.NODE_ENV ?? 'development') as 'development' | 'test' | 'production';
 

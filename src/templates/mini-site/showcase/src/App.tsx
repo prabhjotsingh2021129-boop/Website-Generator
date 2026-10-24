@@ -71,8 +71,7 @@ export default function App() {
     meta.quoteSuccessMessage ||
     'Thank you! Your message has been sent successfully. We will get back to you shortly.';
   const quoteSubmitLabel = meta.quoteSubmitLabel || 'Send Message';
-  const galleryImages = (config.galleryImages ?? []).filter(Boolean);
-  const galleryToRender = galleryImages.length > 0 ? galleryImages : DEFAULT_GALLERY;
+  const galleryToRender = (config.galleryImages ?? DEFAULT_GALLERY).filter(Boolean);
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const [isDraggingGallery, setIsDraggingGallery] = useState(false);
   const dragStartX = useRef(0);

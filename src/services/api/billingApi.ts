@@ -9,7 +9,7 @@ export interface EntitlementInfo {
   status: 'active' | 'expired' | 'revoked';
   validUntil: string;
   daysLeft: number;
-  canDownload: boolean;
+  canPublish: boolean;
 }
 
 type DashboardProjectApiItem = Record<string, unknown> & {
@@ -255,15 +255,6 @@ export async function getEntitlement(projectId: string) {
   return data.entitlement as EntitlementInfo | null;
 }
 
-export async function generateZip(projectId: string) {
-  const { data } = await apiClient.post(`/projects/${projectId}/download`);
-  return data;
-}
-
-export async function getDownloadUrl(projectId: string) {
-  const { data } = await apiClient.get(`/projects/${projectId}/download`);
-  return data as { url: string };
-}
 
 export async function publishProject(projectId: string) {
   const { data } = await apiClient.post(`/projects/${projectId}/publish`);

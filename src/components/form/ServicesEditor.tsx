@@ -3,11 +3,14 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import type { SiteFormValues } from '@/schemas/siteFormSchema';
+import { useSiteStore } from '@/state/useSiteStore';
 
 export function ServicesEditor() {
   const { control, register, setValue, watch } = useFormContext<SiteFormValues>();
   const { fields, append, remove } = useFieldArray({ control, name: 'services' });
   const serviceValues = watch('services') ?? [];
+  const addAsset = useSiteStore((state) => state.addAsset);
+  const removeIndexedAsset = useSiteStore((state) => state.removeIndexedAsset);
 
   return (
     <Stack spacing={2}>
@@ -16,7 +19,10 @@ export function ServicesEditor() {
         <Stack key={field.id} spacing={1} sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>
           <Stack direction="row" justifyContent="space-between">
             <Typography variant="caption">Service {index + 1}</Typography>
-            <IconButton size="small" onClick={() => remove(index)}>
+            <IconButton size="small" aria-label={`Remove service ${index + 1}`} onClick={() => {
+              removeIndexedAsset('services', index);
+              remove(index);
+            }}>
               <DeleteIcon fontSize="small" />
             </IconButton>
           </Stack>
@@ -62,6 +68,7 @@ export function ServicesEditor() {
                 const file = e.target.files?.[0];
                 if (!file) return;
                 const previewUrl = URL.createObjectURL(file);
+                addAsset({ configField: `services.${index}.image`, file, previewUrl });
                 setValue(`services.${index}.image`, previewUrl, {
                   shouldDirty: true,
                   shouldTouch: true,

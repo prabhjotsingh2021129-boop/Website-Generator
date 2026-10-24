@@ -25,6 +25,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { MiniSiteGallery } from '@shared/components/MiniSiteGallery';
 
 const DEFAULT_BANNER =
   'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1400';
@@ -637,7 +638,7 @@ export default function App() {
                 >
                   <Box
                     component="img"
-                    src={DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
+                    src={service.image || DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
                     alt={service.title}
                     sx={{ width: '100%', height: 180, objectFit: 'cover' }}
                   />
@@ -659,6 +660,8 @@ export default function App() {
             ))}
           </Grid>
         </Box>
+
+        <MiniSiteGallery />
 
         {/* PAYMENT & BANK DETAILS SECTION */}
         <Card

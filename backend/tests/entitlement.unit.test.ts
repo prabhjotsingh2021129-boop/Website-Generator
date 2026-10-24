@@ -6,11 +6,11 @@ import {
 } from '../src/services/entitlement/entitlementService.js';
 
 describe('entitlement logic', () => {
-  it('creates a 90-day window', () => {
+  it.each([1, 2, 5] as const)('creates a %i-year window', (years) => {
     const from = new Date('2026-01-01T00:00:00.000Z');
-    const { validFrom, validUntil } = computeEntitlementWindow(from, 90);
+    const { validFrom, validUntil } = computeEntitlementWindow(from, years);
     expect(validFrom.toISOString()).toBe('2026-01-01T00:00:00.000Z');
-    expect(dayjs(validUntil).diff(dayjs(validFrom), 'day')).toBe(90);
+    expect(validUntil.toISOString()).toBe(dayjs(from).add(years, 'year').toISOString());
   });
 
   it('returns active when validUntil in future', () => {

@@ -12,14 +12,14 @@ export function TermsOfServicePage() {
         'By accessing or using SiteGen Pro, creating a project, or purchasing a Single Project Pass, you agree to be bound by these Terms of Service. If you do not agree, please do not use our services.',
     },
     {
-      title: '2. Project Entitlement & Source Code Access',
+      title: '2. Project Entitlement & Publishing',
       content:
-        'A paid Single Project Pass grants you 90 consecutive days of entitlement to generate, customize, and download the source code ZIP archive for that specific project. Downloaded source code is yours forever with no ongoing licensing fees.',
+        'A paid project plan grants publishing access for that specific project for the duration selected at checkout. Manage and update your hosted project through SiteGen Pro. Source-code downloads are not included.',
     },
     {
       title: '3. Intellectual Property & Ownership',
       content:
-        'You retain full ownership of all custom business content, text, logos, and images you upload or input into SiteGen Pro. SiteGen Pro grants you a perpetual, non-exclusive license to use, modify, and host the generated template code for your business or clients.',
+        'You retain ownership of the business content, text, logos, and images you upload or input into SiteGen Pro. Your project plan provides access to use the selected template through the hosted publishing service.',
     },
     {
       title: '4. Acceptable Use Policy',
@@ -29,12 +29,12 @@ export function TermsOfServicePage() {
     {
       title: '5. Payment & Refund Terms',
       content:
-        'All payments are processed in INR or equivalent currency via Razorpay. Because our service provides immediate live interactive previews before purchase, refunds are granted only in cases of technical failure where source code download cannot be rendered.',
+        'Payments are processed in INR through the payment methods available at checkout. Because previews are available before purchase, refunds are granted only in cases of technical failure where the purchased publishing service cannot be provided.',
     },
     {
       title: '6. Limitation of Liability',
       content:
-        'SiteGen Pro is provided "as is" without warranty of any kind. We are not liable for third-party hosting issues, DNS misconfigurations, or downtime incurred after downloading and deploying the source code independently.',
+        'SiteGen Pro is provided "as is" without warranty of any kind. Availability may be affected by maintenance or outages of hosting, network, and other third-party service providers.',
     },
   ];
 
@@ -68,7 +68,7 @@ export function TermsOfServicePage() {
           }}
         >
           <Typography variant="body1" color="text.secondary" paragraph sx={{ lineHeight: 1.8, mb: 4 }}>
-            Please read these Terms of Service carefully before generating or downloading projects from SiteGen Pro.
+            Please read these Terms of Service carefully before creating or publishing projects with SiteGen Pro.
           </Typography>
 
           <Divider sx={{ my: 4 }} />

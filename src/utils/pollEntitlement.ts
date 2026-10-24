@@ -12,13 +12,13 @@ export async function pollUntilEntitlementActive(
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const entitlement = await getEntitlement(projectId);
-    if (entitlement?.status === 'active' && entitlement.canDownload) {
+    if (entitlement?.status === 'active' && entitlement.canPublish) {
       return entitlement;
     }
     await new Promise((r) => setTimeout(r, intervalMs));
   }
 
   throw new Error(
-    'Payment received but access is still activating. Wait a few seconds and tap Retry download.',
+    'Payment received but access is still activating. Wait a few seconds and retry publishing.',
   );
 }

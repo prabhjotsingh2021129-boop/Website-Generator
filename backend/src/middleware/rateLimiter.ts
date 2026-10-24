@@ -37,13 +37,6 @@ export const checkoutLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-export const generateZipLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 5,
-  message: { error: 'Too many generation requests. Try again in an hour.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
 
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

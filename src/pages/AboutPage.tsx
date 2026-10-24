@@ -51,8 +51,8 @@ export function AboutPage() {
     },
     {
       icon: <AutoAwesomeIcon fontSize="large" sx={{ color: '#10b981' }} />,
-      title: 'Zero Vendor Lock-in',
-      desc: 'We provide full clean source code ZIP exports so you truly own your digital platform and assets.',
+      title: 'Simple Hosted Publishing',
+      desc: 'Publish a live business profile and manage your content without handling code or deployment.',
     },
     {
       icon: <SecurityIcon fontSize="large" sx={{ color: '#f59e0b' }} />,

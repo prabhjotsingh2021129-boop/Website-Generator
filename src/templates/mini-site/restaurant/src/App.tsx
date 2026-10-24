@@ -610,7 +610,7 @@ export default function App() {
                 >
                   <Box
                     component="img"
-                    src={DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
+                    src={service.image || DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
                     alt={service.title}
                     sx={{ width: '100%', height: 180, objectFit: 'cover' }}
                   />
@@ -656,7 +656,7 @@ export default function App() {
           </Box>
 
           <Grid container spacing={2}>
-            {DEFAULT_GALLERY.map((imgUrl, i) => (
+            {(config.galleryImages ?? DEFAULT_GALLERY).map((imgUrl, i) => (
               <Grid item xs={6} sm={4} md={2.4} key={i}>
                 <Card
                   sx={{

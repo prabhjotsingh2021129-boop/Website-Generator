@@ -88,7 +88,7 @@ export function PricingPage() {
         'NFC & Shareable QR Code',
         'One-Tap Save Contact',
         'Social Media Matrix',
-        'Complete ZIP Source Code',
+        'Hosted Shareable Business Profile',
         'Live Host Access',
       ],
       popular: false,
@@ -129,7 +129,7 @@ export function PricingPage() {
         'Multi-Page Structure & Navigation',
         'Rich Section Custom Builder',
         'Local SEO & Schema.org Metadata',
-        'Full React Source Code Export',
+        'Live Website Publishing',
       ],
       popular: false,
       ctaText: 'Build Full Website',
@@ -141,11 +141,11 @@ export function PricingPage() {
   const faqs = [
     {
       q: 'How does plan validity duration work?',
-      a: 'When you purchase a project plan (1 Year, 2 Years, or 5 Years), your website entitlement remains active for that entire duration. You can re-edit, update, publish live, and re-download source code ZIP archives anytime during your plan.',
+      a: 'When you purchase a project plan (1 Year, 2 Years, or 5 Years), your website entitlement remains active for that entire duration. You can edit, update, and publish your project during your plan.',
     },
     {
-      q: 'Do I own the generated source code?',
-      a: 'Yes! Once you download the ZIP file, you own 100% of the code forever. You can host it independently on Vercel, Netlify, Hostinger, or your own server with zero ongoing licensing fees.',
+      q: 'How is my website hosted?',
+      a: 'SiteGen Pro publishes your project at a shareable live URL. Manage your business content from My Projects without installing software or deploying source code.',
     },
     {
       q: 'How does payment processing work?',
@@ -153,7 +153,7 @@ export function PricingPage() {
     },
     {
       q: 'Can I preview my website before paying?',
-      a: 'Yes! You can customize, preview, and test your site live for free. Payment is only required when you are ready to publish live or download the source code.',
+      a: 'Yes! You can customize and preview your site for free. Payment is only required when you are ready to publish live.',
     },
   ];
 

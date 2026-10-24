@@ -48,8 +48,8 @@ export function HelpCenterPage() {
     },
     {
       icon: <CloudDownloadIcon sx={{ color: '#10b981' }} />,
-      title: 'Export & Hosting',
-      desc: 'Deploying your downloaded ZIP on Vercel, Netlify, or Hostinger.',
+      title: 'Publishing & Hosting',
+      desc: 'Publish your project and share its live URL and QR code.',
     },
   ];
 
@@ -61,10 +61,10 @@ export function HelpCenterPage() {
         'Navigate to the Home page or Create Project page, select your business vertical (e.g. Doctor, Chemist, Beauty Salon), enter your business name, contact details, services, and color preferences, then view the live preview instantly.',
     },
     {
-      cat: 'Export & Hosting',
-      title: 'How do I run the downloaded ZIP code locally or deploy to Vercel?',
+      cat: 'Publishing & Hosting',
+      title: 'How do I publish my website?',
       content:
-        'Extract the downloaded ZIP archive. Open your terminal in the extracted folder and run "npm install", then "npm run dev" to test locally. To publish live on Vercel or Netlify, simply push the code to GitHub or drag the build folder into the Vercel dashboard.',
+        'Complete your business details, choose an available URL, and select Publish & Get Live Link. Sign in and purchase a plan if needed, then share your live website link or download its QR image.',
     },
     {
       cat: 'Telegram & WhatsApp Bots',
@@ -74,9 +74,9 @@ export function HelpCenterPage() {
     },
     {
       cat: 'Payments & Passes',
-      title: 'Can I re-download my site after modifying the details?',
+      title: 'Can I update my site after publishing?',
       content:
-        'Yes! Your Single Project Pass includes 90 days of active entitlement. You can return to your dashboard ("My Projects"), edit the business form, re-generate, and download updated ZIP files as many times as you like.',
+        'Yes! Open My Projects to edit your business details and publish updates during your selected plan. Plans are available for 1, 2, or 5 years.',
     },
   ];
 

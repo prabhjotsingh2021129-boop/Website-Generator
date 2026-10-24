@@ -626,7 +626,7 @@ export function MyWebsitesPage() {
               No Paid Projects Yet
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1, mb: 4, maxWidth: 480, mx: 'auto' }}>
-              Build a custom business card, mini site, or full website to unlock 90 days of source code downloads and hosting.
+              Build a custom business card, mini site, or full website, then choose a publishing plan to share it online.
             </Typography>
             <Button
               component={RouterLink}

@@ -14,7 +14,7 @@ export function PrivacyPolicyPage() {
     {
       title: '2. How We Use Your Information',
       content:
-        'We use your data solely to generate and customize your website templates, process order entitlements, deliver source code ZIP downloads, verify account authentication, and provide customer support. We do not sell your personal or business data to third-party advertisers.',
+        'We use your data solely to customize and publish your website, process project entitlements, verify account authentication, and provide customer support. We do not sell your personal or business data to third-party advertisers.',
     },
     {
       title: '3. Authentication & Security',
@@ -29,7 +29,7 @@ export function PrivacyPolicyPage() {
     {
       title: '5. Data Storage & Retention',
       content:
-        'Project configurations and generated site metadata are retained in our MongoDB cloud infrastructure to allow you to edit, regenerate, and re-download your projects within your 90-day entitlement period.',
+        'Project configurations and site metadata are retained in our MongoDB infrastructure so you can manage your saved projects and publish updates during your selected plan.',
     },
     {
       title: '6. Cookies & Local Analytics',

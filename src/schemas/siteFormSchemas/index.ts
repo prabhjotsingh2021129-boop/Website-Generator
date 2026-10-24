@@ -23,6 +23,7 @@ const socialSchema = z.object({
 });
 
 const baseSchema = z.object({
+  projectType: z.enum(['business-card', 'mini-site', 'website']).optional(),
   businessType: z.enum(BUSINESS_TYPE_IDS as [string, ...string[]]),
   businessName: z.string().min(2, 'Business name is required'),
   ownerName: z.string().min(2, 'Owner name is required'),

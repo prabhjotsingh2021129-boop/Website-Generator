@@ -164,7 +164,10 @@ export async function resolveProjectSlug({
   return createUniqueProjectSlug(toSlug(fallbackName));
 }
 
-export async function createUniqueProjectSlug(baseInput: string, excludeProjectId?: string): Promise<string> {
+export async function createUniqueProjectSlug(
+  baseInput: string,
+  excludeProjectId?: string,
+): Promise<string> {
   const base = toSlug(baseInput) || 'project';
   let candidate = base;
   let attempt = 1;
@@ -182,7 +185,8 @@ export async function createUniqueProjectSlug(baseInput: string, excludeProjectI
 
 export function normalizeProjectDoc(project: ProjectDocLike) {
   const type: ProjectType = project.type ?? 'website';
-  const projectName = project.projectName ?? project.businessName ?? project.title ?? 'Untitled project';
+  const projectName =
+    project.projectName ?? project.businessName ?? project.title ?? 'Untitled project';
   const template = project.template ?? project.businessType ?? 'default';
   const data = project.data ?? project.configData ?? {};
   const slug = project.slug ?? toSlug(projectName);
@@ -285,7 +289,12 @@ export async function requireOwnedProject(projectId: string, userId: string) {
   return project;
 }
 
-export async function saveProjectVersion(projectId: string, version: number, configSnapshot: unknown, userId: string) {
+export async function saveProjectVersion(
+  projectId: string,
+  version: number,
+  configSnapshot: unknown,
+  userId: string,
+) {
   return ProjectVersionModel.create({
     projectId,
     version,
@@ -293,8 +302,3 @@ export async function saveProjectVersion(projectId: string, version: number, con
     createdByUserId: userId,
   });
 }
-
-export async function latestProjectVersion(projectId: string) {
-  return ProjectVersionModel.findOne({ projectId }).sort({ version: -1 });
-}
-

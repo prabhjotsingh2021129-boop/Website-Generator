@@ -18,7 +18,7 @@ const slideUp = keyframes`
   100% { opacity: 1; transform: translateY(0); }
 `;
 
-const zipBounce = keyframes`
+const publishBounce = keyframes`
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.1); }
 `;
@@ -70,7 +70,7 @@ export function HowItWorksSection() {
     {
       step: '03',
       title: 'Preview, Publish, Deploy',
-      desc: 'Preview instantly, share quickly, and export production-ready source for deployment anytime.',
+      desc: 'Preview instantly, publish your project, and share its live link and QR code.',
       color: '#10b981'
     }
   ];
@@ -261,7 +261,7 @@ export function HowItWorksSection() {
                     </Box>
                   </Box>
 
-                  {/* STEP 3: Download Zip */}
+                  {/* STEP 3: Publish the live project */}
                   <Box sx={{ 
                     position: 'absolute', inset: 0, p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
                     opacity: activeStep === 2 ? 1 : 0, 
@@ -274,17 +274,17 @@ export function HowItWorksSection() {
                       border: `2px dashed ${steps[2].color}`,
                       borderRadius: 2,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      animation: activeStep === 2 ? `${zipBounce} 2s ease-in-out infinite` : 'none'
+                      animation: activeStep === 2 ? `${publishBounce} 2s ease-in-out infinite` : 'none'
                     }}>
                       <Typography variant="h5" fontWeight={900} color={steps[2].color} sx={{ fontSize: { xs: '1.2rem', sm: '1.6rem' } }}>
-                        ZIP
+                        LIVE
                       </Typography>
                     </Box>
                     <Box sx={{ width: '60%', height: 12, bgcolor: 'text.primary', borderRadius: 4, opacity: 0.8 }} />
                     <Box sx={{ width: '80%', height: 6, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
                     <Box sx={{ width: '40%', height: 6, bgcolor: 'text.secondary', borderRadius: 2, opacity: 0.3 }} />
                     
-                    {/* Scanning line for download */}
+                    {/* Animated publishing highlight */}
                     <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '100%', background: `linear-gradient(to bottom, transparent, ${steps[2].color}20, transparent)`, animation: `${float} 2s ease-in-out infinite`, pointerEvents: 'none' }} />
                   </Box>
 

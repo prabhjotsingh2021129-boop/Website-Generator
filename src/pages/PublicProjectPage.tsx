@@ -260,7 +260,7 @@ export function PublicProjectPage() {
               sx={{ lineHeight: 1.65, mb: 4, fontSize: '0.95rem' }}
             >
               {isExpiredError
-                ? 'The 90-day active entitlement for this website project has ended. The project owner can renew the plan anytime from their dashboard to restore live access.'
+                ? 'The publishing plan for this website has ended. The project owner can renew it from their dashboard to restore live access.'
                 : 'This project link may be invalid, unpublished, or temporarily undergoing maintenance.'}
             </Typography>
 
@@ -280,7 +280,7 @@ export function PublicProjectPage() {
                   Are you the owner of this website?
                 </Typography>
                 <Typography variant="body2" color="rgba(255, 255, 255, 0.65)" sx={{ fontSize: '0.85rem' }}>
-                  Log in to your account, open <strong>My Projects</strong>, and click <strong>Renew Plan</strong> to immediately reactivate this website and unlock source code downloads.
+                  Log in to your account, open <strong>My Projects</strong>, and click <strong>Renew Plan</strong> to restore live access after your renewal is confirmed.
                 </Typography>
               </Box>
             )}

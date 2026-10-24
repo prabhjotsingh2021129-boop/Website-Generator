@@ -7,7 +7,6 @@ import { apiRouter } from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import {
   checkoutLimiter,
-  generateZipLimiter,
   globalLimiter,
   otpSendLimiter,
   otpVerifyLimiter,
@@ -39,7 +38,6 @@ export function createApp() {
   app.use('/api/v1/auth/send-otp', otpSendLimiter);
   app.use('/api/v1/auth/verify-otp', otpVerifyLimiter);
   app.use('/api/v1/checkout/create-order', checkoutLimiter);
-  app.use('/api/v1/projects/:id/generate-zip', generateZipLimiter);
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true });

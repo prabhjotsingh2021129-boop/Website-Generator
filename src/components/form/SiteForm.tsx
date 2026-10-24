@@ -31,7 +31,7 @@ import { useForm, Controller, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { getSiteFormSchema, type SiteFormValues } from '@/schemas/siteFormSchema';
 import { useSiteStore } from '@/state/useSiteStore';
-import type { SiteConfig } from '@/types/siteConfig';
+import { configToForm, formToConfig } from '@/utils/siteConfigForm';
 import { MediaFields } from './MediaFields';
 import { ServicesEditor } from './ServicesEditor';
 import { BusinessDetailsFields } from './sections/BusinessDetailsFields';
@@ -39,52 +39,6 @@ import { ContactDetailsFields } from './sections/ContactDetailsFields';
 import { getFormLayoutConfig } from './formLayoutRegistry';
 import { TemplateMetaFields } from './templateMetaSections/TemplateMetaFields';
 
-const DEFAULT_SERVICE_DESCRIPTION = 'Professional digital service designed to help your business grow.';
-
-function configToForm(config: SiteConfig): SiteFormValues {
-  return {
-    ...config,
-    email: config.email ?? '',
-    googleMapsLink: config.googleMapsLink ?? '',
-    social: {
-      facebook: config.social?.facebook ?? '',
-      instagram: config.social?.instagram ?? '',
-      youtube: config.social?.youtube ?? '',
-    },
-    services: (config.services ?? []).map((service) => ({
-      ...service,
-      description: service.description || DEFAULT_SERVICE_DESCRIPTION,
-    })),
-    showPrabhjotCredit: config.showPrabhjotCredit ?? true,
-    templateMeta: config.templateMeta ?? {},
-  };
-}
-
-function formToConfig(
-  values: SiteFormValues,
-  businessType: SiteConfig['businessType'],
-  assets: ReturnType<typeof useSiteStore.getState>['assets'],
-  existingConfig?: SiteConfig | null,
-): SiteConfig {
-  const assetLogo = assets.find((a) => a.configField === 'logoUrl')?.previewUrl;
-  const assetHero = assets.find((a) => a.configField === 'heroImageUrl')?.previewUrl;
-  const normalizedGallery = values.galleryImages?.filter(Boolean) ?? [];
-  return {
-    ...(values as SiteFormValues),
-    businessType,
-    logoUrl: assetLogo ?? values.logoUrl ?? existingConfig?.logoUrl,
-    heroImageUrl: assetHero ?? values.heroImageUrl ?? existingConfig?.heroImageUrl,
-    galleryImages:
-      normalizedGallery.length > 0
-        ? normalizedGallery
-        : (existingConfig?.galleryImages?.filter(Boolean) ?? []),
-    social: {
-      facebook: values.social?.facebook || undefined,
-      instagram: values.social?.instagram || undefined,
-      youtube: values.social?.youtube || undefined,
-    },
-  };
-}
 
 const STEP_ICONS: Record<string, React.ReactElement> = {
   business: <InfoOutlinedIcon fontSize="small" />,
@@ -100,7 +54,7 @@ export function SiteForm({
 }: {
   onNotify: (message: string, severity: 'success' | 'error') => void;
 }) {
-  const { config, setConfig, loadSampleData, businessType, assets, addAsset, removeAsset } = useSiteStore();
+  const { config, setConfig, loadSampleData, businessType, assets, addAsset, removeIndexedAsset } = useSiteStore();
   const [activeStep, setActiveStep] = useState(0);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -134,14 +88,14 @@ export function SiteForm({
     const sub = watch((values) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        setConfig(formToConfig(values as SiteFormValues, businessType, assets, config));
+        setConfig(formToConfig(values as SiteFormValues, businessType, useSiteStore.getState().config));
       }, 350);
     });
     return () => {
       sub.unsubscribe();
       clearTimeout(timer);
     };
-  }, [watch, businessType, assets, setConfig, config]);
+  }, [watch, businessType, setConfig]);
 
   useEffect(() => {
     if (activeStep <= layout.steps.length - 1) return;
@@ -150,7 +104,7 @@ export function SiteForm({
 
   const onValid = (data: SiteFormValues) => {
     if (!businessType) return;
-    setConfig(formToConfig(data, businessType, assets, config));
+    setConfig(formToConfig(data, businessType, config));
     onNotify('Details saved to preview', 'success');
   };
 
@@ -333,7 +287,7 @@ export function SiteForm({
           {layout.steps[activeStep]?.id === 'media' && layout.show.media && (
             <MediaFields
               addAsset={addAsset}
-              removeAsset={removeAsset}
+              removeAsset={(field) => removeIndexedAsset('galleryImages', Number(field.split('.')[1]))}
               assets={assets}
               control={control}
               showLogo={projectType !== 'business-card'}
