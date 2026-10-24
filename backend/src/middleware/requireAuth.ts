@@ -16,6 +16,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
       req.auth = {
         uid: String(req.headers['x-dev-uid']),
         email: (req.headers['x-dev-email'] as string | undefined) ?? null,
+        emailVerified: req.headers['x-dev-email-verified'] !== 'false',
         phone: null,
         name: null,
       };
@@ -30,6 +31,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
       uid: decoded.uid,
       phone: decoded.phone_number ?? null,
       email: decoded.email ?? null,
+      emailVerified: decoded.email_verified === true,
       name: decoded.name ?? null,
     };
     next();

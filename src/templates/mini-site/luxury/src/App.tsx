@@ -25,6 +25,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { safeLinkUrl } from '@/utils/safeUrl';
 
 const DEFAULT_BANNER =
   'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1400';
@@ -203,7 +204,7 @@ export default function App() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
               <IconButton
                 component="a"
-                href={config.social?.facebook || '#'}
+                href={safeLinkUrl(config.social?.facebook) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -218,7 +219,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.social?.instagram || '#'}
+                href={safeLinkUrl(config.social?.instagram) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -233,7 +234,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.social?.youtube || '#'}
+                href={safeLinkUrl(config.social?.youtube) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -248,7 +249,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.googleMapsLink || '#'}
+                href={safeLinkUrl(config.googleMapsLink) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -325,7 +326,7 @@ export default function App() {
           <Button
             variant="contained"
             component="a"
-            href={config.googleMapsLink || '#'}
+            href={safeLinkUrl(config.googleMapsLink) || '#'}
             target="_blank"
             rel="noopener noreferrer"
             startIcon={<NavigationIcon />}

@@ -38,7 +38,7 @@ type DashboardProjectApiItem = Record<string, unknown> & {
 
 export async function syncUser() {
   const { data } = await apiClient.post('/auth/sync-user');
-  return data;
+  return data as { user?: unknown; isAdmin?: boolean };
 }
 
 export async function checkProjectSlug(slug: string, excludeProjectId?: string) {
@@ -106,7 +106,6 @@ export async function saveProjectDraftFromConfig(projectId: string, config: Site
       primaryColor: sanitized.primaryColor,
     },
     status: 'draft',
-    published: false,
     title: sanitized.businessName,
     businessName: sanitized.businessName,
     businessType: sanitized.businessType,

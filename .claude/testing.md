@@ -36,6 +36,10 @@ registry configuration to resolve an install failure.
 - Post-payment activation polling: `src/utils/pollEntitlement.test.ts`.
 - Payment/webhook/public entitlement integration: `backend/tests/api.integration.test.ts`.
 - Removed export endpoints and retained route authentication: `backend/tests/publishing-routes.unit.test.ts`.
+- Server-owned publication/payment fields and route param validation: `backend/tests/project-billing-fields.integration.test.ts`.
+- URL safety, admin matching, webhook secrets, and rate-limit keys: `backend/tests/security-hardening.unit.test.ts`.
+- Link rendering across every template and product type: `src/templates/link-safety.test.tsx`.
+- Server-reported admin flag, including stale responses and failed sync: `src/features/auth/AuthContext.test.tsx`.
 - Bots, OTP, slugs, signatures, and entitlement durations: existing targeted suites in `backend/tests/`.
 
 Add or extend suites when the change needs coverage not listed here. Keep

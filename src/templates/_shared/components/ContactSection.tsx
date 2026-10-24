@@ -5,6 +5,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { fullAddress, telLink, whatsappLink } from '../utils/links';
+import { safeEmbedUrl, safeLinkUrl } from '@/utils/safeUrl';
 import { TimingsTable } from './TimingsTable';
 import { fadeInUp, scaleUp } from '../theme/animations';
 import { BottomMarquee } from './BottomMarquee';
@@ -13,6 +14,9 @@ import { ScrollReveal } from './ScrollReveal';
 export function ContactSection() {
   const config = useSiteConfig();
   const wa = config.whatsapp || config.phone;
+  // Stored configs can predate URL validation, so re-check before rendering.
+  const mapsLink = safeLinkUrl(config.googleMapsLink);
+  const mapEmbed = safeEmbedUrl(config.mapEmbedUrl);
 
   return (
     <>
@@ -66,8 +70,8 @@ export function ContactSection() {
                     WhatsApp
                   </Button>
                 </Stack>
-                {config.googleMapsLink && (
-                  <Button href={config.googleMapsLink} target="_blank" rel="noreferrer" sx={{ alignSelf: 'flex-start' }}>
+                {mapsLink && (
+                  <Button href={mapsLink} target="_blank" rel="noopener noreferrer" sx={{ alignSelf: 'flex-start' }}>
                     Open in Google Maps
                   </Button>
                 )}
@@ -78,11 +82,15 @@ export function ContactSection() {
             </Paper>
           </Grid>
           <Grid item xs={12} md={7} sx={{ animation: `${scaleUp} 0.6s ease-out 0.2s both` }}>
-            {config.mapEmbedUrl ? (
+            {mapEmbed ? (
               <Box
                 component="iframe"
                 title="Map"
-                src={config.mapEmbedUrl}
+                src={mapEmbed}
+                // The frame holds third-party content on our own origin: deny top-level
+                // navigation and downloads, and send no referrer.
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                referrerPolicy="no-referrer"
                 sx={{ width: '100%', height: '100%', minHeight: 420, border: 0, borderRadius: 4, boxShadow: '0 28px 56px -36px rgb(0 0 0 / 0.35)' }}
                 loading="lazy"
               />

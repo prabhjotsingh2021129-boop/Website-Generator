@@ -49,5 +49,8 @@ different concepts. Card/mini-site template IDs are not business-category IDs.
 - Telegram and WhatsApp share the conversation engine under `backend/src/services/chat/`.
 - Treat bot webhook signatures/secrets, public preview tokens, and session data as security-sensitive.
 - Admin UI is in `src/pages/AdminPage.tsx`; server authorization is enforced separately from UI routing.
+- `isAdmin` comes from the server (`/auth/sync-user`), never from a bundled allowlist. `ADMIN_EMAIL`/`ADMIN_PHONE` match exactly, and the email branch requires a verified address.
+- `published` and `paymentStatus` are server-owned: only payment verification, the Razorpay webhook, manual-payment review, and admin routes set them.
+- Customer-supplied URLs are guarded in two places: `sanitizeProjectConfigByType` neutralizes script-bearing schemes on write without altering empty or relative values, and templates re-check before rendering via `safeLinkUrl`/`safeEmbedUrl`.
 - Frontend routing rewrites are configured in `vercel.json`; backend deployment instructions are in `README.md`.
 - Coordinate frontend/backend API changes. A successful build is not proof that a deployed integration works.

@@ -1,6 +1,30 @@
 import { z } from 'zod';
 import { BUSINESS_TYPE_IDS } from '@/config/businessTypes';
+import { isDangerousUrl } from '@/utils/safeUrl';
 import type { SiteConfig } from '@/types/siteConfig';
+
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+/**
+ * A link field the builder accepts.
+ *
+ * Rejects only script-bearing schemes — `.url()` alone would let `javascript:` through,
+ * since `new URL()` parses it happily. A bare host like `instagram.com/acme` gains an
+ * https:// prefix rather than failing, so projects saved before this validation existed
+ * stay editable. Rendering decides separately what is safe to put in an href or iframe.
+ */
+const safeLinkSchema = z
+  .string()
+  .transform((value) => value.trim())
+  .transform((value) =>
+    value === '' || HAS_SCHEME.test(value) || value.startsWith('//')
+      ? value
+      : `https://${value}`,
+  )
+  .refine(
+    (value) => !isDangerousUrl(value),
+    'This link type is not allowed. Use an http:// or https:// address.',
+  );
 
 const timingSchema = z.object({
   day: z.string().min(1),
@@ -17,9 +41,9 @@ const serviceSchema = z.object({
 });
 
 const socialSchema = z.object({
-  facebook: z.string().url().optional().or(z.literal('')),
-  instagram: z.string().url().optional().or(z.literal('')),
-  youtube: z.string().url().optional().or(z.literal('')),
+  facebook: safeLinkSchema.optional(),
+  instagram: safeLinkSchema.optional(),
+  youtube: safeLinkSchema.optional(),
 });
 
 const baseSchema = z.object({
@@ -35,8 +59,8 @@ const baseSchema = z.object({
   city: z.string().min(2, 'City is required'),
   state: z.string().optional(),
   pincode: z.string().optional(),
-  mapEmbedUrl: z.string().optional(),
-  googleMapsLink: z.string().url().optional().or(z.literal('')),
+  mapEmbedUrl: safeLinkSchema.optional(),
+  googleMapsLink: safeLinkSchema.optional(),
   about: z.string().min(10, 'About text should be at least 10 characters'),
   social: socialSchema,
   logoUrl: z.string().optional(),

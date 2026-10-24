@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { env } from '../config/env.js';
+import { timingSafeEqualString } from '../utils/timingSafeCompare.js';
 
 const otpStore = new Map<
   string,
@@ -8,6 +9,27 @@ const otpStore = new Map<
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
+/**
+ * Upper bound on pending codes.
+ *
+ * The store is process-local, so a flood of send requests would otherwise grow it
+ * without limit. Note the same locality means codes do not survive a restart and are
+ * not shared between instances — move this to Redis or Mongo before scaling out.
+ */
+const MAX_PENDING_OTPS = 10_000;
+
+/** Drops expired entries, then the oldest ones if the store is still over capacity. */
+function pruneOtpStore(): void {
+  const now = Date.now();
+  for (const [key, record] of otpStore) {
+    if (now > record.expiresAt) otpStore.delete(key);
+  }
+  while (otpStore.size >= MAX_PENDING_OTPS) {
+    const oldest = otpStore.keys().next();
+    if (oldest.done) break;
+    otpStore.delete(oldest.value);
+  }
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -101,6 +123,8 @@ export async function sendEmailOTP(email: string): Promise<{ success: true }> {
   const key = email.toLowerCase().trim();
   const otp = generateOTP();
 
+  pruneOtpStore();
+
   otpStore.set(key, {
     otp,
     expiresAt: Date.now() + OTP_EXPIRY_MS,
@@ -140,7 +164,7 @@ export function verifyEmailOTP(
     return { valid: false, reason: 'Too many wrong attempts. Please request a new OTP.' };
   }
 
-  if (record.otp !== inputOtp.trim()) {
+  if (!timingSafeEqualString(inputOtp.trim(), record.otp)) {
     const left = MAX_ATTEMPTS - record.attempts;
     return {
       valid: false,

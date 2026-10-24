@@ -319,9 +319,9 @@ export function SiteForm({
                   <Typography variant="subtitle2" fontWeight={700} color="text.secondary">
                     Social Media Profiles
                   </Typography>
-                  <TextField label="Facebook Profile URL" {...register('social.facebook')} fullWidth placeholder="https://facebook.com/..." />
-                  <TextField label="Instagram Profile URL" {...register('social.instagram')} fullWidth placeholder="https://instagram.com/..." />
-                  <TextField label="YouTube Channel URL" {...register('social.youtube')} fullWidth placeholder="https://youtube.com/..." />
+                  <TextField label="Facebook Profile URL" {...register('social.facebook')} error={!!errors.social?.facebook} helperText={errors.social?.facebook?.message} fullWidth placeholder="https://facebook.com/..." />
+                  <TextField label="Instagram Profile URL" {...register('social.instagram')} error={!!errors.social?.instagram} helperText={errors.social?.instagram?.message} fullWidth placeholder="https://instagram.com/..." />
+                  <TextField label="YouTube Channel URL" {...register('social.youtube')} error={!!errors.social?.youtube} helperText={errors.social?.youtube?.message} fullWidth placeholder="https://youtube.com/..." />
                 </Stack>
               )}
 

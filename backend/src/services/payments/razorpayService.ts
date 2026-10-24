@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { env } from '../../config/env.js';
+import { timingSafeEqualString } from '../../utils/timingSafeCompare.js';
 
 const razorpay = new Razorpay({
   key_id: env.RAZORPAY_KEY_ID,
@@ -25,7 +26,7 @@ export function verifyRazorpaySignature({
     .createHmac('sha256', env.RAZORPAY_KEY_SECRET)
     .update(body)
     .digest('hex');
-  return expected === signature;
+  return timingSafeEqualString(signature, expected);
 }
 
 export function verifyWebhookSignature(payload: Buffer, signature: string | undefined) {
@@ -34,6 +35,6 @@ export function verifyWebhookSignature(payload: Buffer, signature: string | unde
     .createHmac('sha256', env.RAZORPAY_WEBHOOK_SECRET)
     .update(payload)
     .digest('hex');
-  return expected === signature;
+  return timingSafeEqualString(signature, expected);
 }
 

@@ -1,6 +1,7 @@
 import { ProjectModel } from '../models/Project.js';
 import { ProjectVersionModel } from '../models/ProjectVersion.js';
 import { HttpError } from '../utils/httpError.js';
+import { sanitizeStoredSocial, sanitizeStoredUrl } from '../utils/safeUrl.js';
 import { env } from '../config/env.js';
 
 export const PROJECT_TYPES = ['business-card', 'mini-site', 'website'] as const;
@@ -218,6 +219,20 @@ export function sanitizeProjectConfigByType(
     ...config,
     projectType: inferredType,
   };
+
+  // Customer-supplied links end up as href/iframe targets on a page served from our
+  // own origin, so script-bearing schemes are neutralised here rather than trusted from
+  // the client. Only dangerous values change; empty, absent and relative values are
+  // left exactly as they were so an ordinary save never loses stored data.
+  if ('googleMapsLink' in normalized) {
+    normalized.googleMapsLink = sanitizeStoredUrl(normalized.googleMapsLink);
+  }
+  if ('mapEmbedUrl' in normalized) {
+    normalized.mapEmbedUrl = sanitizeStoredUrl(normalized.mapEmbedUrl);
+  }
+  if ('social' in normalized) {
+    normalized.social = sanitizeStoredSocial(normalized.social);
+  }
 
   if (inferredType === 'business-card') {
     const {
