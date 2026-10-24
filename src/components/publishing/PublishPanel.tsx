@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -18,13 +18,14 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import { useSiteStore } from '@/state/useSiteStore';
-import { siteFormSchema } from '@/schemas/siteFormSchema';
+import { getProjectValidationError } from '@/utils/projectValidation';
+import { prepareProjectImages } from '@/services/projectImages';
 import { useAuth } from '@/features/auth/AuthContext';
 import { AuthModal } from '@/features/auth/AuthModal';
 import { PaymentDialog } from '@/features/payment/PaymentDialog';
 import { InlineErrorBox } from '@/components/common/ActionableErrorAlert';
 import { getFriendlyError, type FriendlyError } from '@/utils/errorMessages';
-import { ProjectSlugField } from '@/components/download/ProjectSlugField';
+import { ProjectSlugField } from '@/components/publishing/ProjectSlugField';
 import { useProjectSlug } from '@/hooks/useProjectSlug';
 import {
   createProjectFromConfig,
@@ -35,7 +36,7 @@ import {
   updateProjectFromConfig,
 } from '@/services/api/billingApi';
 
-export function DownloadPanel({
+export function PublishPanel({
   onSuccess,
   onError,
 }: {
@@ -53,8 +54,11 @@ export function DownloadPanel({
   const [authOpen, setAuthOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [projectIdForPayment, setProjectIdForPayment] = useState<string | null>(null);
-  const [downloadError, setDownloadError] = useState<FriendlyError | null>(null);
+  const [actionError, setActionError] = useState<FriendlyError | null>(null);
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<'draft' | 'publish' | null>(null);
+  const authSucceededRef = useRef(false);
+  const lastActionRef = useRef<'draft' | 'publish'>('publish');
 
   const slugState = useProjectSlug({
     businessName: config?.businessName ?? '',
@@ -62,62 +66,6 @@ export function DownloadPanel({
     isAuthenticated: Boolean(user),
   });
 
-  if (!config) return null;
-
-  const fileToDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result ?? ''));
-      reader.onerror = () => reject(new Error('Failed to read image file.'));
-      reader.readAsDataURL(file);
-    });
-
-  const findAsset = (field: string) => assets.find((a) => a.configField === field);
-
-  const ensurePersistableConfig = async () => {
-    const next = {
-      ...config,
-      social: { ...(config.social ?? {}) },
-      templateMeta: config.templateMeta ? { ...config.templateMeta } : undefined,
-      services: config.services ? [...config.services] : [],
-      timings: config.timings ? [...config.timings] : [],
-      features: config.features ? [...config.features] : [],
-      galleryImages: config.galleryImages ? [...config.galleryImages] : [],
-    };
-
-    const heroAsset = findAsset('heroImageUrl');
-    if (heroAsset?.file) {
-      next.heroImageUrl = await fileToDataUrl(heroAsset.file);
-    }
-    if (typeof next.heroImageUrl === 'string' && next.heroImageUrl.startsWith('blob:')) {
-      throw new Error('Please re-upload the hero image before publishing (temporary blob URL detected).');
-    }
-
-    const logoAsset = findAsset('logoUrl');
-    if (logoAsset?.file) {
-      next.logoUrl = await fileToDataUrl(logoAsset.file);
-    }
-    if (typeof next.logoUrl === 'string' && next.logoUrl.startsWith('blob:')) {
-      throw new Error('Please re-upload the logo before publishing (temporary blob URL detected).');
-    }
-
-    if (Array.isArray(next.galleryImages)) {
-      for (let i = 0; i < next.galleryImages.length; i += 1) {
-        const galleryAsset = findAsset(`galleryImages.${i}`);
-        if (galleryAsset?.file) {
-          next.galleryImages[i] = await fileToDataUrl(galleryAsset.file);
-          continue;
-        }
-        if (typeof next.galleryImages[i] === 'string' && next.galleryImages[i].startsWith('blob:')) {
-          throw new Error(
-            'Please re-upload all gallery images that were selected from device before publishing.',
-          );
-        }
-      }
-    }
-
-    return next;
-  };
 
   const qrImageUrl = liveUrl
     ? `https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data=${encodeURIComponent(
@@ -125,7 +73,7 @@ export function DownloadPanel({
       )}`
     : null;
 
-  const handlePublished = async (projectId: string) => {
+  const handlePublished = useCallback(async (projectId: string) => {
     const published = await publishProject(projectId);
     const publishedLiveUrl =
       published.liveUrl ??
@@ -143,51 +91,60 @@ export function DownloadPanel({
       return;
     }
     throw new Error('Project published but live URL is missing.');
-  };
+  }, [onSuccess]);
 
-  const runPublishFlow = async () => {
-    const parsed = siteFormSchema.safeParse(config);
-    if (!parsed.success) {
+  const runProjectAction = useCallback(async (action: 'draft' | 'publish') => {
+    lastActionRef.current = action;
+    if (!config) return;
+    const validationError = getProjectValidationError(config);
+    if (validationError) {
       const err: FriendlyError = {
-        category: 'download',
+        category: 'project',
         title: 'Form incomplete',
-        message: 'Fix required fields in the form (business name, phone, address, etc.) before publishing.',
+        message: validationError,
         canRetry: false,
       };
-      setDownloadError(err);
+      setActionError(err);
       onError(err.message);
       return;
     }
 
     if (!slugState.isReady) {
       const err: FriendlyError = {
-        category: 'download',
+        category: 'project',
         title: 'URL unavailable',
-        message: slugState.errorMessage ?? 'Choose a valid, available URL before publishing.',
+        message: slugState.errorMessage ?? 'Choose a valid, available URL before saving or publishing.',
         canRetry: false,
       };
-      setDownloadError(err);
+      setActionError(err);
       onError(err.message);
       return;
     }
 
     if (!user) {
+      authSucceededRef.current = false;
+      setPendingAction(action);
       setAuthOpen(true);
       return;
     }
 
     setLoading(true);
-    setDownloadError(null);
+    setActionError(null);
     setLiveUrl(null);
     try {
-      const persistableConfig = await ensurePersistableConfig();
+      const persistableConfig = await prepareProjectImages(config, assets);
       let projectId = serverProjectId;
       if (!projectId) {
         const project = await createProjectFromConfig(persistableConfig, slugState.slug);
         projectId = project._id;
         setServerProjectId(projectId);
-      } else {
+      } else if (action === 'publish') {
         await updateProjectFromConfig(projectId, persistableConfig, slugState.slug);
+      }
+      if (action === 'draft') {
+        await saveProjectDraftFromConfig(projectId, persistableConfig, slugState.slug);
+        onSuccess('Project saved as draft. You can publish and pay later from My Projects.');
+        return;
       }
 
       const entitlement = await getEntitlement(projectId);
@@ -200,63 +157,26 @@ export function DownloadPanel({
       await handlePublished(projectId);
     } catch (e) {
       const err = getFriendlyError(e, 'server');
-      setDownloadError(err);
+      setActionError(err);
       onError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [
+    config, assets, user, serverProjectId, setServerProjectId, handlePublished,
+    slugState.isReady, slugState.errorMessage, slugState.slug, onSuccess, onError,
+  ]);
 
-  const saveAsDraft = async () => {
-    const parsed = siteFormSchema.safeParse(config);
-    if (!parsed.success) {
-      const err: FriendlyError = {
-        category: 'download',
-        title: 'Form incomplete',
-        message: 'Add required business details before saving this project as draft.',
-        canRetry: false,
-      };
-      setDownloadError(err);
-      onError(err.message);
-      return;
-    }
+  useEffect(() => {
+    if (!user || authOpen || !pendingAction || slugState.status === 'checking') return;
+    setPendingAction(null);
+    void runProjectAction(pendingAction);
+  }, [user, authOpen, pendingAction, runProjectAction, slugState.status]);
 
-    if (!slugState.isReady) {
-      const err: FriendlyError = {
-        category: 'download',
-        title: 'URL unavailable',
-        message: slugState.errorMessage ?? 'Choose a valid, available URL before saving.',
-        canRetry: false,
-      };
-      setDownloadError(err);
-      onError(err.message);
-      return;
-    }
+  const runPublishFlow = () => runProjectAction('publish');
+  const saveAsDraft = () => runProjectAction('draft');
 
-    if (!user) {
-      setAuthOpen(true);
-      return;
-    }
-    setLoading(true);
-    setDownloadError(null);
-    try {
-      const persistableConfig = await ensurePersistableConfig();
-      let projectId = serverProjectId;
-      if (!projectId) {
-        const project = await createProjectFromConfig(persistableConfig, slugState.slug);
-        projectId = project._id;
-        setServerProjectId(projectId);
-      }
-      await saveProjectDraftFromConfig(projectId, persistableConfig, slugState.slug);
-      onSuccess('Project saved as draft. You can publish and pay later from My Projects.');
-    } catch (e) {
-      const err = getFriendlyError(e, 'server');
-      setDownloadError(err);
-      onError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!config) return null;
 
   return (
     <>
@@ -317,11 +237,11 @@ export function DownloadPanel({
           />
         </Stack>
 
-        {downloadError && (
+        {actionError && (
           <Box sx={{ mb: 3 }}>
             <InlineErrorBox
-              error={downloadError}
-              onRetry={() => void runPublishFlow()}
+              error={actionError}
+              onRetry={() => void runProjectAction(lastActionRef.current)}
             />
           </Box>
         )}
@@ -515,10 +435,13 @@ export function DownloadPanel({
 
       <AuthModal
         open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onSuccess={() => {
+        onClose={() => {
+          if (!authSucceededRef.current) setPendingAction(null);
           setAuthOpen(false);
-          setTimeout(() => void runPublishFlow(), 300);
+        }}
+        onSuccess={() => {
+          authSucceededRef.current = true;
+          setAuthOpen(false);
         }}
       />
 
@@ -533,17 +456,17 @@ export function DownloadPanel({
             try {
               await handlePublished(projectIdForPayment);
               setPaymentOpen(false);
-              setDownloadError(null);
+              setActionError(null);
             } catch (e) {
               const err = getFriendlyError(e, 'server');
-              setDownloadError(err);
+              setActionError(err);
               onError(err.message);
               throw e;
             }
           }}
           onManualSubmitted={async () => {
             setPaymentOpen(false);
-            setDownloadError(null);
+            setActionError(null);
             onSuccess('Payment proof submitted. Admin will verify and publish your project soon.');
           }}
         />

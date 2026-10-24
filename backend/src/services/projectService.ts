@@ -1,6 +1,7 @@
 import { ProjectModel } from '../models/Project.js';
 import { ProjectVersionModel } from '../models/ProjectVersion.js';
 import { HttpError } from '../utils/httpError.js';
+import { sanitizeStoredSocial, sanitizeStoredUrl } from '../utils/safeUrl.js';
 import { env } from '../config/env.js';
 
 export const PROJECT_TYPES = ['business-card', 'mini-site', 'website'] as const;
@@ -164,7 +165,10 @@ export async function resolveProjectSlug({
   return createUniqueProjectSlug(toSlug(fallbackName));
 }
 
-export async function createUniqueProjectSlug(baseInput: string, excludeProjectId?: string): Promise<string> {
+export async function createUniqueProjectSlug(
+  baseInput: string,
+  excludeProjectId?: string,
+): Promise<string> {
   const base = toSlug(baseInput) || 'project';
   let candidate = base;
   let attempt = 1;
@@ -182,7 +186,8 @@ export async function createUniqueProjectSlug(baseInput: string, excludeProjectI
 
 export function normalizeProjectDoc(project: ProjectDocLike) {
   const type: ProjectType = project.type ?? 'website';
-  const projectName = project.projectName ?? project.businessName ?? project.title ?? 'Untitled project';
+  const projectName =
+    project.projectName ?? project.businessName ?? project.title ?? 'Untitled project';
   const template = project.template ?? project.businessType ?? 'default';
   const data = project.data ?? project.configData ?? {};
   const slug = project.slug ?? toSlug(projectName);
@@ -214,6 +219,20 @@ export function sanitizeProjectConfigByType(
     ...config,
     projectType: inferredType,
   };
+
+  // Customer-supplied links end up as href/iframe targets on a page served from our
+  // own origin, so script-bearing schemes are neutralised here rather than trusted from
+  // the client. Only dangerous values change; empty, absent and relative values are
+  // left exactly as they were so an ordinary save never loses stored data.
+  if ('googleMapsLink' in normalized) {
+    normalized.googleMapsLink = sanitizeStoredUrl(normalized.googleMapsLink);
+  }
+  if ('mapEmbedUrl' in normalized) {
+    normalized.mapEmbedUrl = sanitizeStoredUrl(normalized.mapEmbedUrl);
+  }
+  if ('social' in normalized) {
+    normalized.social = sanitizeStoredSocial(normalized.social);
+  }
 
   if (inferredType === 'business-card') {
     const {
@@ -285,7 +304,12 @@ export async function requireOwnedProject(projectId: string, userId: string) {
   return project;
 }
 
-export async function saveProjectVersion(projectId: string, version: number, configSnapshot: unknown, userId: string) {
+export async function saveProjectVersion(
+  projectId: string,
+  version: number,
+  configSnapshot: unknown,
+  userId: string,
+) {
   return ProjectVersionModel.create({
     projectId,
     version,
@@ -293,8 +317,3 @@ export async function saveProjectVersion(projectId: string, version: number, con
     createdByUserId: userId,
   });
 }
-
-export async function latestProjectVersion(projectId: string) {
-  return ProjectVersionModel.findOne({ projectId }).sort({ version: -1 });
-}
-

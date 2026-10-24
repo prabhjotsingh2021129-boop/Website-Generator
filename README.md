@@ -3,9 +3,10 @@
 Full-stack LocalBiz site generator with:
 - public preview (no login required)
 - Email OTP auth (Resend + Firebase custom tokens)
-- Razorpay checkout for project-scoped source access
-- 90-day entitlement per paid project
-- dashboard for re-download/regenerate/repurchase
+- Razorpay checkout and optional manual payment review for project-scoped publishing
+- 1-, 2-, or 5-year publishing plans per paid project
+- dashboard for editing, publishing, and renewing projects
+- digital business cards, mini-sites, and business websites with live previews
 
 ## Monorepo layout
 
@@ -48,7 +49,7 @@ Backend: `http://localhost:8080`
 ## Payment + entitlement flow
 
 1. User previews freely without login.
-2. Download CTA checks auth:
+2. Save or publish checks auth:
    - not logged in → OTP modal
    - logged in → sync user + persist project
 3. If no active entitlement:
@@ -56,10 +57,14 @@ Backend: `http://localhost:8080`
    - open checkout
    - verify client callback for fast UX
    - webhook is final source of truth
-4. Paid order creates 90-day entitlement scoped to that project.
+4. Paid order creates an entitlement scoped to that project for the selected plan duration.
 5. Dashboard (`/dashboard/my-websites`) shows status:
-   - Active: regenerate + download
-   - Expired: repurchase CTA
+   - Active: edit and publish
+   - Expired: renewal CTA
+
+ZIP/source-code export has been retired. Projects are published at `/site/:slug`;
+QR images can still be downloaded. Existing entitlement records and project
+version snapshots remain compatible.
 
 ## Email OTP login flow
 
@@ -85,8 +90,8 @@ The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Fir
 - `POST /payments/verify-client`
 - `POST /payments/webhook`
 - `GET /projects/:id/entitlement`
-- `POST /projects/:id/generate-zip`
-- `GET /projects/:id/download`
+- `POST /projects/:id/publish`
+- `POST /projects/:id/renew`
 - `GET /dashboard/my-websites`
 - `GET /whatsapp/webhook` — Meta webhook verification (optional)
 - `POST /whatsapp/webhook` — incoming WhatsApp messages (optional)
@@ -101,6 +106,7 @@ The frontend never talks to Resend directly — only `VITE_API_BASE_URL` and Fir
 - `npm run dev:fullstack`
 - `npm run build`
 - `npm run validate-templates`
+- `npm test`
 - `npm run test:backend`
 
 ### Backend
@@ -221,16 +227,23 @@ In WhatsApp → **API Setup** → **To**, add your phone number and complete ver
 ## Manual QA checklist
 
 - Preview works without login.
-- Download prompts OTP login when logged out.
+- Saving or publishing prompts login when logged out and resumes the selected action.
 - Successful checkout creates paid order + entitlement.
-- Download succeeds with active entitlement.
-- Re-download works multiple times within 90 days.
-- Expired entitlement blocks download and shows repurchase path.
+- All three project types can be saved, reopened, and published without hidden-field errors.
+- Uploaded logo, hero, gallery, and service images survive saving and reopening.
+- Deleting or replacing images does not restore deleted items or scramble remaining uploads.
+- Publishing succeeds with an active plan and produces a live URL and downloadable QR image.
+- Expired entitlement blocks public access and shows a renewal path.
 
 ## Tests
+
+Frontend includes regression coverage for validated form round trips, project-type
+validation, image persistence and deletion, and draft/publish authentication flows.
+`npm run validate-templates` checks all nested templates registered for preview.
 
 Backend includes:
 - unit: entitlement status/window
 - unit: Razorpay signature verification
-- integration: create-order + webhook + entitlement + expired download block
+- integration: create-order + webhook + entitlement + expired public-access block
+- routes: retired download endpoints return 404; publishing remains authenticated
 

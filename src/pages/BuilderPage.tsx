@@ -23,7 +23,7 @@ import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
 import { useSiteStore } from '@/state/useSiteStore';
 import { SiteForm } from '@/components/form/SiteForm';
 import { PreviewPanel } from '@/components/preview/PreviewPanel';
-import { DownloadPanel } from '@/components/download/DownloadPanel';
+import { PublishPanel } from '@/components/publishing/PublishPanel';
 import { BUSINESS_TYPE_IDS } from '@/config/businessTypes';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -361,7 +361,7 @@ export function BuilderPage() {
             onNotify={(message, severity) => setSnack({ open: true, message, severity })}
           />
           <Box sx={{ mt: 3 }}>
-            <DownloadPanel
+            <PublishPanel
               onSuccess={(message) =>
                 setSnack({
                   open: true,

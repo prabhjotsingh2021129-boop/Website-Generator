@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import CallIcon from '@mui/icons-material/Call';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EmailIcon from '@mui/icons-material/Email';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
@@ -14,6 +13,7 @@ import ShareIcon from '@mui/icons-material/Share';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import YouTubeIcon from '@mui/icons-material/YouTube';
+import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import {
   Box,
   Button,
@@ -25,6 +25,10 @@ import {
   Typography,
 } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { MiniSiteBottomNav } from '@templates/_shared/components/MiniSiteBottomNav';
+import { BankDetailsCard } from '@templates/_shared/components/BankDetailsCard';
+import { GalleryLightboxModal } from '@templates/_shared/components/GalleryLightboxModal';
+import { safeLinkUrl } from '@/utils/safeUrl';
 
 const DEFAULT_BANNER =
   'https://images.unsplash.com/photo-1542744094-3a3172720177?auto=format&fit=crop&q=80&w=1400';
@@ -46,16 +50,21 @@ const DEFAULT_GALLERY = [
 
 export default function App() {
   const config = useSiteConfig();
-  const [upiCopied, setUpiCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const creativeGradient = 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)';
+
+  // `undefined` means unconfigured, so the template defaults apply; `[]` means the
+  // owner explicitly cleared the gallery and it must not be refilled with samples.
+  const configuredGallery = config.galleryImages?.filter(Boolean);
+  const galleryToRender = configuredGallery ?? DEFAULT_GALLERY;
 
   const phoneHref = config.phone ? `tel:${config.phone}` : undefined;
   const whatsappHref = config.whatsapp
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, '')}`
     : undefined;
   const emailHref = config.email ? `mailto:${config.email}` : undefined;
-  const upiId = `${config.phone?.replace(/\D/g, '') || '9888244551'}@okbizaxis`;
 
   const handleShare = () => {
     if (navigator.share) {
@@ -70,18 +79,10 @@ export default function App() {
     }
   };
 
-  const handleCopyUpi = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(upiId);
-      setUpiCopied(true);
-      setTimeout(() => setUpiCopied(false), 2000);
-    }
-  };
-
   const handleSubmitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setTimeout(() => setSubmitted(false), 3500);
   };
 
   return (
@@ -90,21 +91,22 @@ export default function App() {
         minHeight: '100vh',
         py: { xs: 2, md: 5 },
         px: { xs: 1.5, sm: 3 },
+        pb: { xs: 10, sm: 12 },
         background:
           'radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.12), transparent 45%), radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.12), transparent 45%), #f8fafc',
       }}
     >
       <Container maxWidth="lg" disableGutters sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* HERO SECTION */}
-        <Box sx={{ position: 'relative' }}>
-          {/* Banner Image Container */}
+        {/* HERO SECTION (id="gx-sec-contact") */}
+        <Box id="gx-sec-contact" sx={{ position: 'relative' }}>
           <Box
             sx={{
               height: { xs: 260, sm: 340, md: 400 },
-              borderRadius: '24px',
+              borderRadius: '28px',
               overflow: 'hidden',
               position: 'relative',
-              boxShadow: '0 12px 32px rgba(168, 85, 247, 0.12)',
+              boxShadow: '0 20px 40px rgba(168, 85, 247, 0.15)',
+              border: '1px solid rgba(255, 255, 255, 0.8)',
             }}
           >
             <Box
@@ -117,18 +119,16 @@ export default function App() {
                 objectFit: 'cover',
               }}
             />
-            {/* Subtle Gradient Overlay */}
             <Box
               sx={{
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(180deg, rgba(99,102,241,0.15) 0%, rgba(168,85,247,0.35) 100%)',
+                  'linear-gradient(180deg, rgba(15,23,42,0.1) 0%, rgba(15,23,42,0.3) 100%)',
               }}
             />
           </Box>
 
-          {/* Glassmorphic Floating Profile Card */}
           <Box
             sx={{
               mt: { xs: -8, md: 0 },
@@ -137,41 +137,51 @@ export default function App() {
               left: { md: 24 },
               zIndex: 3,
               bgcolor: 'rgba(255, 255, 255, 0.92)',
-              backdropFilter: 'blur(16px)',
+              backdropFilter: 'blur(20px)',
               borderRadius: '24px',
-              boxShadow: '0 20px 40px rgba(168, 85, 247, 0.18)',
-              border: '1px solid rgba(168, 85, 247, 0.3)',
+              boxShadow: '0 20px 40px rgba(15, 23, 42, 0.12)',
+              border: '1px solid rgba(255, 255, 255, 0.8)',
               p: { xs: 2.5, sm: 3 },
               maxWidth: { md: 460 },
               width: '100%',
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
-              {/* Circular Logo Badge */}
               <Box
                 sx={{
                   width: 72,
                   height: 72,
                   borderRadius: '50%',
                   background: creativeGradient,
-                  border: '3px solid #ffffff',
-                  boxShadow: '0 6px 18px rgba(168, 85, 247, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ffffff',
+                  p: '3px',
+                  boxShadow: '0 6px 20px rgba(168, 85, 247, 0.3)',
                   flexShrink: 0,
                 }}
               >
-                <TrendingUpIcon sx={{ fontSize: 38 }} />
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: '50%',
+                    bgcolor: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#a855f7',
+                  }}
+                >
+                  <TrendingUpIcon sx={{ fontSize: 38 }} />
+                </Box>
               </Box>
 
               <Box>
                 <Typography
                   sx={{
-                    fontWeight: 800,
-                    fontSize: '1.4rem',
-                    color: '#0f172a',
+                    fontWeight: 900,
+                    fontSize: '1.45rem',
+                    background: creativeGradient,
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
                     lineHeight: 1.2,
                   }}
                 >
@@ -194,435 +204,72 @@ export default function App() {
                     mt: 0.2,
                   }}
                 >
-                  {config.about ? `${config.about.slice(0, 55)}...` : 'Branding & Digital Products'}
+                  {config.about ? `${config.about.slice(0, 55)}...` : 'Design, Brand & Interactive'}
                 </Typography>
               </Box>
             </Box>
 
-            {/* Social Icons Row */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
-              <IconButton
-                component="a"
-                href={config.social?.facebook || '#'}
-                target="_blank"
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#1877f2',
-                }}
-              >
-                <FacebookIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-              <IconButton
-                component="a"
-                href={config.social?.instagram || '#'}
-                target="_blank"
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#e4405f',
-                }}
-              >
-                <InstagramIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-              <IconButton
-                component="a"
-                href={config.social?.youtube || '#'}
-                target="_blank"
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#ff0000',
-                }}
-              >
-                <YouTubeIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-              <IconButton
-                component="a"
-                href={config.googleMapsLink || '#'}
-                target="_blank"
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#3b82f6',
-                }}
-              >
-                <LanguageIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-              <IconButton
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#0a66c2',
-                }}
-              >
-                <LinkedInIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-              <IconButton
-                component="a"
-                href={whatsappHref || '#'}
-                target="_blank"
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '10px',
-                  bgcolor: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                  color: '#25D366',
-                }}
-              >
-                <WhatsAppIcon sx={{ fontSize: 18 }} />
-              </IconButton>
+              <IconButton component="a" href={safeLinkUrl(config.social?.facebook) || '#'} target="_blank" sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#6366f1' }}><FacebookIcon sx={{ fontSize: 18 }} /></IconButton>
+              <IconButton component="a" href={safeLinkUrl(config.social?.instagram) || '#'} target="_blank" sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#ec4899' }}><InstagramIcon sx={{ fontSize: 18 }} /></IconButton>
+              <IconButton component="a" href={safeLinkUrl(config.social?.youtube) || '#'} target="_blank" sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#ff0000' }}><YouTubeIcon sx={{ fontSize: 18 }} /></IconButton>
+              <IconButton component="a" href={safeLinkUrl(config.googleMapsLink) || '#'} target="_blank" sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#a855f7' }}><LanguageIcon sx={{ fontSize: 18 }} /></IconButton>
+              <IconButton sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#38bdf8' }}><LinkedInIcon sx={{ fontSize: 18 }} /></IconButton>
+              <IconButton component="a" href={whatsappHref || '#'} target="_blank" sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#ffffff', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', color: '#25D366' }}><WhatsAppIcon sx={{ fontSize: 18 }} /></IconButton>
             </Box>
           </Box>
         </Box>
 
-        {/* TOP ACTION BUTTONS ROW */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'flex-end',
-            gap: 1.5,
-            mt: { xs: 1, md: 0 },
-          }}
-        >
-          <Button
-            variant="contained"
-            onClick={handleShare}
-            startIcon={<ShareIcon />}
-            sx={{
-              bgcolor: '#ffffff',
-              color: '#0f172a',
-              borderRadius: '999px',
-              px: 2.5,
-              py: 1,
-              fontWeight: 700,
-              fontSize: '0.82rem',
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
-              '&:hover': { bgcolor: '#f8fafc' },
-            }}
-          >
-            Share
-          </Button>
-
-          <Button
-            variant="contained"
-            component="a"
-            href={config.googleMapsLink || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            startIcon={<NavigationIcon />}
-            sx={{
-              bgcolor: '#ffffff',
-              color: '#0f172a',
-              borderRadius: '999px',
-              px: 2.5,
-              py: 1,
-              fontWeight: 700,
-              fontSize: '0.82rem',
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
-              '&:hover': { bgcolor: '#f8fafc' },
-            }}
-          >
-            Navigate
-          </Button>
-
-          <Button
-            variant="contained"
-            component="a"
-            href={phoneHref || '#'}
-            startIcon={<PersonAddIcon />}
-            sx={{
-              background: creativeGradient,
-              color: '#ffffff',
-              borderRadius: '999px',
-              px: 2.5,
-              py: 1,
-              fontWeight: 700,
-              fontSize: '0.82rem',
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(168,85,247,0.3)',
-              '&:hover': { filter: 'brightness(0.95)' },
-            }}
-          >
-            Save Contact
-          </Button>
-
-          <Button
-            variant="contained"
-            component="a"
-            href={whatsappHref || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            startIcon={<WhatsAppIcon />}
-            sx={{
-              bgcolor: '#00b050',
-              color: '#ffffff',
-              borderRadius: '999px',
-              px: 2.5,
-              py: 1,
-              fontWeight: 700,
-              fontSize: '0.82rem',
-              textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(0,176,80,0.25)',
-              '&:hover': { bgcolor: '#009644' },
-            }}
-          >
-            WhatsApp
-          </Button>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 1.5, mt: { xs: 1, md: 0 } }}>
+          <Button variant="contained" onClick={handleShare} startIcon={<ShareIcon />} sx={{ bgcolor: '#ffffff', color: '#0f172a', borderRadius: '999px', px: 2.5, py: 1, fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', boxShadow: '0 4px 14px rgba(0,0,0,0.06)', '&:hover': { bgcolor: '#f8fafc' } }}>Share</Button>
+          <Button variant="contained" component="a" href={safeLinkUrl(config.googleMapsLink) || '#'} target="_blank" rel="noopener noreferrer" startIcon={<NavigationIcon />} sx={{ bgcolor: '#ffffff', color: '#0f172a', borderRadius: '999px', px: 2.5, py: 1, fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', boxShadow: '0 4px 14px rgba(0,0,0,0.06)', '&:hover': { bgcolor: '#f8fafc' } }}>Navigate</Button>
+          <Button variant="contained" component="a" href={phoneHref || '#'} startIcon={<PersonAddIcon />} sx={{ background: creativeGradient, color: '#ffffff', borderRadius: '999px', px: 2.5, py: 1, fontWeight: 800, fontSize: '0.82rem', textTransform: 'none', boxShadow: '0 6px 20px rgba(168, 85, 247, 0.4)', '&:hover': { filter: 'brightness(1.1)' } }}>Save Contact</Button>
+          <Button variant="contained" component="a" href={whatsappHref || '#'} target="_blank" rel="noopener noreferrer" startIcon={<WhatsAppIcon />} sx={{ bgcolor: '#25D366', color: '#ffffff', borderRadius: '999px', px: 2.5, py: 1, fontWeight: 800, fontSize: '0.82rem', textTransform: 'none', boxShadow: '0 6px 20px rgba(37, 211, 102, 0.3)', '&:hover': { bgcolor: '#1ea952' } }}>WhatsApp</Button>
         </Box>
 
-        {/* CONTACT INFO CARDS ROW */}
         <Grid container spacing={2.5}>
           <Grid item xs={12} sm={6}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: '#ffffff',
-                boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: '#faf5ff',
-                  color: '#a855f7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <CallIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#64748b',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  CONTACT NUMBER
-                </Typography>
-                <Typography
-                  component="a"
-                  href={phoneHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', textDecoration: 'none' }}
-                >
-                  {config.phone}
-                </Typography>
-              </Box>
+            <Card sx={{ p: 2.5, borderRadius: '20px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)', display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: 'rgba(168, 85, 247, 0.15)', color: '#a855f7', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><CallIcon sx={{ fontSize: 22 }} /></Box>
+              <Box><Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#64748b', textTransform: 'uppercase' }}>CONTACT NUMBER</Typography><Typography component="a" href={phoneHref || '#'} sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', textDecoration: 'none' }}>{config.phone}</Typography></Box>
             </Card>
           </Grid>
-
           <Grid item xs={12} sm={6}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: '#ffffff',
-                boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: '#faf5ff',
-                  color: '#a855f7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <EmailIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#64748b',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  MAIL ADDRESS
-                </Typography>
-                <Typography
-                  component="a"
-                  href={emailHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', textDecoration: 'none' }}
-                >
-                  {config.email}
-                </Typography>
-              </Box>
+            <Card sx={{ p: 2.5, borderRadius: '20px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)', display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: 'rgba(236, 72, 153, 0.15)', color: '#ec4899', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><EmailIcon sx={{ fontSize: 22 }} /></Box>
+              <Box><Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#64748b', textTransform: 'uppercase' }}>MAIL ADDRESS</Typography><Typography component="a" href={emailHref || '#'} sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a', textDecoration: 'none' }}>{config.email}</Typography></Box>
             </Card>
           </Grid>
-
           <Grid item xs={12}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: '#ffffff',
-                boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: '#faf5ff',
-                  color: '#a855f7',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <LocationOnIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#64748b',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  OFFICIAL ADDRESS
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a' }}>
-                  {[config.address, config.city, config.state].filter(Boolean).join(', ')}
-                </Typography>
-              </Box>
+            <Card sx={{ p: 2.5, borderRadius: '20px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)', display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: 'rgba(99, 102, 241, 0.15)', color: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><LocationOnIcon sx={{ fontSize: 22 }} /></Box>
+              <Box><Typography sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#64748b', textTransform: 'uppercase' }}>STUDIO ADDRESS</Typography><Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#0f172a' }}>{[config.address, config.city, config.state].filter(Boolean).join(', ')}</Typography></Box>
             </Card>
           </Grid>
         </Grid>
 
-        {/* EMBEDDED GOOGLE MAP SECTION */}
-        <Card
-          sx={{
-            borderRadius: '24px',
-            overflow: 'hidden',
-            boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-            height: 280,
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <Box
-            component="iframe"
-            title="Business Location"
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(
-              `${config.businessName} ${config.address} ${config.city}`
-            )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
-            width="100%"
-            height="100%"
-            style={{ border: 0 }}
-            loading="lazy"
-          />
+        <Card sx={{ borderRadius: '24px', overflow: 'hidden', height: 280, border: '1px solid #e2e8f0' }}>
+          <Box component="iframe" title="Studio Location" src={`https://maps.google.com/maps?q=${encodeURIComponent(`${config.businessName} ${config.address} ${config.city}`)}&t=&z=14&ie=UTF8&iwloc=&output=embed`} width="100%" height="100%" style={{ border: 0 }} loading="lazy" />
         </Card>
 
-        {/* ABOUT US SECTION */}
-        <Card
-          sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: '#ffffff',
-            boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-          }}
-        >
-          <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', color: '#0f172a', mb: 2 }}>
-            About Us
-          </Typography>
-          <Typography
-            sx={{
-              color: '#334155',
-              fontSize: '0.92rem',
-              lineHeight: 1.75,
-            }}
-          >
-            {config.about}
-          </Typography>
+        {/* ABOUT US SECTION (id="gx-sec-about") */}
+        <Card id="gx-sec-about" sx={{ p: { xs: 3, md: 4 }, borderRadius: '24px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)' }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: '#0f172a', mb: 2 }}>About Our Studio</Typography>
+          <Typography sx={{ color: '#334155', fontSize: '0.92rem', lineHeight: 1.75 }}>{config.about}</Typography>
         </Card>
 
-        {/* OUR DIGITAL SOLUTION (SERVICES GRID) */}
-        <Box>
-          <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: '#0f172a', mb: 2.5 }}>
-            Our Creative Services
-          </Typography>
-
+        {/* SERVICES GRID (id="gx-sec-services") */}
+        <Box id="gx-sec-services">
+          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#0f172a', mb: 2.5 }}>Creative Services</Typography>
           <Grid container spacing={2.5}>
             {config.services.map((service, idx) => (
               <Grid item xs={12} sm={6} md={3} key={service.title}>
-                <Card
-                  sx={{
-                    height: '100%',
-                    borderRadius: '20px',
-                    bgcolor: '#ffffff',
-                    boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
-                    alt={service.title}
-                    sx={{ width: '100%', height: 180, objectFit: 'cover' }}
-                  />
+                <Card sx={{ height: '100%', borderRadius: '20px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)', overflow: 'hidden', display: 'flex', flexDirection: 'column', transition: 'transform 0.2s ease, border-color 0.2s ease', '&:hover': { transform: 'translateY(-4px)', borderColor: 'rgba(236, 72, 153, 0.4)' } }}>
+                  <Box component="img" src={service.image || DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]} alt={service.title} sx={{ width: '100%', height: 180, objectFit: 'cover' }} />
                   <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: '#0f172a', mb: 0.8 }}>
-                      {service.title}
-                    </Typography>
-                    <Typography sx={{ color: '#64748b', fontSize: '0.8rem', lineHeight: 1.5, flexGrow: 1 }}>
-                      {service.description || 'Innovative digital solution tailored to transform your brand identity.'}
-                    </Typography>
-                    {service.price && (
-                      <Typography sx={{ mt: 1.5, fontWeight: 800, color: '#a855f7', fontSize: '0.9rem' }}>
-                        {service.price}
-                      </Typography>
-                    )}
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: '#0f172a', mb: 0.8 }}>{service.title}</Typography>
+                    <Typography sx={{ color: '#64748b', fontSize: '0.8rem', lineHeight: 1.5, flexGrow: 1 }}>{service.description || 'High-impact creative solutions tailored for modern brands.'}</Typography>
+                    {service.price && (<Typography sx={{ mt: 1.5, fontWeight: 900, color: '#ec4899', fontSize: '0.9rem' }}>{service.price}</Typography>)}
                   </Box>
                 </Card>
               </Grid>
@@ -630,337 +277,56 @@ export default function App() {
           </Grid>
         </Box>
 
-        {/* GALLERY SECTION */}
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-            <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: '#0f172a' }}>
-              Gallery
-            </Typography>
-            <Box
-              sx={{
-                bgcolor: '#faf5ff',
-                color: '#a855f7',
-                px: 1.2,
-                py: 0.3,
-                borderRadius: '6px',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                border: '1px solid rgba(168,85,247,0.2)',
-              }}
-            >
-              📷 CREATIVE PORTFOLIO
-            </Box>
-          </Box>
-
-          <Grid container spacing={2}>
-            {DEFAULT_GALLERY.map((imgUrl, i) => (
-              <Grid item xs={6} sm={4} md={2.4} key={i}>
-                <Card
-                  sx={{
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    height: 140,
-                    boxShadow: '0 4px 14px rgba(168,85,247,0.08)',
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={imgUrl}
-                    alt={`Gallery ${i}`}
-                    sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-
-          {/* Pagination Dots */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.8, mt: 2 }}>
-            {[0, 1, 2, 3, 4].map((dot) => (
-              <Box
-                key={dot}
-                sx={{
-                  width: dot === 0 ? 20 : 8,
-                  height: 8,
-                  borderRadius: '999px',
-                  bgcolor: dot === 0 ? '#a855f7' : '#cbd5e1',
-                  transition: 'all 0.3s ease',
-                }}
-              />
+        {/* GALLERY SECTION (id="gx-sec-gallery") */}
+        <Box id="gx-sec-gallery">
+          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#0f172a', mb: 2.5 }}>Creative Portfolio Showcase</Typography>
+          <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 1, '&::-webkit-scrollbar': { height: 8 } }}>
+            {galleryToRender.map((imgUrl, i) => (
+              <Card key={i} onClick={() => { setLightboxIndex(i); setLightboxOpen(true); }} sx={{ minWidth: { xs: 180, sm: 240 }, borderRadius: '18px', overflow: 'hidden', height: 160, bgcolor: '#ffffff', boxShadow: '0 4px 14px rgba(0,0,0,0.05)', flexShrink: 0, position: 'relative', cursor: 'pointer', '&:hover .lightbox-overlay': { opacity: 1 } }}>
+                <Box component="img" src={imgUrl} alt={`Portfolio item ${i + 1}`} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <Box className="lightbox-overlay" sx={{ position: 'absolute', inset: 0, bgcolor: 'rgba(15, 23, 42, 0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', opacity: 0, transition: 'opacity 0.2s ease' }}><ZoomInIcon fontSize="medium" /></Box>
+              </Card>
             ))}
           </Box>
         </Box>
 
-        {/* PAYMENT & BANK DETAILS SECTION */}
-        <Card
-          sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: '#ffffff',
-            boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              bgcolor: '#faf5ff',
-              color: '#a855f7',
-              border: '1px solid rgba(168,85,247,0.2)',
-              px: 1.4,
-              py: 0.3,
-              borderRadius: '999px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              mb: 1,
-            }}
-          >
-            PAYMENT
-          </Box>
-          <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: '#0f172a', mb: 2.5 }}>
-            Bank Details
-          </Typography>
+        {/* BANK & PAYMENT DETAILS (id="gx-sec-payment") */}
+        <BankDetailsCard />
 
-          {/* Bank Info Cards Grid */}
-          <Grid container spacing={2} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid #f1f5f9', bgcolor: '#f8fafc' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
-                  BANK NAME
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a', mt: 0.3 }}>
-                  Bank Of Baroda
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid #f1f5f9', bgcolor: '#f8fafc' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
-                  ACCOUNT HOLDER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a', mt: 0.3 }}>
-                  {config.businessName}
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid #f1f5f9', bgcolor: '#f8fafc' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
-                  ACCOUNT TYPE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a', mt: 0.3 }}>
-                  Current Account
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid #f1f5f9', bgcolor: '#f8fafc' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
-                  ACCOUNT NUMBER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a', mt: 0.3 }}>
-                  78450200002946
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid #f1f5f9', bgcolor: '#f8fafc' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
-                  IFSC CODE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a', mt: 0.3 }}>
-                  BARB0VJMLUD
-                </Typography>
-              </Box>
-            </Grid>
-          </Grid>
-
-          {/* UPI QR Code Box */}
-          <Box
-            sx={{
-              p: { xs: 2.5, sm: 3 },
-              borderRadius: '20px',
-              bgcolor: '#faf5ff',
-              border: '1px solid rgba(168,85,247,0.2)',
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: 'center',
-              gap: 2.5,
-            }}
-          >
-            <Box
-              component="img"
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
-                `upi://pay?pa=${upiId}&pn=${encodeURIComponent(config.businessName)}`
-              )}`}
-              alt="UPI QR Code"
-              sx={{
-                width: 100,
-                height: 100,
-                borderRadius: '12px',
-                bgcolor: '#ffffff',
-                p: 1,
-                boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-              }}
-            />
-
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', sm: 'flex-start' } }}>
-              <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#a855f7' }}>
-                UPI ID
-              </Typography>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: '#0f172a', mb: 1.2 }}>
-                {upiId}
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={handleCopyUpi}
-                startIcon={<ContentCopyIcon />}
-                sx={{
-                  bgcolor: '#ffffff',
-                  borderColor: '#a855f7',
-                  color: '#a855f7',
-                  borderRadius: '999px',
-                  px: 2,
-                  py: 0.6,
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  textTransform: 'none',
-                  '&:hover': { bgcolor: '#faf5ff' },
-                }}
-              >
-                {upiCopied ? 'Copied!' : 'Copy UPI ID'}
-              </Button>
-            </Box>
-          </Box>
-        </Card>
-
-        {/* GET A QUOTE FORM SECTION */}
-        <Card
-          sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: '#ffffff',
-            boxShadow: '0 8px 24px rgba(168, 85, 247, 0.06)',
-          }}
-        >
-          <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', color: '#0f172a', mb: 2.5 }}>
-            Get a Quote
-          </Typography>
-
+        {/* GET A QUOTE / ENQUIRY SECTION (id="gx-sec-enquiry") */}
+        <Card id="gx-sec-enquiry" sx={{ p: { xs: 3, md: 4 }, borderRadius: '24px', bgcolor: '#ffffff', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)' }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: '#0f172a', mb: 2.5 }}>Start a Project / Get a Quote</Typography>
           {submitted ? (
-            <Box sx={{ p: 3, bgcolor: '#faf5ff', borderRadius: '16px', color: '#a855f7', fontWeight: 700 }}>
-              Thank you! Your message has been sent successfully. We will get back to you shortly.
-            </Box>
+            <Box sx={{ p: 3, bgcolor: 'rgba(236,72,153,0.15)', borderRadius: '16px', color: '#ec4899', fontWeight: 700 }}>Thank you! Your creative brief has been submitted. We will get back to you shortly.</Box>
           ) : (
             <Box component="form" onSubmit={handleSubmitQuote}>
               <Grid container spacing={2.5}>
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>
-                    FULL NAME *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    placeholder="Your name"
-                    required
-                    variant="outlined"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        bgcolor: '#f8fafc',
-                        borderRadius: '12px',
-                      },
-                    }}
-                  />
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>FULL NAME *</Typography>
+                  <TextField fullWidth placeholder="Your name" required variant="outlined" sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#f8fafc', borderRadius: '12px' } }} />
                 </Grid>
-
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>
-                    PHONE NUMBER *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    placeholder="+91 XXXXX XXXXX"
-                    required
-                    variant="outlined"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        bgcolor: '#f8fafc',
-                        borderRadius: '12px',
-                      },
-                    }}
-                  />
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>PHONE NUMBER *</Typography>
+                  <TextField fullWidth placeholder="+91 XXXXX XXXXX" required variant="outlined" sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#f8fafc', borderRadius: '12px' } }} />
                 </Grid>
-
                 <Grid item xs={12}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>
-                    EMAIL ADDRESS *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                    variant="outlined"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        bgcolor: '#f8fafc',
-                        borderRadius: '12px',
-                      },
-                    }}
-                  />
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>EMAIL ADDRESS *</Typography>
+                  <TextField fullWidth type="email" placeholder="you@example.com" required variant="outlined" sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#f8fafc', borderRadius: '12px' } }} />
                 </Grid>
-
                 <Grid item xs={12}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>
-                    MESSAGE *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    multiline
-                    rows={4}
-                    placeholder="How can we help you?"
-                    required
-                    variant="outlined"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        bgcolor: '#f8fafc',
-                        borderRadius: '12px',
-                      },
-                    }}
-                  />
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', mb: 0.8 }}>PROJECT DETAILS *</Typography>
+                  <TextField fullWidth multiline rows={4} placeholder="Describe your creative vision..." required variant="outlined" sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#f8fafc', borderRadius: '12px' } }} />
                 </Grid>
-
                 <Grid item xs={12}>
-                  <Button
-                    type="submit"
-                    fullWidth
-                    variant="contained"
-                    startIcon={<SendIcon />}
-                    sx={{
-                      background: creativeGradient,
-                      color: '#ffffff',
-                      borderRadius: '999px',
-                      py: 1.2,
-                      fontWeight: 700,
-                      fontSize: '0.88rem',
-                      textTransform: 'none',
-                      boxShadow: '0 4px 14px rgba(168,85,247,0.3)',
-                      '&:hover': {
-                        filter: 'brightness(0.95)',
-                      },
-                    }}
-                  >
-                    Send Message
-                  </Button>
+                  <Button type="submit" fullWidth variant="contained" startIcon={<SendIcon />} sx={{ background: creativeGradient, color: '#ffffff', borderRadius: '999px', py: 1.2, fontWeight: 800, fontSize: '0.88rem', textTransform: 'none', boxShadow: '0 6px 20px rgba(168, 85, 247, 0.4)', '&:hover': { filter: 'brightness(1.1)' } }}>Submit Project Inquiry</Button>
                 </Grid>
               </Grid>
             </Box>
           )}
         </Card>
       </Container>
+      <MiniSiteBottomNav />
+      <GalleryLightboxModal open={lightboxOpen} images={galleryToRender} currentIndex={lightboxIndex} onClose={() => setLightboxOpen(false)} onNavigate={setLightboxIndex} />
     </Box>
   );
 }

@@ -9,7 +9,7 @@ export interface EntitlementInfo {
   status: 'active' | 'expired' | 'revoked';
   validUntil: string;
   daysLeft: number;
-  canDownload: boolean;
+  canPublish: boolean;
 }
 
 type DashboardProjectApiItem = Record<string, unknown> & {
@@ -38,7 +38,7 @@ type DashboardProjectApiItem = Record<string, unknown> & {
 
 export async function syncUser() {
   const { data } = await apiClient.post('/auth/sync-user');
-  return data;
+  return data as { user?: unknown; isAdmin?: boolean };
 }
 
 export async function checkProjectSlug(slug: string, excludeProjectId?: string) {
@@ -106,7 +106,6 @@ export async function saveProjectDraftFromConfig(projectId: string, config: Site
       primaryColor: sanitized.primaryColor,
     },
     status: 'draft',
-    published: false,
     title: sanitized.businessName,
     businessName: sanitized.businessName,
     businessType: sanitized.businessType,
@@ -255,15 +254,6 @@ export async function getEntitlement(projectId: string) {
   return data.entitlement as EntitlementInfo | null;
 }
 
-export async function generateZip(projectId: string) {
-  const { data } = await apiClient.post(`/projects/${projectId}/download`);
-  return data;
-}
-
-export async function getDownloadUrl(projectId: string) {
-  const { data } = await apiClient.get(`/projects/${projectId}/download`);
-  return data as { url: string };
-}
 
 export async function publishProject(projectId: string) {
   const { data } = await apiClient.post(`/projects/${projectId}/publish`);

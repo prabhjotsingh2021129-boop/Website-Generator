@@ -6,6 +6,7 @@ import { EntitlementModel } from '../models/Entitlement.js';
 import { getFirebaseAuth } from '../services/auth/firebaseAdmin.js';
 import { sendEmailOTP, verifyEmailOTP } from '../services/otpService.js';
 import { findUserByFirebaseUid, upsertUserFromAuth } from '../services/userService.js';
+import { isAdminIdentity } from '../services/auth/adminIdentity.js';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 
@@ -54,10 +55,16 @@ export async function verifyOtp(req: Request, res: Response) {
     const uid = emailUid(email);
     const auth = getFirebaseAuth();
 
+    const normalizedEmail = email.toLowerCase().trim();
     try {
-      await auth.getUser(uid);
+      const existing = await auth.getUser(uid);
+      // Receiving the code proves control of the inbox; record it so downstream
+      // checks that require a verified address (admin matching) work for OTP users.
+      if (!existing.emailVerified) {
+        await auth.updateUser(uid, { emailVerified: true });
+      }
     } catch {
-      await auth.createUser({ uid, email: email.toLowerCase().trim() });
+      await auth.createUser({ uid, email: normalizedEmail, emailVerified: true });
     }
 
     const customToken = await auth.createCustomToken(uid);
@@ -72,7 +79,7 @@ export async function verifyOtp(req: Request, res: Response) {
 export async function syncUser(req: Request, res: Response) {
   if (!req.auth) throw new HttpError(401, 'Unauthorized');
   const user = await upsertUserFromAuth(req.auth);
-  return res.json({ user });
+  return res.json({ user, isAdmin: isAdminIdentity(req.auth) });
 }
 
 export async function me(req: Request, res: Response) {
@@ -88,6 +95,7 @@ export async function me(req: Request, res: Response) {
 
   return res.json({
     user,
+    isAdmin: isAdminIdentity(req.auth),
     summary: { projectCount, orderCount, activeEntitlements: entitlementCount },
   });
 }

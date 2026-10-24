@@ -1,24 +1,19 @@
+import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { CircularProgress, Box } from '@mui/material';
+import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useAuth } from './AuthContext';
 
-function normalizeEmail(value?: string | null): string {
-  return (value ?? '').trim().toLowerCase();
-}
-
-function normalizePhone(value?: string | null): string {
-  return (value ?? '').replace(/\D/g, '');
-}
-
-function phoneMatches(actual?: string | null, expected?: string | null): boolean {
-  const a = normalizePhone(actual);
-  const e = normalizePhone(expected);
-  if (!a || !e) return false;
-  return a === e || a.endsWith(e) || e.endsWith(a);
-}
-
+/**
+ * Hides admin screens from non-admins.
+ *
+ * Presentation only: the admin API routes are protected server-side by requireAuth +
+ * requireAdmin, so forcing this route still yields 403s. When the server's verdict
+ * could not be fetched the route offers a retry instead of redirecting, so a slow or
+ * briefly unreachable backend does not look like a revoked account.
+ */
 export function AdminRoute({ children }: { children: JSX.Element }) {
-  const { user, loading } = useAuth();
+  const { user, adminStatus, refreshAdminStatus, loading } = useAuth();
+  const [retrying, setRetrying] = useState(false);
 
   if (loading) {
     return (
@@ -28,12 +23,31 @@ export function AdminRoute({ children }: { children: JSX.Element }) {
     );
   }
   if (!user) return <Navigate to="/" replace />;
+  if (adminStatus === 'no') return <Navigate to="/dashboard/my-projects" replace />;
 
-  const adminEmail = normalizeEmail(import.meta.env.VITE_ADMIN_EMAIL);
-  const adminPhone = normalizePhone(import.meta.env.VITE_ADMIN_PHONE);
-  const isAdminEmail = adminEmail && normalizeEmail(user.email) === adminEmail;
-  const isAdminPhone = adminPhone && phoneMatches(user.phoneNumber, adminPhone);
-  if (!isAdminEmail && !isAdminPhone) return <Navigate to="/dashboard/my-projects" replace />;
+  if (adminStatus === 'unknown') {
+    return (
+      <Stack spacing={2} alignItems="center" sx={{ py: 8 }}>
+        <Typography variant="body1" color="text.secondary">
+          We could not confirm your access level. Check your connection and try again.
+        </Typography>
+        <Button
+          variant="contained"
+          disabled={retrying}
+          onClick={async () => {
+            setRetrying(true);
+            try {
+              await refreshAdminStatus();
+            } finally {
+              setRetrying(false);
+            }
+          }}
+        >
+          {retrying ? 'Checking…' : 'Try again'}
+        </Button>
+      </Stack>
+    );
+  }
 
   return children;
 }

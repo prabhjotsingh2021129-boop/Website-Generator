@@ -4,16 +4,28 @@ import { buildPreviewUrl, createPreviewToken } from '../chat/previewUtils.js';
 
 export { buildPreviewUrl, createPreviewToken };
 
+/**
+ * WhatsApp counts as configured only with the app secret present, because signature
+ * verification now fails closed. Without it the webhook reports "not configured"
+ * rather than rejecting every delivery as unsigned.
+ */
 export function isWhatsappConfigured(): boolean {
   return Boolean(
     env.WHATSAPP_ACCESS_TOKEN &&
       env.WHATSAPP_PHONE_NUMBER_ID &&
-      env.WHATSAPP_VERIFY_TOKEN,
+      env.WHATSAPP_VERIFY_TOKEN &&
+      env.WHATSAPP_APP_SECRET,
   );
 }
 
+/**
+ * Verifies Meta's `X-Hub-Signature-256` header against the raw request body.
+ *
+ * Fails closed when WHATSAPP_APP_SECRET is unset so a host that forgets NODE_ENV
+ * cannot silently accept unsigned webhooks.
+ */
 export function verifyWebhookSignature(rawBody: Buffer, signatureHeader?: string): boolean {
-  if (!env.WHATSAPP_APP_SECRET) return env.NODE_ENV !== 'production';
+  if (!env.WHATSAPP_APP_SECRET) return false;
   if (!signatureHeader?.startsWith('sha256=')) return false;
   const expected = signatureHeader.slice(7);
   const digest = crypto

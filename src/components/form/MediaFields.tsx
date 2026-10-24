@@ -33,21 +33,22 @@ export function MediaFields({
   projectType?: SiteConfig['projectType'];
 }) {
   const { watch, setValue } = useFormContext<SiteFormValues>();
-  const galleryImages = (watch('galleryImages') ?? []).filter(Boolean);
+  const configuredGallery = watch('galleryImages');
+  const galleryImages = (configuredGallery ?? []).filter(Boolean);
   const seededFallbackGalleryRef = useRef(false);
 
   useEffect(() => {
     if (seededFallbackGalleryRef.current) return;
     if (!showGallery) return;
     if (projectType !== 'mini-site') return;
-    if (galleryImages.length > 0) return;
+    if (configuredGallery !== undefined) return;
     seededFallbackGalleryRef.current = true;
     setValue('galleryImages', DEFAULT_MINI_SITE_GALLERY, {
       shouldDirty: false,
       shouldTouch: false,
       shouldValidate: false,
     });
-  }, [galleryImages.length, projectType, setValue, showGallery]);
+  }, [configuredGallery, projectType, setValue, showGallery]);
 
   const handleFile = (field: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,8 +58,15 @@ export function MediaFields({
       configField: field,
       file,
       previewUrl,
-      zipPath: `public/assets/${field}-${file.name}`,
     });
+    if (field === 'logoUrl' || field === 'heroImageUrl') {
+      setValue(field, previewUrl, { shouldDirty: true, shouldValidate: true });
+    } else if (field.startsWith('galleryImages.')) {
+      const index = Number(field.split('.')[1]);
+      const current = [...galleryImages];
+      current[index] = previewUrl;
+      setValue('galleryImages', current, { shouldDirty: true, shouldValidate: true });
+    }
   };
 
   return (
@@ -143,21 +151,12 @@ export function MediaFields({
                       accept="image/*"
                       onChange={(e) => {
                         handleFile(`galleryImages.${index}`, e);
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const previewUrl = URL.createObjectURL(file);
-                        const current = [...galleryImages];
-                        current[index] = previewUrl;
-                        setValue('galleryImages', current, {
-                          shouldDirty: true,
-                          shouldTouch: true,
-                          shouldValidate: true,
-                        });
                       }}
                     />
                   </Button>
                   <IconButton
                     size="small"
+                    aria-label={`Remove gallery image ${index + 1}`}
                     onClick={() => {
                       const current = [...galleryImages];
                       current.splice(index, 1);
@@ -184,14 +183,6 @@ export function MediaFields({
               onChange={(e) => {
                 const idx = galleryImages.length;
                 handleFile(`galleryImages.${idx}`, e);
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const previewUrl = URL.createObjectURL(file);
-                setValue('galleryImages', [...galleryImages, previewUrl], {
-                  shouldDirty: true,
-                  shouldTouch: true,
-                  shouldValidate: true,
-                });
               }}
             />
           </Button>

@@ -6,18 +6,30 @@ import {
   parseIncomingMessages,
   verifyWebhookSignature,
 } from '../services/whatsapp/whatsappApi.js';
+import { timingSafeEqualString } from '../utils/timingSafeCompare.js';
 import {
   getPreviewByToken,
   handleIncomingText,
 } from '../services/whatsapp/conversationService.js';
 
 export async function verifyWhatsappWebhook(req: Request, res: Response) {
+  // Without a configured token `undefined === undefined` would pass and echo
+  // hub.challenge straight back, so refuse the handshake until it is set.
+  if (!env.WHATSAPP_VERIFY_TOKEN) {
+    return res.status(503).json({ ok: false, error: 'WhatsApp not configured' });
+  }
+
   const mode = req.query['hub.mode'];
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
 
-  if (mode === 'subscribe' && token === env.WHATSAPP_VERIFY_TOKEN) {
-    res.status(200).send(challenge);
+  if (mode === 'subscribe' && timingSafeEqualString(
+    typeof token === 'string' ? token : undefined,
+    env.WHATSAPP_VERIFY_TOKEN,
+  )) {
+    // Respond as plain text: the challenge is caller-supplied and must never be
+    // served as HTML on this origin.
+    res.status(200).type('text/plain').send(String(challenge ?? ''));
     return;
   }
   throw new HttpError(403, 'WhatsApp webhook verification failed');

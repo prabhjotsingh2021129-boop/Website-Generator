@@ -1,4 +1,5 @@
 import { env } from '../../config/env.js';
+import { timingSafeEqualString } from '../../utils/timingSafeCompare.js';
 
 export function isTelegramConfigured(): boolean {
   return Boolean(env.TELEGRAM_BOT_TOKEN);
@@ -52,7 +53,14 @@ export function parseTelegramUpdate(payload: unknown): IncomingTelegramText | nu
   };
 }
 
+/**
+ * Verifies Telegram's `X-Telegram-Bot-Api-Secret-Token` header.
+ *
+ * Fails closed: an unset TELEGRAM_WEBHOOK_SECRET rejects every request rather than
+ * trusting NODE_ENV, which a deployment can forget to set. The caller only reaches
+ * this check once TELEGRAM_BOT_TOKEN is configured, so a real bot always needs a secret.
+ */
 export function verifyTelegramWebhookSecret(headerValue?: string): boolean {
-  if (!env.TELEGRAM_WEBHOOK_SECRET) return env.NODE_ENV !== 'production';
-  return headerValue === env.TELEGRAM_WEBHOOK_SECRET;
+  if (!env.TELEGRAM_WEBHOOK_SECRET) return false;
+  return timingSafeEqualString(headerValue, env.TELEGRAM_WEBHOOK_SECRET);
 }

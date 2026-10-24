@@ -8,6 +8,9 @@ const slugSchema = z
 
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 
+/** Route params that address a single document by Mongo ObjectId. */
+export const objectIdParamSchema = z.object({ id: objectIdSchema });
+
 export const createProjectSchema = z.object({
   title: z.string().optional(),
   type: z.enum(['business-card', 'mini-site', 'website']).optional(),
@@ -33,8 +36,9 @@ export const updateProjectSchema = z.object({
   configData: z.record(z.unknown()).optional(),
   latestPreviewMeta: z.record(z.unknown()).optional(),
   status: z.enum(['draft', 'ready']).optional(),
-  published: z.boolean().optional(),
-  paymentStatus: z.enum(['pending', 'paid', 'failed', 'refunded']).optional(),
+  // `published` and `paymentStatus` are intentionally absent: they are derived from
+  // verified payments (payment verification, Razorpay webhook, admin review) and must
+  // never be settable by the project owner. See backend/tests/publishing-routes.unit.test.ts.
 });
 
 export const paginationSchema = z.object({

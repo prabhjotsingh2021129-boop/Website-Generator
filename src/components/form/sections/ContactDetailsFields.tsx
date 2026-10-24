@@ -102,6 +102,8 @@ export function ContactDetailsFields({
             label="Google Maps Link"
             placeholder="https://maps.google.com/..."
             {...register('googleMapsLink')}
+            error={!!errors.googleMapsLink}
+            helperText={errors.googleMapsLink?.message}
             fullWidth
             InputProps={{
               startAdornment: (
@@ -111,7 +113,14 @@ export function ContactDetailsFields({
               ),
             }}
           />
-          <TextField label="Map Embed URL (iframe src)" placeholder="https://www.google.com/maps/embed?..." {...register('mapEmbedUrl')} fullWidth />
+          <TextField
+            label="Map Embed URL (iframe src)"
+            placeholder="https://www.google.com/maps/embed?..."
+            {...register('mapEmbedUrl')}
+            error={!!errors.mapEmbedUrl}
+            helperText={errors.mapEmbedUrl?.message}
+            fullWidth
+          />
         </>
       )}
 

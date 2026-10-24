@@ -13,6 +13,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import { Box, Button, Card, Container, Grid, Typography } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { safeLinkUrl } from '@/utils/safeUrl';
 
 const DEFAULT_HERO_IMAGE =
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800';
@@ -379,7 +380,7 @@ export default function App() {
                     <Button
                       variant="outlined"
                       component="a"
-                      href={config.googleMapsLink || '#'}
+                      href={safeLinkUrl(config.googleMapsLink) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<LocationOnIcon sx={{ color: '#ea4335', fontSize: 17 }} />}
@@ -424,7 +425,7 @@ export default function App() {
                     <Button
                       variant="outlined"
                       component="a"
-                      href={config.social?.instagram || '#'}
+                      href={safeLinkUrl(config.social?.instagram) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<InstagramIcon sx={{ color: '#e4405f', fontSize: 17 }} />}
@@ -438,7 +439,7 @@ export default function App() {
                     <Button
                       variant="outlined"
                       component="a"
-                      href={config.social?.facebook || '#'}
+                      href={safeLinkUrl(config.social?.facebook) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<FacebookIcon sx={{ color: '#3b82f6', fontSize: 17 }} />}
@@ -466,7 +467,7 @@ export default function App() {
                     <Button
                       variant="outlined"
                       component="a"
-                      href={config.social?.youtube || '#'}
+                      href={safeLinkUrl(config.social?.youtube) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<YouTubeIcon sx={{ color: '#ff0000', fontSize: 17 }} />}
@@ -481,7 +482,7 @@ export default function App() {
                     <Button
                       variant="outlined"
                       component="a"
-                      href={config.googleMapsLink || '#'}
+                      href={safeLinkUrl(config.googleMapsLink) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       startIcon={<LocationOnIcon sx={{ color: '#94a3b8', fontSize: 17 }} />}

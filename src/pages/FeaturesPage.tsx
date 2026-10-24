@@ -32,10 +32,10 @@ export function FeaturesPage() {
   usePageSeo({
     title: 'Features - AI Website Builder, Templates, SEO & Chatbot',
     description:
-      'Explore SiteGenPro features including instant generation, multi-format templates, mobile-optimized designs, Telegram chatbot creation, and clean source code export.',
+      'Explore SiteGenPro features including instant previews, multi-format templates, mobile-optimized designs, chatbot onboarding, and hosted publishing.',
     path: '/features',
     keywords:
-      'website builder features, telegram chatbot website builder, seo ready templates, source code export website',
+      'website builder features, telegram chatbot website builder, seo ready templates, hosted business websites',
   });
 
   const theme = useTheme();
@@ -102,18 +102,18 @@ export function FeaturesPage() {
       ],
     },
     {
-      title: 'Export & Delivery',
+      title: 'Publishing & Delivery',
       features: [
         {
           icon: <CloudDownloadIcon fontSize="large" sx={{ color: '#14b8a6' }} />,
-          title: 'Clean Source Code Export',
-          description: 'Download complete Vite + React + TypeScript source code with zero vendor lock-in.',
-          badge: 'Clean Code',
+          title: 'Hosted Website Publishing',
+          description: 'Publish your project with a shareable URL and QR code, without deploying code.',
+          badge: 'Live Link',
         },
         {
           icon: <CodeIcon fontSize="large" sx={{ color: '#a855f7' }} />,
-          title: '90-Day Project Access',
-          description: 'Re-download, update, and re-generate your project source code anytime within 90 days.',
+          title: 'Flexible Project Plans',
+          description: 'Manage your project and publish updates with 1-year, 2-year, or 5-year plans.',
           badge: 'Entitlement',
         },
       ],
@@ -166,7 +166,7 @@ export function FeaturesPage() {
             color="text.secondary"
             sx={{ maxWidth: 720, mx: 'auto', fontWeight: 400, fontSize: { xs: '1rem', sm: '1.2rem' } }}
           >
-            Everything you need to generate, customize, preview, and download production-ready websites in under a minute.
+            Everything you need to customize, preview, and publish your business website.
           </Typography>
         </Box>
 
@@ -289,9 +289,9 @@ export function FeaturesPage() {
               <Grid container spacing={2}>
                 {[
                   'Zero drag-and-drop complexity',
-                  'Instant ZIP download with full source code',
+                  'Live publishing with a shareable URL',
                   'Telegram & WhatsApp bot integration',
-                  'No recurring hosting lock-ins',
+                  'Flexible publishing plan durations',
                   'SEO and mobile optimized out-of-the-box',
                   'Integrated payment gateways (Razorpay)',
                 ].map((point) => (

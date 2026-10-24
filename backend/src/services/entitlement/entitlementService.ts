@@ -4,6 +4,7 @@ import { OrderModel } from '../../models/Order.js';
 import { normalizePlanDurationYears, type PlanDurationYears } from '../payments/pricingService.js';
 import { getDurationYearsFromOrderLike } from '../payments/pricingService.js';
 
+// Preserve the historical identifier so existing purchased plans remain compatible.
 const ENTITLEMENT_POLICIES: Record<string, { entitlementType: string }> = {
   website: { entitlementType: 'source_download_access' },
   'mini-site': { entitlementType: 'source_download_access' },

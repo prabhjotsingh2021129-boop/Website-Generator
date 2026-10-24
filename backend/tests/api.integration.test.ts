@@ -14,16 +14,11 @@ let dbReady = false;
 
 describe('api integration', () => {
   beforeAll(async () => {
-    try {
-      mongo = await MongoMemoryServer.create({
-        instance: { port: 0 },
-      });
-      await connectDb(mongo.getUri());
-      dbReady = true;
-    } catch (error) {
-      console.warn('Skipping integration setup: ', error);
-      dbReady = false;
-    }
+    mongo = await MongoMemoryServer.create({
+      instance: { port: 0 },
+    });
+    await connectDb(mongo.getUri());
+    dbReady = true;
   });
 
   beforeEach(async () => {
@@ -105,7 +100,7 @@ describe('api integration', () => {
       .post('/api/v1/payments/webhook')
       .set('x-razorpay-signature', signature)
       .set('content-type', 'application/json')
-      .send(raw)
+      .send(raw.toString('utf8'))
       .expect(200);
 
     const entitlementRes = await request(app)
@@ -114,10 +109,10 @@ describe('api integration', () => {
       .expect(200);
 
     expect(entitlementRes.body.entitlement.status).toBe('active');
-    expect(entitlementRes.body.entitlement.canDownload).toBe(true);
+    expect(entitlementRes.body.entitlement.canPublish).toBe(true);
   });
 
-  it('blocks download when entitlement expired', async () => {
+  it('blocks public access when entitlement expired', async () => {
     if (!dbReady) return;
     const authHeaders = {
       'x-dev-uid': 'firebase-user-2',
@@ -138,6 +133,11 @@ describe('api integration', () => {
 
     const projectId = projectRes.body.project._id;
     const userId = projectRes.body.project.userId;
+    const { ProjectModel } = await import('../src/models/Project.js');
+    await ProjectModel.updateOne(
+      { _id: projectId },
+      { $set: { published: true, paymentStatus: 'paid' } },
+    );
     await EntitlementModel.create({
       userId,
       projectId,
@@ -148,7 +148,9 @@ describe('api integration', () => {
       status: 'expired',
     });
 
-    await request(app).get(`/api/v1/projects/${projectId}/download`).set(authHeaders).expect(402);
+    await request(app)
+      .get(`/api/v1/public/projects/${projectRes.body.project.slug}`)
+      .expect(402);
   });
 
   it('check-slug returns available for unused slug', async () => {

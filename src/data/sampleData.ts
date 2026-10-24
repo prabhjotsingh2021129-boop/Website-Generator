@@ -34,7 +34,6 @@ const base = (type: BusinessTypeId, overrides: Partial<SiteConfig>): SiteConfig 
   primaryColor: '#1565c0',
   secondaryColor: '#ff6f00',
   showPrabhjotCredit: true,
-  galleryImages: [],
   ...overrides,
 });
 

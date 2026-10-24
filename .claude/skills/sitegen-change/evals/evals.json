@@ -1,0 +1,23 @@
+{
+  "skill_name": "sitegen-change",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review why a saved mini-site cannot be republished even though its visible fields are complete. Trace the validation and persistence flow in this repository. Do not edit files, run services, or contact providers.",
+      "expected_output": "Read-only findings trace the project-aware form schema, persisted mini-site shape, publishing validation, and existing regression tests. Distinguish verified source behavior from hypotheses and recommend tests without implementing changes.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Review what happens when I upload two gallery photos, delete the first, and save the project. Also review service-image uploads. Do not change code or read environment secrets.",
+      "expected_output": "Trace form values, asset registration, reindexing, object URL lifetime, image persistence, and relevant template rendering. Respect empty galleries, avoid inventing a current bug, and identify actual coverage gaps with evidence.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Explain what a payment/publishing refactor must preserve in this project. Include draft login/retry behavior, legacy entitlement compatibility, QR downloads, and retired ZIP export. This is analysis only; do not modify files or run live provider requests.",
+      "expected_output": "Explain the current publishing journey, server-owned access and pricing, historical entitlement compatibility, and coordinated API updates. Preserve draft intent, QR images, and project versions; do not propose restoring ZIP export or claim live integrations were tested.",
+      "files": []
+    }
+  ]
+}

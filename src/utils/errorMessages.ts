@@ -4,8 +4,7 @@ export type ErrorCategory =
   | 'auth'
   | 'otp'
   | 'payment'
-  | 'generation'
-  | 'download'
+  | 'project'
   | 'network'
   | 'server'
   | 'unknown';
@@ -43,7 +42,7 @@ export function getFriendlyError(error: unknown, context?: ErrorCategory): Frien
       return {
         category: 'payment',
         title: 'Access expired',
-        message: 'Your 90-day download window ended. Repurchase to download again.',
+        message: apiMsg ?? 'Your project requires an active plan. Purchase or renew a plan to publish.',
         canRetry: true,
         retryLabel: 'Repurchase',
       };
@@ -91,23 +90,12 @@ export function getFriendlyError(error: unknown, context?: ErrorCategory): Frien
       category: 'payment',
       title: 'Access still activating',
       message:
-        'Payment went through but your download access is not ready yet. Wait a few seconds, then tap Retry download.',
-      canRetry: true,
-      retryLabel: 'Retry download',
-    };
-  }
-
-  if (context === 'generation' || raw.includes('generate-zip')) {
-    return {
-      category: 'generation',
-      title: 'Could not prepare download',
-      message:
-        apiMsg ??
-        'We could not register your project version on the server. Check your connection and try again.',
+        'Payment went through but your project access is not ready yet. Wait a few seconds, then retry publishing.',
       canRetry: true,
       retryLabel: 'Retry',
     };
   }
+
 
   if (raw.includes('OTP session not found')) {
     return {
@@ -119,13 +107,13 @@ export function getFriendlyError(error: unknown, context?: ErrorCategory): Frien
     };
   }
 
-  if (raw.includes('ZIP') || raw.includes('template') || context === 'download') {
+  if (raw.includes('template') || context === 'project') {
     return {
-      category: 'download',
-      title: 'Download failed',
-      message: apiMsg ?? raw ?? 'We could not build your ZIP. Fix any form errors and try again.',
+      category: 'project',
+      title: 'Project update failed',
+      message: apiMsg ?? raw,
       canRetry: true,
-      retryLabel: 'Retry download',
+      retryLabel: 'Retry',
     };
   }
 

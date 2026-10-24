@@ -27,7 +27,7 @@ export function ApiStatusPage() {
     { name: 'Telegram Webhook Gateway', status: 'Operational', uptime: '99.95%', latency: '65ms' },
     { name: 'WhatsApp Meta Cloud Gateway', status: 'Operational', uptime: '99.98%', latency: '82ms' },
     { name: 'Razorpay Payment Listener', status: 'Operational', uptime: '100%', latency: '44ms' },
-    { name: 'ZIP Compiler & Entitlement Engine', status: 'Operational', uptime: '99.99%', latency: '120ms' },
+    { name: 'Publishing & Entitlement Engine', status: 'Operational', uptime: '99.99%', latency: '120ms' },
   ];
 
   const pastDays = Array.from({ length: 90 }, (_, i) => ({

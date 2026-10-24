@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import CallIcon from '@mui/icons-material/Call';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import EmailIcon from '@mui/icons-material/Email';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import LanguageIcon from '@mui/icons-material/Language';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import NavigationIcon from '@mui/icons-material/Navigation';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SendIcon from '@mui/icons-material/Send';
@@ -14,6 +10,7 @@ import ShareIcon from '@mui/icons-material/Share';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import YouTubeIcon from '@mui/icons-material/YouTube';
+import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import {
   Box,
   Button,
@@ -25,6 +22,10 @@ import {
   Typography,
 } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { MiniSiteBottomNav } from '@templates/_shared/components/MiniSiteBottomNav';
+import { BankDetailsCard } from '@templates/_shared/components/BankDetailsCard';
+import { GalleryLightboxModal } from '@templates/_shared/components/GalleryLightboxModal';
+import { safeLinkUrl } from '@/utils/safeUrl';
 
 const DEFAULT_BANNER =
   'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1400';
@@ -36,6 +37,13 @@ const DEFAULT_SERVICE_IMAGES = [
   'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=600',
 ];
 
+const DEFAULT_GALLERY = [
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1542744094-3a3172720177?auto=format&fit=crop&q=80&w=600',
+  'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=600',
+];
+
 const STATS = [
   { value: '500+', label: 'Corporate Clients' },
   { value: '99.9%', label: 'SLA Uptime' },
@@ -44,16 +52,20 @@ const STATS = [
 
 export default function App() {
   const config = useSiteConfig();
-  const [upiCopied, setUpiCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const blueAccent = '#38bdf8';
+
+  // `undefined` means unconfigured, so the template defaults apply; `[]` means the
+  // owner explicitly cleared the gallery and it must not be refilled with samples.
+  const configuredGallery = config.galleryImages?.filter(Boolean);
+  const galleryToRender = configuredGallery ?? DEFAULT_GALLERY;
 
   const phoneHref = config.phone ? `tel:${config.phone}` : undefined;
   const whatsappHref = config.whatsapp
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, '')}`
     : undefined;
-  const emailHref = config.email ? `mailto:${config.email}` : undefined;
-  const upiId = `${config.phone?.replace(/\D/g, '') || '9888244551'}@okbizaxis`;
 
   const handleShare = () => {
     if (navigator.share) {
@@ -68,18 +80,10 @@ export default function App() {
     }
   };
 
-  const handleCopyUpi = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(upiId);
-      setUpiCopied(true);
-      setTimeout(() => setUpiCopied(false), 2000);
-    }
-  };
-
   const handleSubmitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setTimeout(() => setSubmitted(false), 3500);
   };
 
   return (
@@ -88,13 +92,14 @@ export default function App() {
         minHeight: '100vh',
         py: { xs: 2, md: 5 },
         px: { xs: 1.5, sm: 3 },
+        pb: { xs: 10, sm: 12 },
         background: 'linear-gradient(145deg, #0b132b 0%, #1c2541 60%, #0b132b 100%)',
         color: '#ffffff',
       }}
     >
       <Container maxWidth="lg" disableGutters sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* HERO SECTION */}
-        <Box sx={{ position: 'relative' }}>
+        {/* HERO SECTION (id="gx-sec-contact") */}
+        <Box id="gx-sec-contact" sx={{ position: 'relative' }}>
           {/* Banner Image Container */}
           <Box
             sx={{
@@ -199,7 +204,7 @@ export default function App() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
               <IconButton
                 component="a"
-                href={config.social?.facebook || '#'}
+                href={safeLinkUrl(config.social?.facebook) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -214,7 +219,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.social?.instagram || '#'}
+                href={safeLinkUrl(config.social?.instagram) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -229,7 +234,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.social?.youtube || '#'}
+                href={safeLinkUrl(config.social?.youtube) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -244,7 +249,7 @@ export default function App() {
               </IconButton>
               <IconButton
                 component="a"
-                href={config.googleMapsLink || '#'}
+                href={safeLinkUrl(config.googleMapsLink) || '#'}
                 target="_blank"
                 sx={{
                   width: 36,
@@ -321,7 +326,7 @@ export default function App() {
           <Button
             variant="contained"
             component="a"
-            href={config.googleMapsLink || '#'}
+            href={safeLinkUrl(config.googleMapsLink) || '#'}
             target="_blank"
             rel="noopener noreferrer"
             startIcon={<NavigationIcon />}
@@ -410,158 +415,6 @@ export default function App() {
           ))}
         </Grid>
 
-        {/* CONTACT INFO CARDS ROW */}
-        <Grid container spacing={2.5}>
-          <Grid item xs={12} sm={6}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: 'rgba(56,189,248,0.15)',
-                  color: blueAccent,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <CallIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#94a3b8',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  CONTACT NUMBER
-                </Typography>
-                <Typography
-                  component="a"
-                  href={phoneHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff', textDecoration: 'none' }}
-                >
-                  {config.phone}
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: 'rgba(56,189,248,0.15)',
-                  color: blueAccent,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <EmailIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#94a3b8',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  MAIL ADDRESS
-                </Typography>
-                <Typography
-                  component="a"
-                  href={emailHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff', textDecoration: 'none' }}
-                >
-                  {config.email}
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12}>
-            <Card
-              sx={{
-                p: 2.5,
-                borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: '50%',
-                  bgcolor: 'rgba(56,189,248,0.15)',
-                  color: blueAccent,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <LocationOnIcon sx={{ fontSize: 22 }} />
-              </Box>
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    color: '#94a3b8',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  OFFICIAL ADDRESS
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff' }}>
-                  {[config.address, config.city, config.state].filter(Boolean).join(', ')}
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
-        </Grid>
-
         {/* EMBEDDED GOOGLE MAP SECTION */}
         <Card
           sx={{
@@ -584,8 +437,9 @@ export default function App() {
           />
         </Card>
 
-        {/* ABOUT US SECTION */}
+        {/* ABOUT US SECTION (id="gx-sec-about") */}
         <Card
+          id="gx-sec-about"
           sx={{
             p: { xs: 3, md: 4 },
             borderRadius: '24px',
@@ -608,8 +462,8 @@ export default function App() {
           </Typography>
         </Card>
 
-        {/* OUR DIGITAL SOLUTION (SERVICES GRID) */}
-        <Box>
+        {/* SERVICES GRID (id="gx-sec-services") */}
+        <Box id="gx-sec-services">
           <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: '#ffffff', mb: 2.5 }}>
             Our Corporate Solutions
           </Typography>
@@ -627,11 +481,16 @@ export default function App() {
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
+                    transition: 'transform 0.2s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      borderColor: 'rgba(56,189,248,0.4)',
+                    },
                   }}
                 >
                   <Box
                     component="img"
-                    src={DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
+                    src={service.image || DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
                     alt={service.title}
                     sx={{ width: '100%', height: 180, objectFit: 'cover' }}
                   />
@@ -654,154 +513,74 @@ export default function App() {
           </Grid>
         </Box>
 
-        {/* PAYMENT & BANK DETAILS SECTION */}
-        <Card
-          sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            color: '#ffffff',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              bgcolor: 'rgba(56,189,248,0.15)',
-              color: blueAccent,
-              px: 1.4,
-              py: 0.3,
-              borderRadius: '999px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              mb: 1,
-            }}
-          >
-            PAYMENT
-          </Box>
+        {/* GALLERY SECTION (id="gx-sec-gallery") */}
+        <Box id="gx-sec-gallery">
           <Typography sx={{ fontWeight: 800, fontSize: '1.5rem', color: '#ffffff', mb: 2.5 }}>
-            Bank Details
+            Corporate Showcase Gallery
           </Typography>
 
-          {/* Bank Info Cards Grid */}
-          <Grid container spacing={2} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(0,0,0,0.2)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8' }}>
-                  BANK NAME
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  Bank Of Baroda
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(0,0,0,0.2)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8' }}>
-                  ACCOUNT HOLDER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  {config.businessName}
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(0,0,0,0.2)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8' }}>
-                  ACCOUNT TYPE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  Current Account
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(0,0,0,0.2)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8' }}>
-                  ACCOUNT NUMBER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  78450200002946
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', bgcolor: 'rgba(0,0,0,0.2)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8' }}>
-                  IFSC CODE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  BARB0VJMLUD
-                </Typography>
-              </Box>
-            </Grid>
-          </Grid>
-
-          {/* UPI QR Code Box */}
           <Box
             sx={{
-              p: { xs: 2.5, sm: 3 },
-              borderRadius: '20px',
-              bgcolor: 'rgba(56,189,248,0.1)',
-              border: '1px solid rgba(56,189,248,0.25)',
               display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: 'center',
-              gap: 2.5,
+              gap: 2,
+              overflowX: 'auto',
+              pb: 1,
+              '&::-webkit-scrollbar': { height: 8 },
             }}
           >
-            <Box
-              component="img"
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
-                `upi://pay?pa=${upiId}&pn=${encodeURIComponent(config.businessName)}`
-              )}`}
-              alt="UPI QR Code"
-              sx={{
-                width: 100,
-                height: 100,
-                borderRadius: '12px',
-                bgcolor: '#ffffff',
-                p: 1,
-              }}
-            />
-
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', sm: 'flex-start' } }}>
-              <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: blueAccent }}>
-                UPI ID
-              </Typography>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff', mb: 1.2 }}>
-                {upiId}
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={handleCopyUpi}
-                startIcon={<ContentCopyIcon />}
+            {galleryToRender.map((imgUrl, i) => (
+              <Card
+                key={i}
+                onClick={() => {
+                  setLightboxIndex(i);
+                  setLightboxOpen(true);
+                }}
                 sx={{
-                  bgcolor: 'rgba(255,255,255,0.08)',
-                  borderColor: blueAccent,
-                  color: blueAccent,
-                  borderRadius: '999px',
-                  px: 2,
-                  py: 0.6,
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  textTransform: 'none',
-                  '&:hover': { bgcolor: 'rgba(56,189,248,0.2)' },
+                  minWidth: { xs: 180, sm: 240 },
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                  height: 160,
+                  bgcolor: 'rgba(255,255,255,0.04)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  flexShrink: 0,
+                  position: 'relative',
+                  cursor: 'pointer',
+                  '&:hover .lightbox-overlay': { opacity: 1 },
                 }}
               >
-                {upiCopied ? 'Copied!' : 'Copy UPI ID'}
-              </Button>
-            </Box>
+                <Box
+                  component="img"
+                  src={imgUrl}
+                  alt={`Gallery ${i + 1}`}
+                  sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+                <Box
+                  className="lightbox-overlay"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    bgcolor: 'rgba(11, 19, 43, 0.6)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: blueAccent,
+                    opacity: 0,
+                    transition: 'opacity 0.2s ease',
+                  }}
+                >
+                  <ZoomInIcon fontSize="medium" />
+                </Box>
+              </Card>
+            ))}
           </Box>
-        </Card>
+        </Box>
 
-        {/* GET A QUOTE FORM SECTION */}
+        {/* PAYMENT & BANK DETAILS (id="gx-sec-payment") */}
+        <BankDetailsCard isDark={true} />
+
+        {/* GET A QUOTE / ENQUIRY SECTION (id="gx-sec-enquiry") */}
         <Card
+          id="gx-sec-enquiry"
           sx={{
             p: { xs: 3, md: 4 },
             borderRadius: '24px',
@@ -811,12 +590,12 @@ export default function App() {
           }}
         >
           <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', color: '#ffffff', mb: 2.5 }}>
-            Get a Quote
+            Enterprise Inquiry & Quote
           </Typography>
 
           {submitted ? (
             <Box sx={{ p: 3, bgcolor: 'rgba(56,189,248,0.15)', borderRadius: '16px', color: blueAccent, fontWeight: 700 }}>
-              Thank you! Your message has been sent successfully. We will get back to you shortly.
+              Thank you! Your corporate inquiry has been submitted. Our enterprise manager will contact you.
             </Box>
           ) : (
             <Box component="form" onSubmit={handleSubmitQuote}>
@@ -832,9 +611,10 @@ export default function App() {
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.2)',
+                        bgcolor: 'rgba(255,255,255,0.05)',
                         borderRadius: '12px',
                         color: '#ffffff',
+                        '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
                       },
                     }}
                   />
@@ -851,9 +631,10 @@ export default function App() {
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.2)',
+                        bgcolor: 'rgba(255,255,255,0.05)',
                         borderRadius: '12px',
                         color: '#ffffff',
+                        '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
                       },
                     }}
                   />
@@ -861,19 +642,20 @@ export default function App() {
 
                 <Grid item xs={12}>
                   <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', mb: 0.8 }}>
-                    EMAIL ADDRESS *
+                    CORPORATE EMAIL *
                   </Typography>
                   <TextField
                     fullWidth
                     type="email"
-                    placeholder="you@example.com"
+                    placeholder="you@company.com"
                     required
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.2)',
+                        bgcolor: 'rgba(255,255,255,0.05)',
                         borderRadius: '12px',
                         color: '#ffffff',
+                        '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
                       },
                     }}
                   />
@@ -881,20 +663,21 @@ export default function App() {
 
                 <Grid item xs={12}>
                   <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', mb: 0.8 }}>
-                    MESSAGE *
+                    REQUIREMENTS *
                   </Typography>
                   <TextField
                     fullWidth
                     multiline
                     rows={4}
-                    placeholder="How can we help you?"
+                    placeholder="Describe your project goals..."
                     required
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.2)',
+                        bgcolor: 'rgba(255,255,255,0.05)',
                         borderRadius: '12px',
                         color: '#ffffff',
+                        '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' },
                       },
                     }}
                   />
@@ -911,7 +694,7 @@ export default function App() {
                       color: '#0b132b',
                       borderRadius: '999px',
                       py: 1.2,
-                      fontWeight: 700,
+                      fontWeight: 800,
                       fontSize: '0.88rem',
                       textTransform: 'none',
                       boxShadow: '0 4px 14px rgba(56,189,248,0.3)',
@@ -921,7 +704,7 @@ export default function App() {
                       },
                     }}
                   >
-                    Send Message
+                    Submit Corporate Inquiry
                   </Button>
                 </Grid>
               </Grid>
@@ -929,6 +712,18 @@ export default function App() {
           )}
         </Card>
       </Container>
+
+      {/* FLOATING BOTTOM NAVIGATION BAR */}
+      <MiniSiteBottomNav />
+
+      {/* GALLERY LIGHTBOX MODAL */}
+      <GalleryLightboxModal
+        open={lightboxOpen}
+        images={galleryToRender}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxOpen(false)}
+        onNavigate={setLightboxIndex}
+      />
     </Box>
   );
 }

@@ -12,7 +12,9 @@ const DEFAULT_IMAGES = [
 
 export function GallerySection() {
   const config = useSiteConfig();
-  const images = config.galleryImages && config.galleryImages.length > 0 ? config.galleryImages : DEFAULT_IMAGES;
+  const images = config.galleryImages ?? DEFAULT_IMAGES;
+
+  if (images.length === 0) return null;
 
   return (
     <Box

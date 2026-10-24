@@ -8,10 +8,15 @@ import EmailIcon from '@mui/icons-material/Email';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { fullAddress, telLink } from '../utils/links';
+import { safeLinkUrl } from '@/utils/safeUrl';
 
 export function SiteFooter() {
   const config = useSiteConfig();
   const year = new Date().getFullYear();
+  // Stored configs can predate URL validation, so re-check before rendering.
+  const facebook = safeLinkUrl(config.social?.facebook);
+  const instagram = safeLinkUrl(config.social?.instagram);
+  const youtube = safeLinkUrl(config.social?.youtube);
 
   return (
     <Box component="footer" sx={{ mt: 'auto' }}>
@@ -59,18 +64,18 @@ export function SiteFooter() {
                 {config.tagline || 'Delivering excellence and quality service to our customers.'}
               </Typography>
               <Stack direction="row" spacing={1}>
-                {config.social.facebook && (
-                  <IconButton href={config.social.facebook} target="_blank" sx={{ color: 'grey.400', '&:hover': { color: '#1877f2', bgcolor: alpha('#1877f2', 0.1) } }}>
+                {facebook && (
+                  <IconButton href={facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" sx={{ color: 'grey.400', '&:hover': { color: '#1877f2', bgcolor: alpha('#1877f2', 0.1) } }}>
                     <FacebookIcon />
                   </IconButton>
                 )}
-                {config.social.instagram && (
-                  <IconButton href={config.social.instagram} target="_blank" sx={{ color: 'grey.400', '&:hover': { color: '#e4405f', bgcolor: alpha('#e4405f', 0.1) } }}>
+                {instagram && (
+                  <IconButton href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" sx={{ color: 'grey.400', '&:hover': { color: '#e4405f', bgcolor: alpha('#e4405f', 0.1) } }}>
                     <InstagramIcon />
                   </IconButton>
                 )}
-                {config.social.youtube && (
-                  <IconButton href={config.social.youtube} target="_blank" sx={{ color: 'grey.400', '&:hover': { color: '#ff0000', bgcolor: alpha('#ff0000', 0.1) } }}>
+                {youtube && (
+                  <IconButton href={youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" sx={{ color: 'grey.400', '&:hover': { color: '#ff0000', bgcolor: alpha('#ff0000', 0.1) } }}>
                     <YouTubeIcon />
                   </IconButton>
                 )}

@@ -88,8 +88,6 @@ export async function updateProject(req: Request, res: Response) {
     configData?: Record<string, unknown>;
     latestPreviewMeta?: Record<string, unknown>;
     status?: 'draft' | 'ready';
-    published?: boolean;
-    paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
   };
 
   if (payload.type !== undefined) project.type = payload.type;
@@ -129,8 +127,6 @@ export async function updateProject(req: Request, res: Response) {
   }
   if (payload.latestPreviewMeta !== undefined) project.latestPreviewMeta = payload.latestPreviewMeta;
   if (payload.status !== undefined) project.status = payload.status;
-  if (payload.published !== undefined) project.published = payload.published;
-  if (payload.paymentStatus !== undefined) project.paymentStatus = payload.paymentStatus;
 
   if (payload.configData || payload.data) {
     project.currentVersion += 1;

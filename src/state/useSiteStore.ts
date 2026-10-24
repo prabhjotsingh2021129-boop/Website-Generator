@@ -2,20 +2,13 @@ import { create } from 'zustand';
 import type { BusinessTypeId, SiteConfig } from '@/types/siteConfig';
 import { getSampleConfig } from '@/data/sampleData';
 import { getTemplateMetaDefaults } from '@/data/templateMetaDefaults';
+import { removeIndexedAssets, revokeAssetPreview } from '@/services/projectImages';
 
-const DEFAULT_MINI_SITE_GALLERY = [
-  'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&q=80&w=600',
-  'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=600',
-  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
-  'https://images.unsplash.com/photo-1542744094-3a3172720177?auto=format&fit=crop&q=80&w=600',
-  'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=600',
-];
 
 export interface AssetFile {
   configField: string;
   file: File;
   previewUrl: string;
-  zipPath: string;
 }
 
 interface SiteStore {
@@ -34,6 +27,7 @@ interface SiteStore {
   setAssets: (assets: AssetFile[]) => void;
   addAsset: (asset: AssetFile) => void;
   removeAsset: (configField: string) => void;
+  removeIndexedAsset: (collection: 'galleryImages' | 'services', index: number) => void;
   setServerProjectId: (projectId: string | null) => void;
   refreshPreview: () => void;
   reset: () => void;
@@ -50,6 +44,7 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   setPendingBusinessName: (name) => set({ pendingBusinessName: name }),
 
   setBusinessType: (type) => {
+    get().assets.forEach(revokeAssetPreview);
     const sample = getSampleConfig(type);
     const pending = get().pendingBusinessName?.trim();
     set({
@@ -75,6 +70,7 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
   loadSampleData: () => {
     const type = get().businessType;
     if (!type) return;
+    get().assets.forEach(revokeAssetPreview);
     const current = get().config;
     const projectType = current?.projectType ?? 'website';
     const selectedTemplateId =
@@ -97,58 +93,38 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
     });
   },
 
-  setAssets: (assets) => set({ assets }),
+  setAssets: (assets) => {
+    get().assets.filter((asset) => !assets.includes(asset)).forEach(revokeAssetPreview);
+    set({ assets });
+  },
 
-  addAsset: (asset) =>
+  addAsset: (asset) => {
+    get().assets
+      .filter((item) => item.configField === asset.configField && item.previewUrl !== asset.previewUrl)
+      .forEach(revokeAssetPreview);
     set((s) => ({
       assets: [...s.assets.filter((a) => a.configField !== asset.configField), asset],
-      config: s.config
-        ? (() => {
-            const nextConfig: SiteConfig = { ...s.config };
-            if (asset.configField === 'logoUrl') {
-              nextConfig.logoUrl = asset.previewUrl;
-              return nextConfig;
-            }
-            if (asset.configField === 'heroImageUrl') {
-              nextConfig.heroImageUrl = asset.previewUrl;
-              return nextConfig;
-            }
-            if (asset.configField.startsWith('galleryImages.')) {
-              const parts = asset.configField.split('.');
-              const index = Number(parts[1]);
-              const currentGallery =
-                nextConfig.galleryImages && nextConfig.galleryImages.length > 0
-                  ? [...nextConfig.galleryImages]
-                  : nextConfig.projectType === 'mini-site'
-                    ? [...DEFAULT_MINI_SITE_GALLERY]
-                    : [];
-              if (!Number.isNaN(index) && index >= 0) {
-                if (index < currentGallery.length) {
-                  currentGallery[index] = asset.previewUrl;
-                } else {
-                  currentGallery.push(asset.previewUrl);
-                }
-                nextConfig.galleryImages = currentGallery.filter(Boolean);
-              }
-              return nextConfig;
-            }
-            return nextConfig;
-          })()
-        : s.config,
       previewKey: Date.now(),
-    })),
+    }));
+  },
 
-  removeAsset: (configField) =>
+  removeAsset: (configField) => {
+    get().assets.filter((asset) => asset.configField === configField).forEach(revokeAssetPreview);
     set((s) => ({
       assets: s.assets.filter((a) => a.configField !== configField),
       previewKey: Date.now(),
-    })),
+    }));
+  },
+
+  removeIndexedAsset: (collection, index) =>
+    set((s) => ({ assets: removeIndexedAssets(s.assets, collection, index) })),
 
   setServerProjectId: (projectId) => set({ serverProjectId: projectId }),
 
   refreshPreview: () => set({ previewKey: Date.now() }),
 
-  reset: () =>
+  reset: () => {
+    get().assets.forEach(revokeAssetPreview);
     set({
       businessType: null,
       config: null,
@@ -156,5 +132,6 @@ export const useSiteStore = create<SiteStore>((set, get) => ({
       serverProjectId: null,
       previewKey: 0,
       pendingBusinessName: null,
-    }),
+    });
+  },
 }));
