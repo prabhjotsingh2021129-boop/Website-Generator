@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import CallIcon from '@mui/icons-material/Call';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EmailIcon from '@mui/icons-material/Email';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import InstagramIcon from '@mui/icons-material/Instagram';
@@ -14,6 +13,7 @@ import SendIcon from '@mui/icons-material/Send';
 import ShareIcon from '@mui/icons-material/Share';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import YouTubeIcon from '@mui/icons-material/YouTube';
+import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import {
   Box,
   Button,
@@ -25,6 +25,9 @@ import {
   Typography,
 } from '@mui/material';
 import { useSiteConfig } from '@templates/_shared/context/SiteConfigContext';
+import { MiniSiteBottomNav } from '@templates/_shared/components/MiniSiteBottomNav';
+import { BankDetailsCard } from '@templates/_shared/components/BankDetailsCard';
+import { GalleryLightboxModal } from '@templates/_shared/components/GalleryLightboxModal';
 
 const DEFAULT_BANNER =
   'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1400';
@@ -46,16 +49,19 @@ const DEFAULT_GALLERY = [
 
 export default function App() {
   const config = useSiteConfig();
-  const [upiCopied, setUpiCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const copperAccent = '#d97706';
+
+  const galleryImages = (config.galleryImages ?? []).filter(Boolean);
+  const galleryToRender = galleryImages.length > 0 ? galleryImages : DEFAULT_GALLERY;
 
   const phoneHref = config.phone ? `tel:${config.phone}` : undefined;
   const whatsappHref = config.whatsapp
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, '')}`
     : undefined;
   const emailHref = config.email ? `mailto:${config.email}` : undefined;
-  const upiId = `${config.phone?.replace(/\D/g, '') || '9888244551'}@okbizaxis`;
 
   const handleShare = () => {
     if (navigator.share) {
@@ -70,18 +76,10 @@ export default function App() {
     }
   };
 
-  const handleCopyUpi = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(upiId);
-      setUpiCopied(true);
-      setTimeout(() => setUpiCopied(false), 2000);
-    }
-  };
-
   const handleSubmitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setTimeout(() => setSubmitted(false), 3500);
   };
 
   return (
@@ -90,13 +88,14 @@ export default function App() {
         minHeight: '100vh',
         py: { xs: 2, md: 5 },
         px: { xs: 1.5, sm: 3 },
-        background: 'linear-gradient(145deg, #18181b 0%, #27272a 60%, #18181b 100%)',
-        color: '#ffffff',
+        pb: { xs: 10, sm: 12 },
+        background: 'linear-gradient(135deg, #fffbe0 0%, #fff7ed 50%, #fef3c7 100%)',
+        color: '#1c1917',
       }}
     >
       <Container maxWidth="lg" disableGutters sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-        {/* HERO SECTION */}
-        <Box sx={{ position: 'relative' }}>
+        {/* HERO SECTION (id="gx-sec-contact") */}
+        <Box id="gx-sec-contact" sx={{ position: 'relative' }}>
           {/* Banner Image Container */}
           <Box
             sx={{
@@ -104,8 +103,7 @@ export default function App() {
               borderRadius: '24px',
               overflow: 'hidden',
               position: 'relative',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-              border: '1px solid rgba(217, 119, 6, 0.25)',
+              boxShadow: '0 12px 32px rgba(217, 119, 6, 0.15)',
             }}
           >
             <Box
@@ -123,12 +121,12 @@ export default function App() {
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(180deg, rgba(24,24,27,0.2) 0%, rgba(24,24,27,0.75) 100%)',
+                  'linear-gradient(180deg, rgba(28,25,23,0.1) 0%, rgba(28,25,23,0.4) 100%)',
               }}
             />
           </Box>
 
-          {/* Glassmorphic Floating Profile Card */}
+          {/* Profile Card */}
           <Box
             sx={{
               mt: { xs: -8, md: 0 },
@@ -136,11 +134,11 @@ export default function App() {
               bottom: { md: 24 },
               left: { md: 24 },
               zIndex: 3,
-              bgcolor: 'rgba(24, 24, 27, 0.92)',
+              bgcolor: 'rgba(255, 255, 255, 0.94)',
               backdropFilter: 'blur(16px)',
               borderRadius: '24px',
-              boxShadow: '0 20px 40px rgba(217, 119, 6, 0.2)',
-              border: '1px solid rgba(217, 119, 6, 0.3)',
+              boxShadow: '0 20px 40px rgba(28, 25, 23, 0.12)',
+              border: '1px solid rgba(255, 255, 255, 0.8)',
               p: { xs: 2.5, sm: 3 },
               maxWidth: { md: 460 },
               width: '100%',
@@ -153,7 +151,7 @@ export default function App() {
                   height: 72,
                   borderRadius: '50%',
                   bgcolor: copperAccent,
-                  border: '3px solid rgba(255, 255, 255, 0.2)',
+                  boxShadow: '0 6px 18px rgba(217, 119, 6, 0.35)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -167,10 +165,9 @@ export default function App() {
               <Box>
                 <Typography
                   sx={{
-                    fontFamily: '"Playfair Display", Georgia, serif',
-                    fontWeight: 700,
+                    fontWeight: 900,
                     fontSize: '1.4rem',
-                    color: '#ffffff',
+                    color: '#1c1917',
                     lineHeight: 1.2,
                   }}
                 >
@@ -178,22 +175,22 @@ export default function App() {
                 </Typography>
                 <Typography
                   sx={{
-                    fontWeight: 600,
+                    fontWeight: 700,
                     fontSize: '0.84rem',
                     color: copperAccent,
                     mt: 0.3,
                   }}
                 >
-                  {config.tagline || 'Gourmet Fine Dining & Cafe'}
+                  {config.tagline || 'Artisanal Dining & Culinary Excellence'}
                 </Typography>
                 <Typography
                   sx={{
                     fontSize: '0.78rem',
-                    color: '#a1a1aa',
+                    color: '#78716c',
                     mt: 0.2,
                   }}
                 >
-                  {config.about ? `${config.about.slice(0, 55)}...` : 'Artisan Cuisine & Banquets'}
+                  {config.about ? `${config.about.slice(0, 55)}...` : 'Gourmet Kitchen & Lounge'}
                 </Typography>
               </Box>
             </Box>
@@ -208,9 +205,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: '#3b82f6',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <FacebookIcon sx={{ fontSize: 18 }} />
@@ -223,9 +220,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: '#e4405f',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <InstagramIcon sx={{ fontSize: 18 }} />
@@ -238,9 +235,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: '#ff0000',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <YouTubeIcon sx={{ fontSize: 18 }} />
@@ -253,9 +250,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: copperAccent,
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <LanguageIcon sx={{ fontSize: 18 }} />
@@ -265,9 +262,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: '#0a66c2',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <LinkedInIcon sx={{ fontSize: 18 }} />
@@ -280,9 +277,9 @@ export default function App() {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.08)',
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   color: '#25D366',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' },
                 }}
               >
                 <WhatsAppIcon sx={{ fontSize: 18 }} />
@@ -306,16 +303,16 @@ export default function App() {
             onClick={handleShare}
             startIcon={<ShareIcon />}
             sx={{
-              bgcolor: 'rgba(255,255,255,0.1)',
-              color: '#ffffff',
+              bgcolor: '#ffffff',
+              color: '#1c1917',
               borderRadius: '999px',
               px: 2.5,
               py: 1,
               fontWeight: 700,
               fontSize: '0.82rem',
               textTransform: 'none',
-              border: '1px solid rgba(217,119,6,0.3)',
-              '&:hover': { bgcolor: 'rgba(217,119,6,0.2)' },
+              boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
+              '&:hover': { bgcolor: '#fffdf5' },
             }}
           >
             Share
@@ -329,16 +326,16 @@ export default function App() {
             rel="noopener noreferrer"
             startIcon={<NavigationIcon />}
             sx={{
-              bgcolor: 'rgba(255,255,255,0.1)',
-              color: '#ffffff',
+              bgcolor: '#ffffff',
+              color: '#1c1917',
               borderRadius: '999px',
               px: 2.5,
               py: 1,
               fontWeight: 700,
               fontSize: '0.82rem',
               textTransform: 'none',
-              border: '1px solid rgba(217,119,6,0.3)',
-              '&:hover': { bgcolor: 'rgba(217,119,6,0.2)' },
+              boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
+              '&:hover': { bgcolor: '#fffdf5' },
             }}
           >
             Navigate
@@ -358,11 +355,11 @@ export default function App() {
               fontWeight: 800,
               fontSize: '0.82rem',
               textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(217,119,6,0.3)',
+              boxShadow: '0 4px 14px rgba(217, 119, 6, 0.35)',
               '&:hover': { bgcolor: '#b45309' },
             }}
           >
-            Save Contact
+            Save Restaurant Contact
           </Button>
 
           <Button
@@ -373,16 +370,16 @@ export default function App() {
             rel="noopener noreferrer"
             startIcon={<WhatsAppIcon />}
             sx={{
-              bgcolor: '#00b050',
+              bgcolor: '#25D366',
               color: '#ffffff',
               borderRadius: '999px',
               px: 2.5,
               py: 1,
-              fontWeight: 700,
+              fontWeight: 800,
               fontSize: '0.82rem',
               textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(0,176,80,0.25)',
-              '&:hover': { bgcolor: '#009644' },
+              boxShadow: '0 4px 14px rgba(37, 211, 102, 0.3)',
+              '&:hover': { bgcolor: '#1ea952' },
             }}
           >
             WhatsApp
@@ -396,9 +393,8 @@ export default function App() {
               sx={{
                 p: 2.5,
                 borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(217, 119, 6, 0.2)',
-                color: '#ffffff',
+                bgcolor: '#ffffff',
+                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 2,
@@ -409,7 +405,7 @@ export default function App() {
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  bgcolor: 'rgba(217, 119, 6, 0.15)',
+                  bgcolor: '#fff7ed',
                   color: copperAccent,
                   display: 'flex',
                   alignItems: 'center',
@@ -425,16 +421,16 @@ export default function App() {
                     fontSize: '0.68rem',
                     fontWeight: 700,
                     letterSpacing: '0.08em',
-                    color: copperAccent,
+                    color: '#78716c',
                     textTransform: 'uppercase',
                   }}
                 >
-                  CONTACT NUMBER
+                  RESERVATION DESK
                 </Typography>
                 <Typography
                   component="a"
                   href={phoneHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff', textDecoration: 'none' }}
+                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#1c1917', textDecoration: 'none' }}
                 >
                   {config.phone}
                 </Typography>
@@ -447,9 +443,8 @@ export default function App() {
               sx={{
                 p: 2.5,
                 borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(217, 119, 6, 0.2)',
-                color: '#ffffff',
+                bgcolor: '#ffffff',
+                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 2,
@@ -460,7 +455,7 @@ export default function App() {
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  bgcolor: 'rgba(217, 119, 6, 0.15)',
+                  bgcolor: '#fff7ed',
                   color: copperAccent,
                   display: 'flex',
                   alignItems: 'center',
@@ -476,16 +471,16 @@ export default function App() {
                     fontSize: '0.68rem',
                     fontWeight: 700,
                     letterSpacing: '0.08em',
-                    color: copperAccent,
+                    color: '#78716c',
                     textTransform: 'uppercase',
                   }}
                 >
-                  MAIL ADDRESS
+                  CATERING EMAIL
                 </Typography>
                 <Typography
                   component="a"
                   href={emailHref || '#'}
-                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff', textDecoration: 'none' }}
+                  sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#1c1917', textDecoration: 'none' }}
                 >
                   {config.email}
                 </Typography>
@@ -498,9 +493,8 @@ export default function App() {
               sx={{
                 p: 2.5,
                 borderRadius: '20px',
-                bgcolor: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(217, 119, 6, 0.2)',
-                color: '#ffffff',
+                bgcolor: '#ffffff',
+                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 2,
@@ -511,7 +505,7 @@ export default function App() {
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  bgcolor: 'rgba(217, 119, 6, 0.15)',
+                  bgcolor: '#fff7ed',
                   color: copperAccent,
                   display: 'flex',
                   alignItems: 'center',
@@ -527,13 +521,13 @@ export default function App() {
                     fontSize: '0.68rem',
                     fontWeight: 700,
                     letterSpacing: '0.08em',
-                    color: copperAccent,
+                    color: '#78716c',
                     textTransform: 'uppercase',
                   }}
                 >
-                  OFFICIAL ADDRESS
+                  RESTAURANT ADDRESS
                 </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#ffffff' }}>
+                <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', color: '#1c1917' }}>
                   {[config.address, config.city, config.state].filter(Boolean).join(', ')}
                 </Typography>
               </Box>
@@ -547,12 +541,12 @@ export default function App() {
             borderRadius: '24px',
             overflow: 'hidden',
             height: 280,
-            border: '1px solid rgba(217, 119, 6, 0.25)',
+            border: '1px solid #f59e0b',
           }}
         >
           <Box
             component="iframe"
-            title="Business Location"
+            title="Restaurant Location"
             src={`https://maps.google.com/maps?q=${encodeURIComponent(
               `${config.businessName} ${config.address} ${config.city}`
             )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
@@ -563,22 +557,22 @@ export default function App() {
           />
         </Card>
 
-        {/* ABOUT US SECTION */}
+        {/* ABOUT US SECTION (id="gx-sec-about") */}
         <Card
+          id="gx-sec-about"
           sx={{
             p: { xs: 3, md: 4 },
             borderRadius: '24px',
-            bgcolor: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(217, 119, 6, 0.2)',
-            color: '#ffffff',
+            bgcolor: '#ffffff',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
           }}
         >
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.6rem', color: '#ffffff', mb: 2 }}>
-            About Our Cuisine
+          <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: '#1c1917', mb: 2 }}>
+            About Our Dining Room
           </Typography>
           <Typography
             sx={{
-              color: '#d4d4d8',
+              color: '#44403c',
               fontSize: '0.92rem',
               lineHeight: 1.75,
             }}
@@ -587,10 +581,10 @@ export default function App() {
           </Typography>
         </Card>
 
-        {/* SIGNATURE MENU GRID */}
-        <Box>
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.5rem', color: '#ffffff', mb: 2.5 }}>
-            Chef Specials & Menu
+        {/* SERVICES GRID (id="gx-sec-services") */}
+        <Box id="gx-sec-services">
+          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#1c1917', mb: 2.5 }}>
+            Signature Menu & Specials
           </Typography>
 
           <Grid container spacing={2.5}>
@@ -600,29 +594,33 @@ export default function App() {
                   sx={{
                     height: '100%',
                     borderRadius: '20px',
-                    bgcolor: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(217, 119, 6, 0.2)',
-                    color: '#ffffff',
+                    bgcolor: '#ffffff',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
+                    transition: 'transform 0.2s ease, boxShadow 0.2s ease',
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: '0 12px 30px rgba(0,0,0,0.08)',
+                    },
                   }}
                 >
                   <Box
                     component="img"
-                    src={DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
+                    src={service.image || DEFAULT_SERVICE_IMAGES[idx % DEFAULT_SERVICE_IMAGES.length]}
                     alt={service.title}
                     sx={{ width: '100%', height: 180, objectFit: 'cover' }}
                   />
                   <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: '#ffffff', mb: 0.8 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: '#1c1917', mb: 0.8 }}>
                       {service.title}
                     </Typography>
-                    <Typography sx={{ color: '#a1a1aa', fontSize: '0.8rem', lineHeight: 1.5, flexGrow: 1 }}>
-                      {service.description || 'Artisan culinary item crafted with organic ingredients.'}
+                    <Typography sx={{ color: '#78716c', fontSize: '0.8rem', lineHeight: 1.5, flexGrow: 1 }}>
+                      {service.description || 'Freshly prepared signature delicacy made with organic ingredients.'}
                     </Typography>
                     {service.price && (
-                      <Typography sx={{ mt: 1.5, fontWeight: 800, color: copperAccent, fontSize: '0.9rem' }}>
+                      <Typography sx={{ mt: 1.5, fontWeight: 900, color: copperAccent, fontSize: '0.9rem' }}>
                         {service.price}
                       </Typography>
                     )}
@@ -633,239 +631,112 @@ export default function App() {
           </Grid>
         </Box>
 
-        {/* GALLERY SECTION */}
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-            <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.5rem', color: '#ffffff' }}>
-              Culinary Gallery
-            </Typography>
-            <Box
-              sx={{
-                bgcolor: 'rgba(217, 119, 6, 0.15)',
-                color: copperAccent,
-                px: 1.2,
-                py: 0.3,
-                borderRadius: '6px',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                border: '1px solid rgba(217, 119, 6, 0.3)',
-              }}
-            >
-              🍷 FOOD & AMBIENCE
-            </Box>
-          </Box>
-
-          <Grid container spacing={2}>
-            {DEFAULT_GALLERY.map((imgUrl, i) => (
-              <Grid item xs={6} sm={4} md={2.4} key={i}>
-                <Card
-                  sx={{
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    height: 140,
-                    border: '1px solid rgba(217, 119, 6, 0.2)',
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={imgUrl}
-                    alt={`Gallery ${i}`}
-                    sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Box>
-
-        {/* PAYMENT & BANK DETAILS SECTION */}
-        <Card
-          sx={{
-            p: { xs: 3, md: 4 },
-            borderRadius: '24px',
-            bgcolor: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(217, 119, 6, 0.2)',
-            color: '#ffffff',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              bgcolor: 'rgba(217, 119, 6, 0.15)',
-              color: copperAccent,
-              px: 1.4,
-              py: 0.3,
-              borderRadius: '999px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              mb: 1,
-            }}
-          >
-            BILL PAYMENT
-          </Box>
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.5rem', color: '#ffffff', mb: 2.5 }}>
-            Bank & Instant Payment Details
+        {/* GALLERY SECTION (id="gx-sec-gallery") */}
+        <Box id="gx-sec-gallery">
+          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', color: '#1c1917', mb: 2.5 }}>
+            Culinary Gallery & Ambiance
           </Typography>
 
-          {/* Bank Info Cards Grid */}
-          <Grid container spacing={2} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.2)', bgcolor: 'rgba(0,0,0,0.3)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: copperAccent }}>
-                  BANK NAME
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  Bank Of Baroda
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.2)', bgcolor: 'rgba(0,0,0,0.3)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: copperAccent }}>
-                  ACCOUNT HOLDER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  {config.businessName}
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={4}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.2)', bgcolor: 'rgba(0,0,0,0.3)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: copperAccent }}>
-                  ACCOUNT TYPE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  Current Account
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.2)', bgcolor: 'rgba(0,0,0,0.3)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: copperAccent }}>
-                  ACCOUNT NUMBER
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  78450200002946
-                </Typography>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} sm={6}>
-              <Box sx={{ p: 2, borderRadius: '14px', border: '1px solid rgba(217, 119, 6, 0.2)', bgcolor: 'rgba(0,0,0,0.3)' }}>
-                <Typography sx={{ fontSize: '0.68rem', fontWeight: 700, color: copperAccent }}>
-                  IFSC CODE
-                </Typography>
-                <Typography sx={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', mt: 0.3 }}>
-                  BARB0VJMLUD
-                </Typography>
-              </Box>
-            </Grid>
-          </Grid>
-
-          {/* UPI QR Code Box */}
           <Box
             sx={{
-              p: { xs: 2.5, sm: 3 },
-              borderRadius: '20px',
-              bgcolor: 'rgba(217, 119, 6, 0.1)',
-              border: '1px solid rgba(217, 119, 6, 0.3)',
               display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: 'center',
-              gap: 2.5,
+              gap: 2,
+              overflowX: 'auto',
+              pb: 1,
+              '&::-webkit-scrollbar': { height: 8 },
             }}
           >
-            <Box
-              component="img"
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
-                `upi://pay?pa=${upiId}&pn=${encodeURIComponent(config.businessName)}`
-              )}`}
-              alt="UPI QR Code"
-              sx={{
-                width: 100,
-                height: 100,
-                borderRadius: '12px',
-                bgcolor: '#ffffff',
-                p: 1,
-              }}
-            />
-
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', sm: 'flex-start' } }}>
-              <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: copperAccent }}>
-                UPI ID
-              </Typography>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff', mb: 1.2 }}>
-                {upiId}
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={handleCopyUpi}
-                startIcon={<ContentCopyIcon />}
+            {galleryToRender.map((imgUrl, i) => (
+              <Card
+                key={i}
+                onClick={() => {
+                  setLightboxIndex(i);
+                  setLightboxOpen(true);
+                }}
                 sx={{
-                  bgcolor: 'rgba(255,255,255,0.08)',
-                  borderColor: copperAccent,
-                  color: copperAccent,
-                  borderRadius: '999px',
-                  px: 2,
-                  py: 0.6,
-                  fontWeight: 700,
-                  fontSize: '0.78rem',
-                  textTransform: 'none',
-                  '&:hover': { bgcolor: 'rgba(217, 119, 6, 0.2)' },
+                  minWidth: { xs: 180, sm: 240 },
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                  height: 160,
+                  bgcolor: '#ffffff',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.05)',
+                  flexShrink: 0,
+                  position: 'relative',
+                  cursor: 'pointer',
+                  '&:hover .lightbox-overlay': { opacity: 1 },
                 }}
               >
-                {upiCopied ? 'Copied!' : 'Copy UPI ID'}
-              </Button>
-            </Box>
+                <Box
+                  component="img"
+                  src={imgUrl}
+                  alt={`Culinary photo ${i + 1}`}
+                  sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+                <Box
+                  className="lightbox-overlay"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    bgcolor: 'rgba(28, 25, 23, 0.4)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#ffffff',
+                    opacity: 0,
+                    transition: 'opacity 0.2s ease',
+                  }}
+                >
+                  <ZoomInIcon fontSize="medium" />
+                </Box>
+              </Card>
+            ))}
           </Box>
-        </Card>
+        </Box>
 
-        {/* TABLE RESERVATION FORM SECTION */}
+        {/* BANK & PAYMENT DETAILS (id="gx-sec-payment") */}
+        <BankDetailsCard />
+
+        {/* GET A QUOTE / ENQUIRY SECTION (id="gx-sec-enquiry") */}
         <Card
+          id="gx-sec-enquiry"
           sx={{
             p: { xs: 3, md: 4 },
             borderRadius: '24px',
-            bgcolor: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(217, 119, 6, 0.2)',
-            color: '#ffffff',
+            bgcolor: '#ffffff',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
           }}
         >
-          <Typography sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.6rem', color: '#ffffff', mb: 2.5 }}>
-            Book a Table Reservation
+          <Typography sx={{ fontWeight: 900, fontSize: '1.6rem', color: '#1c1917', mb: 2.5 }}>
+            Reserve a Table / Event Catering Request
           </Typography>
 
           {submitted ? (
             <Box sx={{ p: 3, bgcolor: 'rgba(217, 119, 6, 0.15)', borderRadius: '16px', color: copperAccent, fontWeight: 700 }}>
-              Thank you! Your table reservation request has been received. Our host will confirm your booking shortly.
+              Thank you! Your table reservation request has been submitted. Our maître d' will confirm shortly.
             </Box>
           ) : (
             <Box component="form" onSubmit={handleSubmitQuote}>
               <Grid container spacing={2.5}>
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: copperAccent, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#1c1917', mb: 0.8 }}>
                     GUEST NAME *
                   </Typography>
                   <TextField
                     fullWidth
-                    placeholder="Your name"
+                    placeholder="Guest name"
                     required
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.4)',
+                        bgcolor: '#fffdf5',
                         borderRadius: '12px',
-                        color: '#ffffff',
                       },
                     }}
                   />
                 </Grid>
 
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: copperAccent, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#1c1917', mb: 0.8 }}>
                     PHONE NUMBER *
                   </Typography>
                   <TextField
@@ -875,50 +746,47 @@ export default function App() {
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.4)',
+                        bgcolor: '#fffdf5',
                         borderRadius: '12px',
-                        color: '#ffffff',
                       },
                     }}
                   />
                 </Grid>
 
                 <Grid item xs={12}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: copperAccent, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#1c1917', mb: 0.8 }}>
                     EMAIL ADDRESS *
                   </Typography>
                   <TextField
                     fullWidth
                     type="email"
-                    placeholder="you@example.com"
+                    placeholder="guest@example.com"
                     required
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.4)',
+                        bgcolor: '#fffdf5',
                         borderRadius: '12px',
-                        color: '#ffffff',
                       },
                     }}
                   />
                 </Grid>
 
                 <Grid item xs={12}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: copperAccent, mb: 0.8 }}>
-                    RESERVATION DETAILS (GUESTS & TIME) *
+                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#1c1917', mb: 0.8 }}>
+                    RESERVATION DETAILS / PARTY SIZE *
                   </Typography>
                   <TextField
                     fullWidth
                     multiline
                     rows={4}
-                    placeholder="Number of guests, preferred date, time slot, and special requests..."
+                    placeholder="Date, time, number of guests, or dietary preferences..."
                     required
                     variant="outlined"
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: 'rgba(0,0,0,0.4)',
+                        bgcolor: '#fffdf5',
                         borderRadius: '12px',
-                        color: '#ffffff',
                       },
                     }}
                   />
@@ -939,9 +807,7 @@ export default function App() {
                       fontSize: '0.88rem',
                       textTransform: 'none',
                       boxShadow: '0 4px 14px rgba(217, 119, 6, 0.35)',
-                      '&:hover': {
-                        bgcolor: '#b45309',
-                      },
+                      '&:hover': { bgcolor: '#b45309' },
                     }}
                   >
                     Confirm Table Reservation
@@ -952,6 +818,18 @@ export default function App() {
           )}
         </Card>
       </Container>
+
+      {/* FLOATING BOTTOM NAVIGATION BAR */}
+      <MiniSiteBottomNav />
+
+      {/* GALLERY LIGHTBOX MODAL */}
+      <GalleryLightboxModal
+        open={lightboxOpen}
+        images={galleryToRender}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxOpen(false)}
+        onNavigate={setLightboxIndex}
+      />
     </Box>
   );
 }
